@@ -3,32 +3,59 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-
 import Layout from "@/components/layout";
 
-// Pages
+// Main menu pages
 import Dashboard from "@/pages/dashboard";
+import FlowMonitor from "@/pages/flow-monitor";
+
+import Solicitations from "@/pages/solicitations";
+import SolicitationNew from "@/pages/solicitations/new";
+import SolicitationDetail from "@/pages/solicitations/[id]";
+import IngestSettings from "@/pages/solicitations/settings";
+import DataTransform from "@/pages/solicitations/transform";
+
+import Inference from "@/pages/inference";
+import InferenceManagement from "@/pages/inference/management";
+import InferenceDetections from "@/pages/inference/detections";
+import XaiView from "@/pages/inference/xai";
+
+import Violations from "@/pages/violations";
+import ViolationDetail from "@/pages/violations/[id]";
+import AuditTrail from "@/pages/violations/audit-trail";
+import ExceptionApproval from "@/pages/violations/exceptions";
+import Corrections from "@/pages/violations/corrections";
+import CaseManagement from "@/pages/violations/cases";
+import Alerts from "@/pages/alerts";
+
+// Admin menu pages
+import LawDashboard from "@/pages/law";
 import Articles from "@/pages/articles";
 import ArticleDetail from "@/pages/articles/[id]";
 import Requirements from "@/pages/requirements";
 import RequirementDetail from "@/pages/requirements/[id]";
 import SwrlRules from "@/pages/swrl-rules";
 import SwrlRuleDetail from "@/pages/swrl-rules/[id]";
+
+import FiboView from "@/pages/fibo";
+import FiboMap from "@/pages/fibo/map";
+import OntoManagement from "@/pages/fibo/management";
+import OwlDiff from "@/pages/fibo/diff";
+import OntologyBackup from "@/pages/fibo/backup";
+import GraphVis from "@/pages/graph";
+
+import AuditLog from "@/pages/audit";
+import AuditFiea from "@/pages/audit/fiea";
+import ImpactAnalysis from "@/pages/audit/impact";
+
 import Customers from "@/pages/customers";
 import CustomerNew from "@/pages/customers/new";
 import CustomerDetail from "@/pages/customers/[id]";
+import PreScreening from "@/pages/customers/pre-screening";
+import BizOps from "@/pages/customers/ops";
 import Instruments from "@/pages/instruments";
 import InstrumentNew from "@/pages/instruments/new";
 import InstrumentDetail from "@/pages/instruments/[id]";
-import Solicitations from "@/pages/solicitations";
-import SolicitationNew from "@/pages/solicitations/new";
-import SolicitationDetail from "@/pages/solicitations/[id]";
-import Inference from "@/pages/inference";
-import Violations from "@/pages/violations";
-import ViolationDetail from "@/pages/violations/[id]";
-import Alerts from "@/pages/alerts";
-import GraphVis from "@/pages/graph";
-import FiboView from "@/pages/fibo";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,39 +70,64 @@ function Router() {
   return (
     <Layout>
       <Switch>
+        {/* L1-A Dashboard */}
         <Route path="/" component={Dashboard} />
-        
+        <Route path="/flow-monitor" component={FlowMonitor} />
+
+        {/* L1-B Data Ingest */}
+        <Route path="/solicitations" component={Solicitations} />
+        <Route path="/solicitations/new" component={SolicitationNew} />
+        <Route path="/solicitations/settings" component={IngestSettings} />
+        <Route path="/solicitations/transform" component={DataTransform} />
+        <Route path="/solicitations/:id" component={SolicitationDetail} />
+
+        {/* L1-C Inference */}
+        <Route path="/inference" component={Inference} />
+        <Route path="/inference/management" component={InferenceManagement} />
+        <Route path="/inference/detections" component={InferenceDetections} />
+        <Route path="/inference/xai" component={XaiView} />
+
+        {/* L1-D Response */}
+        <Route path="/violations" component={Violations} />
+        <Route path="/violations/audit-trail" component={AuditTrail} />
+        <Route path="/violations/exceptions" component={ExceptionApproval} />
+        <Route path="/violations/corrections" component={Corrections} />
+        <Route path="/violations/cases" component={CaseManagement} />
+        <Route path="/violations/:id" component={ViolationDetail} />
+        <Route path="/alerts" component={Alerts} />
+
+        {/* L1-E Law → SWRL */}
+        <Route path="/law" component={LawDashboard} />
         <Route path="/articles" component={Articles} />
         <Route path="/articles/:id" component={ArticleDetail} />
-        
         <Route path="/requirements" component={Requirements} />
         <Route path="/requirements/:id" component={RequirementDetail} />
-        
         <Route path="/swrl-rules" component={SwrlRules} />
         <Route path="/swrl-rules/:id" component={SwrlRuleDetail} />
-        
+
+        {/* L1-F Ontology */}
+        <Route path="/fibo" component={FiboView} />
+        <Route path="/fibo/map" component={FiboMap} />
+        <Route path="/fibo/management" component={OntoManagement} />
+        <Route path="/fibo/diff" component={OwlDiff} />
+        <Route path="/fibo/backup" component={OntologyBackup} />
+        <Route path="/graph" component={GraphVis} />
+
+        {/* L1-G Audit */}
+        <Route path="/audit" component={AuditLog} />
+        <Route path="/audit/fiea" component={AuditFiea} />
+        <Route path="/audit/impact" component={ImpactAnalysis} />
+
+        {/* L1-H Biz Ops */}
         <Route path="/customers" component={Customers} />
         <Route path="/customers/new" component={CustomerNew} />
+        <Route path="/customers/pre-screening" component={PreScreening} />
+        <Route path="/customers/ops" component={BizOps} />
         <Route path="/customers/:id" component={CustomerDetail} />
-        
         <Route path="/instruments" component={Instruments} />
         <Route path="/instruments/new" component={InstrumentNew} />
         <Route path="/instruments/:id" component={InstrumentDetail} />
-        
-        <Route path="/solicitations" component={Solicitations} />
-        <Route path="/solicitations/new" component={SolicitationNew} />
-        <Route path="/solicitations/:id" component={SolicitationDetail} />
-        
-        <Route path="/inference" component={Inference} />
-        
-        <Route path="/violations" component={Violations} />
-        <Route path="/violations/:id" component={ViolationDetail} />
-        
-        <Route path="/alerts" component={Alerts} />
-        
-        <Route path="/graph" component={GraphVis} />
-        <Route path="/fibo" component={FiboView} />
-        
+
         <Route component={NotFound} />
       </Switch>
     </Layout>
