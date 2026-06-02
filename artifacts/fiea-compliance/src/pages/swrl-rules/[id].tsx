@@ -342,6 +342,7 @@ export default function SwrlRuleDetail() {
   const { id } = useParams<{ id: string }>();
   const search = useSearch();
   const fromPipeline = search.includes("from=pipeline");
+  const fromMatrix   = search.includes("from=matrix");
   const { data: rule, isLoading } = useGetSwrlRule(id, { query: { enabled: !!id } });
   const [activeTab, setActiveTab] = useState("code");
 
@@ -378,6 +379,15 @@ export default function SwrlRuleDetail() {
           >
             <ArrowLeft className="w-3 h-3" />
             パイプライン構造図に戻る
+          </Link>
+        )}
+        {fromMatrix && (
+          <Link
+            href="/swrl-rules/matrix"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-600 hover:text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-full px-3 py-1 transition-colors"
+          >
+            <ArrowLeft className="w-3 h-3" />
+            要件×ルール マトリクスに戻る
           </Link>
         )}
       </div>
