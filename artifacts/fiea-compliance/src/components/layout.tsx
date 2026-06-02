@@ -40,6 +40,22 @@ interface NavItem {
 
 const M_CATEGORIES = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"];
 
+const M_META: Record<string, { label: string; href: string; article: string; active: boolean }> = {
+  M1: { label: "M1 適合性原則",     href: "/",    article: "金商法 第40条",      active: true  },
+  M2: { label: "M2 説明義務",       href: "/m2",  article: "金商法 第40条の2",   active: true  },
+  M3: { label: "M3",                href: "/m3",  article: "—",                 active: false },
+  M4: { label: "M4",                href: "/m4",  article: "—",                 active: false },
+  M5: { label: "M5",                href: "/m5",  article: "—",                 active: false },
+  M6: { label: "M6",                href: "/m6",  article: "—",                 active: false },
+  M7: { label: "M7",                href: "/m7",  article: "—",                 active: false },
+  M8: { label: "M8",                href: "/m8",  article: "—",                 active: false },
+};
+
+function getActiveM(location: string): string {
+  if (location === "/m2" || location.startsWith("/m2/")) return "M2";
+  return "M1";
+}
+
 const MAIN_MENU: NavItem[] = [
   {
     id: "dashboard",
@@ -339,6 +355,9 @@ export default function Layout({ children }: LayoutProps) {
     );
   };
 
+  const activeM = getActiveM(location);
+  const activeMeta = M_META[activeM];
+
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800">
       {/* Sidebar */}
@@ -376,19 +395,36 @@ export default function Layout({ children }: LayoutProps) {
             M1〜M8 全規制対応
           </div>
           <div className="grid grid-cols-4 gap-1">
-            {M_CATEGORIES.map((m) => (
-              <div
-                key={m}
-                className={cn(
-                  "h-7 rounded text-[11px] font-semibold flex items-center justify-center border",
-                  m === "M1"
-                    ? "bg-blue-50 text-blue-700 border-blue-200"
-                    : "bg-slate-50 text-slate-300 border-slate-200"
-                )}
-              >
-                {m}
-              </div>
-            ))}
+            {M_CATEGORIES.map((m) => {
+              const meta = M_META[m];
+              const isActive = m === activeM;
+              const isClickable = meta.active;
+              if (isClickable) {
+                return (
+                  <Link key={m} href={meta.href}>
+                    <div
+                      className={cn(
+                        "h-7 rounded text-[11px] font-semibold flex items-center justify-center border cursor-pointer transition-all",
+                        isActive
+                          ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                          : "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100"
+                      )}
+                    >
+                      {m}
+                    </div>
+                  </Link>
+                );
+              }
+              return (
+                <div
+                  key={m}
+                  className="h-7 rounded text-[11px] font-semibold flex items-center justify-center border bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed"
+                  title="準備中"
+                >
+                  {m}
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -439,13 +475,13 @@ export default function Layout({ children }: LayoutProps) {
         {/* Header */}
         <header className="h-12 border-b border-slate-200 bg-white flex items-center px-6 justify-between shrink-0 shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">M1 適合性原則</span>
+            <span className="text-xs text-slate-400">{activeMeta.label}</span>
             <ChevronRight className="w-3 h-3 text-slate-300" />
             <span className="text-sm font-semibold text-slate-700">{getPageName()}</span>
           </div>
           <div className="flex items-center gap-3">
             <div className="text-[10px] px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md border border-blue-200 font-mono font-semibold">
-              金商法 第40条
+              {activeMeta.article}
             </div>
           </div>
         </header>
