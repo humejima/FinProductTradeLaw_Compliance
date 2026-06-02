@@ -3,20 +3,44 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: 金融商品取引法 M1適合性原則 コンプライアンス API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard & summary
+  - name: articles
+    description: 条文管理
+  - name: requirements
+    description: 要件管理
+  - name: rules
+    description: SWRLルール管理
+  - name: customers
+    description: 顧客管理
+  - name: instruments
+    description: 金融商品管理
+  - name: solicitations
+    description: 勧誘記録
+  - name: inference
+    description: 推論エンジン
+  - name: violations
+    description: 違反検知
+  - name: alerts
+    description: コンプライアンスアラート
+  - name: graph
+    description: GraphDB可視化
+  - name: fibo
+    description: FIBOオントロジー
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +48,1186 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Dashboard ───────────────────────────────────────────────────────────────
+  /m1/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: M1ダッシュボード統計
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  # ── Articles (条文) ──────────────────────────────────────────────────────────
+  /m1/articles:
+    get:
+      operationId: listArticles
+      tags: [articles]
+      summary: 条文一覧
+      responses:
+        "200":
+          description: List of law articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+
+  /m1/articles/{id}:
+    get:
+      operationId: getArticle
+      tags: [articles]
+      summary: 条文詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Article detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "404":
+          description: Not found
+
+  # ── Requirements (要件) ──────────────────────────────────────────────────────
+  /m1/requirements:
+    get:
+      operationId: listRequirements
+      tags: [requirements]
+      summary: 要件一覧
+      responses:
+        "200":
+          description: List of requirements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Requirement"
+
+  /m1/requirements/{id}:
+    get:
+      operationId: getRequirement
+      tags: [requirements]
+      summary: 要件詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Requirement detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Requirement"
+        "404":
+          description: Not found
+
+  # ── SWRL Rules ───────────────────────────────────────────────────────────────
+  /m1/swrl-rules:
+    get:
+      operationId: listSwrlRules
+      tags: [rules]
+      summary: SWRLルール一覧（I-Rules + V-Rules）
+      responses:
+        "200":
+          description: List of SWRL rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SwrlRule"
+
+  /m1/swrl-rules/{id}:
+    get:
+      operationId: getSwrlRule
+      tags: [rules]
+      summary: SWRLルール詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Rule detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwrlRule"
+        "404":
+          description: Not found
+
+  # ── Customers (顧客) ─────────────────────────────────────────────────────────
+  /m1/customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: 顧客一覧
+      responses:
+        "200":
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: 顧客登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /m1/customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: 顧客詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Customer detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: Not found
+    put:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: 顧客情報更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: Not found
+
+  # ── Financial Instruments (金融商品) ─────────────────────────────────────────
+  /m1/instruments:
+    get:
+      operationId: listInstruments
+      tags: [instruments]
+      summary: 金融商品一覧
+      responses:
+        "200":
+          description: List of financial instruments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FinancialInstrument"
+    post:
+      operationId: createInstrument
+      tags: [instruments]
+      summary: 金融商品登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstrumentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialInstrument"
+
+  /m1/instruments/{id}:
+    get:
+      operationId: getInstrument
+      tags: [instruments]
+      summary: 金融商品詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Instrument detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialInstrument"
+        "404":
+          description: Not found
+
+  # ── Solicitation Records (勧誘記録) ──────────────────────────────────────────
+  /m1/solicitations:
+    get:
+      operationId: listSolicitations
+      tags: [solicitations]
+      summary: 勧誘記録一覧
+      responses:
+        "200":
+          description: List of solicitation records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SolicitationRecord"
+    post:
+      operationId: createSolicitation
+      tags: [solicitations]
+      summary: 勧誘記録作成
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SolicitationRecord"
+
+  /m1/solicitations/{id}:
+    get:
+      operationId: getSolicitation
+      tags: [solicitations]
+      summary: 勧誘記録詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Solicitation record detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SolicitationRecord"
+        "404":
+          description: Not found
+
+  # ── Inference Engine (推論) ──────────────────────────────────────────────────
+  /m1/inference/run:
+    post:
+      operationId: runInference
+      tags: [inference]
+      summary: 適合性判定推論実行
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InferenceRequest"
+      responses:
+        "200":
+          description: Inference result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceResult"
+
+  /m1/inference/batch:
+    post:
+      operationId: runBatchInference
+      tags: [inference]
+      summary: 一括適合性判定
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchInferenceRequest"
+      responses:
+        "200":
+          description: Batch inference results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchInferenceResult"
+
+  # ── Violations (違反検知) ─────────────────────────────────────────────────────
+  /m1/violations:
+    get:
+      operationId: listViolations
+      tags: [violations]
+      summary: 違反検知一覧
+      responses:
+        "200":
+          description: List of violations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SuitabilityViolation"
+
+  /m1/violations/{id}:
+    get:
+      operationId: getViolation
+      tags: [violations]
+      summary: 違反詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Violation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuitabilityViolation"
+        "404":
+          description: Not found
+    patch:
+      operationId: resolveViolation
+      tags: [violations]
+      summary: 違反解決処理
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ViolationResolution"
+      responses:
+        "200":
+          description: Updated violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuitabilityViolation"
+
+  # ── Alerts (アラート) ─────────────────────────────────────────────────────────
+  /m1/alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: コンプライアンスアラート一覧
+      responses:
+        "200":
+          description: List of compliance alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComplianceAlert"
+
+  /m1/alerts/{id}:
+    patch:
+      operationId: updateAlert
+      tags: [alerts]
+      summary: アラートステータス更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertUpdate"
+      responses:
+        "200":
+          description: Updated alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceAlert"
+
+  # ── Graph (グラフDB) ──────────────────────────────────────────────────────────
+  /m1/graph/customer/{id}:
+    get:
+      operationId: getCustomerGraph
+      tags: [graph]
+      summary: 顧客グラフデータ
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Customer graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraphData"
+
+  /m1/graph/overview:
+    get:
+      operationId: getGraphOverview
+      tags: [graph]
+      summary: グラフ全体俯瞰データ
+      responses:
+        "200":
+          description: Overview graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraphData"
+
+  # ── FIBO (オントロジー) ───────────────────────────────────────────────────────
+  /m1/fibo/classes:
+    get:
+      operationId: listFiboClasses
+      tags: [fibo]
+      summary: FIBOクラス一覧（M1適合性原則使用分）
+      responses:
+        "200":
+          description: FIBO classes used in M1
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FiboClass"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── Dashboard ──────────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required:
+        - totalCustomers
+        - totalInstruments
+        - totalSolicitations
+        - pendingViolations
+        - criticalViolations
+        - openAlerts
+        - complianceRate
+        - recentViolations
+        - violationsBySeverity
+        - ruleFireCounts
+        - neo4jConnected
+      properties:
+        totalCustomers:
+          type: integer
+        totalInstruments:
+          type: integer
+        totalSolicitations:
+          type: integer
+        pendingViolations:
+          type: integer
+        criticalViolations:
+          type: integer
+        openAlerts:
+          type: integer
+        complianceRate:
+          type: number
+        neo4jConnected:
+          type: boolean
+        recentViolations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuitabilityViolation"
+        violationsBySeverity:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeverityCount"
+        ruleFireCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/RuleFireCount"
+
+    SeverityCount:
+      type: object
+      required: [severity, count]
+      properties:
+        severity:
+          type: string
+        count:
+          type: integer
+
+    RuleFireCount:
+      type: object
+      required: [ruleId, ruleName, count]
+      properties:
+        ruleId:
+          type: string
+        ruleName:
+          type: string
+        count:
+          type: integer
+
+    # ── Article ────────────────────────────────────────────────────────────────
+    Article:
+      type: object
+      required: [id, articleNumber, title, content, category]
+      properties:
+        id:
+          type: string
+        articleNumber:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        relatedRequirements:
+          type: array
+          items:
+            type: string
+        m1Relevance:
+          type: string
+
+    # ── Requirement ────────────────────────────────────────────────────────────
+    Requirement:
+      type: object
+      required: [id, requirementId, title, description, articleId, ruleIds]
+      properties:
+        id:
+          type: string
+        requirementId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        articleId:
+          type: string
+        articleNumber:
+          type: string
+        ruleIds:
+          type: array
+          items:
+            type: string
+        fiboClasses:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+
+    # ── SWRL Rule ──────────────────────────────────────────────────────────────
+    SwrlRule:
+      type: object
+      required: [id, ruleId, ruleType, ruleName, description, ruleBody, ruleHead, triggerCondition, inferenceResult, severity]
+      properties:
+        id:
+          type: string
+        ruleId:
+          type: string
+        ruleType:
+          type: string
+          enum: [I-Rule, V-Rule]
+        ruleName:
+          type: string
+        description:
+          type: string
+        legalBasis:
+          type: string
+        ruleBody:
+          type: string
+        ruleHead:
+          type: string
+        triggerCondition:
+          type: string
+        inferenceResult:
+          type: string
+        severity:
+          type: string
+          enum: [None, Medium, High, Critical]
+        requiredAction:
+          type: ["string", "null"]
+        fiboReferences:
+          type: array
+          items:
+            type: string
+        fireCount:
+          type: integer
+
+    # ── Customer ──────────────────────────────────────────────────────────────
+    Customer:
+      type: object
+      required:
+        - id
+        - customerId
+        - name
+        - ageBand
+        - financialAssetBand
+        - knowledgeLevel
+        - riskToleranceBand
+        - investmentObjective
+        - liquidityNeed
+        - investmentHorizon
+        - experienceBands
+        - isProfessional
+        - createdAt
+      properties:
+        id:
+          type: string
+        customerId:
+          type: string
+        name:
+          type: string
+        ageBand:
+          type: string
+          enum: [AgeUnder30, Age30to49, Age50to74, Age75Plus]
+        financialAssetBand:
+          type: string
+          enum: [AssetLt3M, Asset3to10M, Asset10to30M, AssetGe30M]
+        knowledgeLevel:
+          type: string
+          enum: [KnowledgeNone, KnowledgeLow, KnowledgeMedium, KnowledgeHigh]
+        riskToleranceBand:
+          type: string
+          enum: [RiskTolNone, RiskTolLow, RiskTolMedium, RiskTolHigh]
+        investmentObjective:
+          type: string
+          enum: [ObjPreserve, ObjStable, ObjGrowth, ObjSpeculative]
+        liquidityNeed:
+          type: string
+          enum: [LiqNeedHigh, LiqNeedMedium, LiqNeedLow]
+        investmentHorizon:
+          type: string
+          enum: [HorizonLt1Y, Horizon1to5Y, HorizonGe5Y]
+        experienceBands:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExperienceBand"
+        isProfessional:
+          type: boolean
+        intermediateClasses:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    CustomerInput:
+      type: object
+      required:
+        - name
+        - ageBand
+        - financialAssetBand
+        - knowledgeLevel
+        - riskToleranceBand
+        - investmentObjective
+        - liquidityNeed
+        - investmentHorizon
+        - experienceBands
+      properties:
+        name:
+          type: string
+        ageBand:
+          type: string
+          enum: [AgeUnder30, Age30to49, Age50to74, Age75Plus]
+        financialAssetBand:
+          type: string
+          enum: [AssetLt3M, Asset3to10M, Asset10to30M, AssetGe30M]
+        knowledgeLevel:
+          type: string
+          enum: [KnowledgeNone, KnowledgeLow, KnowledgeMedium, KnowledgeHigh]
+        riskToleranceBand:
+          type: string
+          enum: [RiskTolNone, RiskTolLow, RiskTolMedium, RiskTolHigh]
+        investmentObjective:
+          type: string
+          enum: [ObjPreserve, ObjStable, ObjGrowth, ObjSpeculative]
+        liquidityNeed:
+          type: string
+          enum: [LiqNeedHigh, LiqNeedMedium, LiqNeedLow]
+        investmentHorizon:
+          type: string
+          enum: [HorizonLt1Y, Horizon1to5Y, HorizonGe5Y]
+        experienceBands:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExperienceBand"
+        isProfessional:
+          type: boolean
+
+    ExperienceBand:
+      type: object
+      required: [category, band]
+      properties:
+        category:
+          type: string
+          enum: [CatEquity, CatBond, CatDerivative, CatStructured, CatCrypto, CatFund]
+        band:
+          type: string
+          enum: [ExpNone, ExpLt3Y, ExpGe3Y]
+
+    # ── Financial Instrument ───────────────────────────────────────────────────
+    FinancialInstrument:
+      type: object
+      required:
+        - id
+        - instrumentId
+        - instrumentName
+        - instrumentCategory
+        - riskGrade
+        - complexityLevel
+        - liquidityLevel
+        - maxLossRate
+        - requiresDerivativeExp
+        - fiboClass
+        - createdAt
+      properties:
+        id:
+          type: string
+        instrumentId:
+          type: string
+        instrumentName:
+          type: string
+        instrumentCategory:
+          type: string
+          enum: [Equity, Bond, Derivative, Structured, Crypto, Fund]
+        riskGrade:
+          type: integer
+          minimum: 1
+          maximum: 5
+        complexityLevel:
+          type: string
+          enum: [Simple, Moderate, Complex]
+        liquidityLevel:
+          type: string
+          enum: [LiqHigh, LiqMedium, LiqLow]
+        maxLossRate:
+          type: number
+        requiresDerivativeExp:
+          type: boolean
+        fiboClass:
+          type: string
+        intermediateClasses:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    InstrumentInput:
+      type: object
+      required:
+        - instrumentName
+        - instrumentCategory
+        - riskGrade
+        - complexityLevel
+        - liquidityLevel
+        - maxLossRate
+        - requiresDerivativeExp
+        - fiboClass
+      properties:
+        instrumentName:
+          type: string
+        instrumentCategory:
+          type: string
+          enum: [Equity, Bond, Derivative, Structured, Crypto, Fund]
+        riskGrade:
+          type: integer
+          minimum: 1
+          maximum: 5
+        complexityLevel:
+          type: string
+          enum: [Simple, Moderate, Complex]
+        liquidityLevel:
+          type: string
+          enum: [LiqHigh, LiqMedium, LiqLow]
+        maxLossRate:
+          type: number
+        requiresDerivativeExp:
+          type: boolean
+        fiboClass:
+          type: string
+
+    # ── Solicitation Record ────────────────────────────────────────────────────
+    SolicitationRecord:
+      type: object
+      required:
+        - id
+        - solicitationId
+        - customerId
+        - customerName
+        - instrumentId
+        - instrumentName
+        - solicitationDate
+        - channel
+        - salesRepId
+        - status
+        - hasExplanationRecord
+        - createdAt
+      properties:
+        id:
+          type: string
+        solicitationId:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        instrumentId:
+          type: string
+        instrumentName:
+          type: string
+        solicitationDate:
+          type: string
+        channel:
+          type: string
+          enum: [InPerson, Phone, Online, Mail]
+        salesRepId:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Assessed, Compliant, Violation]
+        hasExplanationRecord:
+          type: boolean
+        explanationLevel:
+          type: ["string", "null"]
+        assessmentId:
+          type: ["string", "null"]
+        violationIds:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    SolicitationInput:
+      type: object
+      required:
+        - customerId
+        - instrumentId
+        - channel
+        - salesRepId
+        - hasExplanationRecord
+      properties:
+        customerId:
+          type: string
+        instrumentId:
+          type: string
+        channel:
+          type: string
+          enum: [InPerson, Phone, Online, Mail]
+        salesRepId:
+          type: string
+        hasExplanationRecord:
+          type: boolean
+        explanationLevel:
+          type: string
+          enum: [ExplanationStandard, ExplanationEnhanced]
+
+    # ── Inference ──────────────────────────────────────────────────────────────
+    InferenceRequest:
+      type: object
+      required: [solicitationId]
+      properties:
+        solicitationId:
+          type: string
+
+    InferenceResult:
+      type: object
+      required:
+        - solicitationId
+        - customerId
+        - instrumentId
+        - assessmentId
+        - result
+        - rulesFired
+        - violations
+        - processingTimeMs
+      properties:
+        solicitationId:
+          type: string
+        customerId:
+          type: string
+        instrumentId:
+          type: string
+        assessmentId:
+          type: string
+        result:
+          type: string
+          enum: [Compliant, NonCompliant]
+        rulesFired:
+          type: array
+          items:
+            type: string
+        violations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuitabilityViolation"
+        processingTimeMs:
+          type: integer
+
+    BatchInferenceRequest:
+      type: object
+      required: [solicitationIds]
+      properties:
+        solicitationIds:
+          type: array
+          items:
+            type: string
+
+    BatchInferenceResult:
+      type: object
+      required: [results, totalProcessed, totalViolations]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/InferenceResult"
+        totalProcessed:
+          type: integer
+        totalViolations:
+          type: integer
+
+    # ── Violation ──────────────────────────────────────────────────────────────
+    SuitabilityViolation:
+      type: object
+      required:
+        - id
+        - violationId
+        - violationCode
+        - severity
+        - solicitationId
+        - customerId
+        - customerName
+        - instrumentId
+        - instrumentName
+        - ruleId
+        - ruleName
+        - legalBasis
+        - requiredAction
+        - detectedAt
+        - status
+      properties:
+        id:
+          type: string
+        violationId:
+          type: string
+        violationCode:
+          type: string
+        severity:
+          type: string
+          enum: [Medium, High, Critical]
+        solicitationId:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        instrumentId:
+          type: string
+        instrumentName:
+          type: string
+        ruleId:
+          type: string
+        ruleName:
+          type: string
+        legalBasis:
+          type: string
+        requiredAction:
+          type: string
+        detectedAt:
+          type: string
+        resolvedAt:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [Open, InReview, Resolved, Escalated]
+        alertId:
+          type: ["string", "null"]
+
+    ViolationResolution:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [InReview, Resolved, Escalated]
+        resolutionNote:
+          type: string
+
+    # ── Alert ──────────────────────────────────────────────────────────────────
+    ComplianceAlert:
+      type: object
+      required:
+        - id
+        - alertId
+        - alertType
+        - severity
+        - violationId
+        - customerId
+        - customerName
+        - message
+        - createdAt
+        - status
+      properties:
+        id:
+          type: string
+        alertId:
+          type: string
+        alertType:
+          type: string
+        severity:
+          type: string
+          enum: [Medium, High, Critical]
+        violationId:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+        assignedTo:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [Open, Acknowledged, Resolved]
+
+    AlertUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [Acknowledged, Resolved]
+        assignedTo:
+          type: string
+
+    # ── Graph ──────────────────────────────────────────────────────────────────
+    GraphData:
+      type: object
+      required: [nodes, edges]
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphEdge"
+
+    GraphNode:
+      type: object
+      required: [id, label, type]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+        properties:
+          type: object
+          additionalProperties: true
+
+    GraphEdge:
+      type: object
+      required: [id, source, target, type]
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+        target:
+          type: string
+        type:
+          type: string
+        properties:
+          type: object
+          additionalProperties: true
+
+    # ── FIBO ──────────────────────────────────────────────────────────────────
+    FiboClass:
+      type: object
+      required: [id, fiboUri, localName, japaneseLabel, englishLabel, fiboModule, usageType]
+      properties:
+        id:
+          type: string
+        fiboUri:
+          type: string
+        localName:
+          type: string
+        japaneseLabel:
+          type: string
+        englishLabel:
+          type: string
+        fiboModule:
+          type: string
+        usageType:
+          type: string
+          enum: [FIBO直接使用, FSA拡張, FSA独自定義]
+        definition:
+          type: string
+        m1Usage:
+          type: string
