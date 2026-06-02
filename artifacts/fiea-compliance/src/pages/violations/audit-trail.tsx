@@ -310,17 +310,17 @@ const CATEGORY_STYLE: Record<string, string> = {
 
 function ConditionBadge({ status }: { status: "OK" | "NG" | "SKIP" }) {
   if (status === "OK") return (
-    <span className="flex items-center gap-1 text-emerald-600 font-bold text-[10px] min-w-[36px]">
-      <CheckCircle2 className="w-3.5 h-3.5" /> OK
+    <span className="flex items-center gap-1 text-emerald-600 font-bold text-[10px] min-w-[44px]">
+      <CheckCircle2 className="w-3.5 h-3.5" /> TRUE
     </span>
   );
   if (status === "NG") return (
-    <span className="flex items-center gap-1 text-red-600 font-bold text-[10px] min-w-[36px]">
-      <XCircle className="w-3.5 h-3.5" /> NG
+    <span className="flex items-center gap-1 text-red-600 font-bold text-[10px] min-w-[44px]">
+      <XCircle className="w-3.5 h-3.5" /> FALSE
     </span>
   );
   return (
-    <span className="flex items-center gap-1 text-slate-400 font-bold text-[10px] min-w-[36px]">
+    <span className="flex items-center gap-1 text-slate-400 font-bold text-[10px] min-w-[44px]">
       <span className="w-3.5 h-3.5 inline-block text-center leading-none">—</span> SKIP
     </span>
   );
