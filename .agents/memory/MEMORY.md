@@ -1,0 +1,1 @@
+- [Neo4j FIBO Seed Architecture](neo4j-fibo-seed.md) — startup時に自動実行されるFIBO M1シード。Neo4j接続時のみ動作、フォールバックはin-memory。

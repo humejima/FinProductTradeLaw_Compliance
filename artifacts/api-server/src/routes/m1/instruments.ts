@@ -19,9 +19,9 @@ router.post("/instruments", (req, res) => {
   if (body.instrumentCategory === "Crypto") intermediateClasses.push("CryptoAssetInstrument");
 
   const instrument: Instrument = {
+    ...body,
     id,
     instrumentId,
-    ...body,
     intermediateClasses,
     createdAt: new Date().toISOString(),
   };

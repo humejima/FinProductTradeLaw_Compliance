@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { initNeo4j } from "./lib/neo4j";
+import { initNeo4jSeed } from "./lib/neo4j-seed";
 
 const rawPort = process.env["PORT"];
 
@@ -18,6 +19,7 @@ if (Number.isNaN(port) || port <= 0) {
 
 async function start() {
   await initNeo4j();
+  await initNeo4jSeed();
 
   app.listen(port, (err) => {
     if (err) {

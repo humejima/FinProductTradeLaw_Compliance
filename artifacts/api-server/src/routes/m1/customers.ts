@@ -30,9 +30,9 @@ router.post("/customers", (req, res) => {
   }
 
   const customer: Customer = {
+    ...body,
     id,
     customerId,
-    ...body,
     intermediateClasses,
     createdAt: new Date().toISOString(),
   };
