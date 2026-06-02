@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import {
   useListFiboClasses,
   useListRequirements,
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
+import ForceGraph2D from "react-force-graph-2d";
 import {
   Database,
   Plus,
@@ -33,8 +34,223 @@ import {
   GitBranch,
   AlertCircle,
   CheckCircle2,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Network,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+// ── FIBO class hierarchy (subClassOf) ─────────────────────────────────────────
+const FIBO_HIERARCHY: Array<{ child: string; parent: string; virtual?: boolean }> = [
+  { child: "Person",                      parent: "Party" },
+  { child: "CustomerAccountHolder",       parent: "Person" },
+  { child: "ElderlyCustomerAccountHolder",parent: "CustomerAccountHolder" },
+  { child: "Security",                    parent: "FinancialInstrument" },
+  { child: "DerivativeInstrument",        parent: "FinancialInstrument" },
+  { child: "CryptoAssetInstrument",       parent: "FinancialInstrument" },
+  { child: "SolicitationRecord",          parent: "FinancialInstrument" },
+  { child: "HighRiskInstrument",          parent: "FinancialInstrument",  virtual: true },
+  { child: "UltraHighRiskInstrument",     parent: "HighRiskInstrument",   virtual: true },
+  { child: "ComplexFinancialInstrument",  parent: "FinancialInstrument",  virtual: true },
+  { child: "ProductRiskGrade",            parent: "AssetClass" },
+];
+
+const VIRTUAL_CLASSES: Record<string, { jp: string; usageType: string }> = {
+  HighRiskInstrument:       { jp: "高リスク商品",   usageType: "FSA拡張" },
+  UltraHighRiskInstrument:  { jp: "最高リスク(G5)", usageType: "FSA拡張" },
+  ComplexFinancialInstrument:{ jp: "複雑性高商品",  usageType: "FSA拡張" },
+};
+
+const NODE_COLOR: Record<string, string> = {
+  "FIBO直接使用": "#3b82f6",
+  "FSA拡張":      "#8b5cf6",
+  "FSA独自定義":  "#f59e0b",
+};
+
+// ── Inline ForceGraph component ───────────────────────────────────────────────
+function FiboGraph({ classes }: { classes: FiboClass[] }) {
+  const fgRef = useRef<any>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [dims, setDims] = useState({ w: 800, h: 520 });
+  const [hovered, setHovered] = useState<{ localName: string; jp: string; usageType: string; module: string; def: string } | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      if (containerRef.current) {
+        const w = containerRef.current.offsetWidth;
+        const h = containerRef.current.offsetHeight;
+        setDims((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    if (containerRef.current) ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const graphData = useMemo(() => {
+    const classMap = new Map(classes.map((c) => [c.localName, c]));
+
+    const nodes: { id: string; name: string; jp: string; usageType: string; module: string; def: string; color: string; val: number }[] = [];
+    const seenNodes = new Set<string>();
+
+    const addNode = (localName: string) => {
+      if (seenNodes.has(localName)) return;
+      seenNodes.add(localName);
+      const cls = classMap.get(localName);
+      const virt = VIRTUAL_CLASSES[localName];
+      const usageType = cls?.usageType ?? virt?.usageType ?? "FIBO直接使用";
+      nodes.push({
+        id: localName,
+        name: localName,
+        jp: cls?.japaneseLabel ?? virt?.jp ?? localName,
+        usageType,
+        module: cls?.fiboModule ?? "FSA拡張",
+        def: cls?.m1Usage ?? cls?.definition ?? "",
+        color: NODE_COLOR[usageType] ?? "#94a3b8",
+        val: 4,
+      });
+    };
+
+    classes.forEach((c) => addNode(c.localName));
+    FIBO_HIERARCHY.forEach(({ child, parent }) => {
+      addNode(child);
+      addNode(parent);
+    });
+
+    // Boost size for nodes with children
+    const childCount: Record<string, number> = {};
+    FIBO_HIERARCHY.forEach(({ parent }) => { childCount[parent] = (childCount[parent] ?? 0) + 1; });
+    nodes.forEach((n) => { if (childCount[n.id]) n.val = 4 + childCount[n.id] * 1.5; });
+
+    const links = FIBO_HIERARCHY.map(({ child, parent }) => ({
+      source: child,
+      target: parent,
+      label: "subClassOf",
+    }));
+
+    return { nodes, links };
+  }, [classes]);
+
+  const drawNode = useCallback((node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
+    const r = Math.sqrt(Math.max(0, node.val)) * 5;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, r, 0, 2 * Math.PI);
+    ctx.fillStyle = node.color;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 1.5 / globalScale;
+    ctx.stroke();
+
+    const fontSize = Math.max(8, Math.min(12, 10 / Math.sqrt(globalScale)));
+    ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+    const label = node.jp as string;
+    const tw = ctx.measureText(label).width;
+    const px = 3 / globalScale, py = 1.5 / globalScale;
+    const bx = node.x - tw / 2 - px, by = node.y + r + 2 / globalScale;
+
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw + px * 2, fontSize + py * 2, 3 / globalScale);
+    ctx.fill();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(label, node.x, by + py);
+  }, []);
+
+  return (
+    <div className="relative flex flex-col gap-0">
+      {/* Legend + controls */}
+      <div className="flex items-center justify-between px-4 py-2 border-b border-slate-100 bg-slate-50">
+        <div className="flex items-center gap-4">
+          {Object.entries(NODE_COLOR).map(([type, color]) => (
+            <div key={type} className="flex items-center gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
+              <span className="text-[10px] text-slate-500">{type}</span>
+            </div>
+          ))}
+          <div className="flex items-center gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-slate-300 opacity-60" />
+            <span className="text-[10px] text-slate-400">推論内部クラス</span>
+          </div>
+          <span className="text-[10px] text-slate-300">│</span>
+          <span className="text-[10px] text-slate-400">矢印: subClassOf（子 → 親）</span>
+        </div>
+        <div className="flex gap-1">
+          {[
+            { icon: ZoomIn,   fn: () => fgRef.current?.zoom(fgRef.current.zoom() * 1.3, 300) },
+            { icon: ZoomOut,  fn: () => fgRef.current?.zoom(fgRef.current.zoom() / 1.3, 300) },
+            { icon: Maximize2,fn: () => fgRef.current?.zoomToFit(400, 40) },
+          ].map(({ icon: Icon, fn }, i) => (
+            <button key={i} onClick={fn} className="p-1.5 bg-white border border-slate-200 rounded hover:bg-slate-50 text-slate-500 shadow-sm">
+              <Icon className="w-3.5 h-3.5" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Graph canvas */}
+      <div ref={containerRef} className="relative" style={{ height: 520 }}>
+        {graphData.nodes.length > 0 && (
+          <ForceGraph2D
+            ref={fgRef}
+            width={dims.w}
+            height={dims.h}
+            graphData={graphData}
+            nodeLabel={(n: any) => `${n.name} — ${n.jp}\n${n.module}`}
+            nodeRelSize={5}
+            nodeCanvasObjectMode={() => "replace"}
+            nodeCanvasObject={drawNode}
+            linkColor={() => "rgba(148,163,184,0.55)"}
+            linkWidth={1.5}
+            linkDirectionalArrowLength={5}
+            linkDirectionalArrowRelPos={1}
+            linkCurvature={0.15}
+            backgroundColor="#f8fafc"
+            cooldownTicks={120}
+            d3AlphaDecay={0.025}
+            d3VelocityDecay={0.35}
+            onNodeClick={(node: any) => {
+              fgRef.current?.centerAt(node.x, node.y, 600);
+              fgRef.current?.zoom(3.5, 700);
+              setHovered({ localName: node.name, jp: node.jp, usageType: node.usageType, module: node.module, def: node.def });
+            }}
+            onBackgroundClick={() => setHovered(null)}
+          />
+        )}
+
+        {/* Hovered node detail panel */}
+        {hovered && (
+          <div className="absolute top-3 right-3 bg-white border border-slate-200 rounded-lg shadow-md p-3 w-64 z-10 space-y-1.5">
+            <div className="flex items-start justify-between gap-1">
+              <span className="font-mono text-xs font-bold text-slate-800 break-all">{hovered.localName}</span>
+              <button onClick={() => setHovered(null)} className="text-slate-300 hover:text-slate-500 flex-shrink-0">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="text-sm text-slate-700 font-medium">{hovered.jp}</div>
+            <Badge variant="outline" className={cn("text-[9px]", USAGE_STYLE[hovered.usageType] ?? "bg-slate-50 text-slate-600")}>
+              {hovered.usageType}
+            </Badge>
+            <div className="text-[10px] text-slate-400 font-mono">{hovered.module}</div>
+            {hovered.def && (
+              <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-1.5 mt-1.5">{hovered.def}</p>
+            )}
+          </div>
+        )}
+
+        {/* Stats overlay */}
+        <div className="absolute bottom-3 left-3 bg-white/90 border border-slate-200 rounded-lg px-3 py-2 text-[10px] font-mono text-slate-500 shadow-sm space-y-0.5">
+          <div>ノード: <span className="text-blue-600 font-bold">{graphData.nodes.length}</span></div>
+          <div>エッジ: <span className="text-blue-600 font-bold">{graphData.links.length}</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const USAGE_STYLE: Record<string, string> = {
   "FIBO直接使用": "bg-blue-50 text-blue-700 border-blue-200",
@@ -276,6 +492,9 @@ export default function OntoManagement() {
           </TabsTrigger>
           <TabsTrigger value="modules" className="text-xs data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700">
             モジュール別
+          </TabsTrigger>
+          <TabsTrigger value="graph" className="text-xs data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 gap-1">
+            <Network className="w-3 h-3" /> グラフ図
           </TabsTrigger>
         </TabsList>
 
@@ -520,6 +739,22 @@ export default function OntoManagement() {
                 </Card>
               ))}
           </div>
+        </TabsContent>
+
+        {/* ── Tab 4: グラフ図 ── */}
+        <TabsContent value="graph" className="mt-3">
+          <Card className="bg-white border-border shadow-sm overflow-hidden">
+            <CardHeader className="pb-3 border-b border-border/60">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Network className="w-4 h-4 text-primary" />
+                FIBOクラス 継承グラフ（subClassOf）
+                <span className="text-xs font-normal text-muted-foreground">
+                  — ノードをクリックして詳細表示 / ドラッグでパン / スクロールでズーム
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <FiboGraph classes={classes ?? []} />
+          </Card>
         </TabsContent>
       </Tabs>
 
