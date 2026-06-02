@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useGetGraphOverview } from "@workspace/api-client-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ export default function GraphVis() {
   const fgRef = useRef<any>();
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showLabels, setShowLabels] = useState(true);
 
   useEffect(() => {
     const update = () => {
@@ -33,9 +34,58 @@ export default function GraphVis() {
       }
     };
     update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    const ro = new ResizeObserver(update);
+    if (containerRef.current) ro.observe(containerRef.current);
+    return () => ro.disconnect();
   }, []);
+
+  const drawNode = useCallback(
+    (node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
+      const { x, y, color, val, name } = node as {
+        x: number; y: number; color: string; val: number; name: string;
+      };
+      const r = Math.sqrt(Math.max(0, val)) * 6;
+
+      // Draw circle
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 2 * Math.PI, false);
+      ctx.fillStyle = color ?? "#94a3b8";
+      ctx.fill();
+
+      // White ring
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 1.5 / globalScale;
+      ctx.stroke();
+
+      // Label — always visible (not only on hover)
+      if (!showLabels) return;
+      const label = name as string;
+      if (!label) return;
+
+      const fontSize = Math.max(9, Math.min(13, 11 / Math.sqrt(globalScale)));
+      ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+
+      // Background pill for readability
+      const textWidth = ctx.measureText(label).width;
+      const padX = 3 / globalScale;
+      const padY = 1.5 / globalScale;
+      const bx = x - textWidth / 2 - padX;
+      const by = y + r + 2 / globalScale;
+      const bw = textWidth + padX * 2;
+      const bh = fontSize + padY * 2;
+
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 3 / globalScale);
+      ctx.fill();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(label, x, by + padY);
+    },
+    [showLabels]
+  );
 
   const formattedData = useMemo(() => {
     if (!graphData) return { nodes: [], links: [] };
@@ -75,12 +125,22 @@ export default function GraphVis() {
             顧客・金融商品・違反間のオントロジー関係の可視化
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 items-center">
           <Badge variant="outline" className="bg-blue-50 text-blue-600 border-blue-200">顧客</Badge>
           <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-emerald-200">金融商品</Badge>
           <Badge variant="outline" className="bg-purple-50 text-purple-600 border-purple-200">勧誘</Badge>
           <Badge variant="outline" className="bg-red-50 text-red-600 border-red-200">違反</Badge>
           <Badge variant="outline" className="bg-amber-50 text-amber-600 border-amber-200">アラート</Badge>
+          <button
+            onClick={() => setShowLabels((v) => !v)}
+            className={`ml-2 px-3 py-1 rounded border text-xs font-medium transition-colors ${
+              showLabels
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"
+            }`}
+          >
+            {showLabels ? "ラベル非表示" : "ラベル表示"}
+          </button>
         </div>
       </div>
 
@@ -124,18 +184,26 @@ export default function GraphVis() {
             width={dimensions.width}
             height={dimensions.height}
             graphData={formattedData}
-            nodeLabel="name"
-            nodeColor="color"
+            nodeLabel={(node: any) => node.name}
             nodeRelSize={6}
             linkColor={() => "rgba(148,163,184,0.5)"}
-            linkWidth={1}
-            linkDirectionalArrowLength={3.5}
+            linkWidth={1.5}
+            linkDirectionalArrowLength={4}
             linkDirectionalArrowRelPos={1}
+            linkDirectionalParticles={1}
+            linkDirectionalParticleSpeed={0.004}
+            linkDirectionalParticleWidth={2}
+            linkCurvature={0.1}
             backgroundColor="#ffffff"
-            onNodeClick={(node) => {
-              fgRef.current?.centerAt(node.x, node.y, 1000);
-              fgRef.current?.zoom(4, 2000);
+            nodeCanvasObjectMode={() => "replace"}
+            nodeCanvasObject={drawNode}
+            onNodeClick={(node: any) => {
+              fgRef.current?.centerAt(node.x, node.y, 800);
+              fgRef.current?.zoom(4, 1000);
             }}
+            cooldownTicks={150}
+            d3AlphaDecay={0.02}
+            d3VelocityDecay={0.3}
           />
         )}
       </Card>
