@@ -107,6 +107,7 @@ const ADMIN_MENU: NavItem[] = [
       { name: "SWRL変換", href: "/swrl-rules", page: "P14", star: true },
       { name: "変換ワークベンチ", href: "/swrl-rules/workbench", page: "BR-03B", star: true },
       { name: "パイプライン構造図", href: "/swrl-rules/pipeline", page: "P15" },
+      { name: "要件×ルール マトリクス", href: "/swrl-rules/matrix", page: "P15B" },
     ],
   },
   {
