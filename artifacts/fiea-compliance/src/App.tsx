@@ -59,6 +59,7 @@ import BizOps from "@/pages/customers/ops";
 import Instruments from "@/pages/instruments";
 import InstrumentNew from "@/pages/instruments/new";
 import InstrumentDetail from "@/pages/instruments/[id]";
+import M2Dashboard from "@/pages/m2";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -123,6 +124,9 @@ function Router() {
         <Route path="/audit" component={AuditLog} />
         <Route path="/audit/fiea" component={AuditFiea} />
         <Route path="/audit/impact" component={ImpactAnalysis} />
+
+        {/* M2 */}
+        <Route path="/m2" component={M2Dashboard} />
 
         {/* L1-H Biz Ops */}
         <Route path="/customers" component={Customers} />
