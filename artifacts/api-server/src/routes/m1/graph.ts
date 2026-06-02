@@ -69,15 +69,43 @@ router.get("/graph/overview", async (req, res) => {
         // Transform neo4j records into our graph format
         const nodesMap = new Map<string, { id: string; label: string; type: string; properties: Record<string, unknown> }>();
         const edges: { id: string; source: string; target: string; type: string; properties: Record<string, unknown> }[] = [];
+        // Pick the most human-readable property for a Neo4j node label
+        const pickLabel = (props: Record<string, unknown>, fallback: string): string => {
+          const candidates = [
+            "name",            // CustomerAccountHolder
+            "instrumentName",  // FinancialInstrument
+            "japaneseLabel",   // FiboClass
+            "ruleName",        // SwrlRule
+            "title",           // LegalRequirement / Article
+            "localName",       // FiboClass fallback
+            "violationCode",   // SuitabilityViolation
+            "alertId",         // ComplianceAlert
+            "solicitationId",  // SolicitationRecord
+            "customerId",      // CustomerAccountHolder fallback
+            "ruleId",          // SwrlRule fallback
+            "requirementId",   // LegalRequirement fallback
+            "violationId",     // SuitabilityViolation fallback
+            "instrumentId",    // FinancialInstrument fallback
+            "assessmentId",    // Assessment
+            "id",              // generic
+          ];
+          for (const key of candidates) {
+            if (props[key] != null && String(props[key]).trim() !== "") {
+              return String(props[key]);
+            }
+          }
+          return fallback;
+        };
+
         for (const rec of records) {
           const r = rec as { n: { identity: { toString: () => string }; labels: string[]; properties: Record<string, unknown> }; r: { identity: { toString: () => string }; type: string; properties: Record<string, unknown>; start: { toString: () => string }; end: { toString: () => string } }; m: { identity: { toString: () => string }; labels: string[]; properties: Record<string, unknown> } };
           if (r.n) {
             const id = r.n.identity.toString();
-            nodesMap.set(id, { id, label: String(r.n.properties["name"] ?? r.n.properties["id"] ?? id), type: r.n.labels[0] ?? "Node", properties: r.n.properties });
+            nodesMap.set(id, { id, label: pickLabel(r.n.properties, id), type: r.n.labels[0] ?? "Node", properties: r.n.properties });
           }
           if (r.m) {
             const id = r.m.identity.toString();
-            nodesMap.set(id, { id, label: String(r.m.properties["name"] ?? r.m.properties["id"] ?? id), type: r.m.labels[0] ?? "Node", properties: r.m.properties });
+            nodesMap.set(id, { id, label: pickLabel(r.m.properties, id), type: r.m.labels[0] ?? "Node", properties: r.m.properties });
           }
           if (r.r) {
             edges.push({ id: r.r.identity.toString(), source: r.r.start.toString(), target: r.r.end.toString(), type: r.r.type, properties: r.r.properties });
