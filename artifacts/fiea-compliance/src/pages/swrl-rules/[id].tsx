@@ -280,52 +280,98 @@ export default function SwrlRuleDetail() {
 
         {/* ── ルールコード ── */}
         <TabsContent value="code" className="mt-3">
-          <Card className="bg-white border-border shadow-sm">
-            <CardHeader className="px-4 py-2.5 border-b border-border bg-slate-50 flex-row items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Code2 className="w-3.5 h-3.5 text-slate-500" />
-                <span className="text-xs font-semibold text-slate-700">{rule.ruleId} — 完全SWRLコード</span>
-              </div>
-              <Badge variant="outline" className="text-[9px] font-mono text-slate-400">{lineage.version} 確定</Badge>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="bg-slate-900 rounded-b-lg overflow-x-auto">
-                <div className="flex">
-                  {/* Line numbers */}
-                  <div className="px-3 py-4 text-right select-none border-r border-slate-700 min-w-[36px]">
-                    {(rule.ruleBody ?? "").split("\n").map((_, i) => (
-                      <div key={i} className="text-[10px] text-slate-600 font-mono leading-5">{i + 1}</div>
-                    ))}
-                    <div className="text-[10px] text-slate-600 font-mono leading-5">
-                      {(rule.ruleBody ?? "").split("\n").length + 1}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
+
+            {/* ── 左3列: SWRLコード ── */}
+            <div className="lg:col-span-3">
+              <Card className="bg-white border-border shadow-sm">
+                <CardHeader className="px-4 py-2.5 border-b border-border bg-slate-50 flex-row items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Code2 className="w-3.5 h-3.5 text-slate-500" />
+                    <span className="text-xs font-semibold text-slate-700">{rule.ruleId} — 完全SWRLコード</span>
+                  </div>
+                  <Badge variant="outline" className="text-[9px] font-mono text-slate-400">{lineage.version} 確定</Badge>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="bg-slate-900 rounded-b-lg overflow-x-auto">
+                    <div className="flex">
+                      <div className="px-3 py-4 text-right select-none border-r border-slate-700 min-w-[36px]">
+                        {(rule.ruleBody ?? "").split("\n").map((_, i) => (
+                          <div key={i} className="text-[10px] text-slate-600 font-mono leading-5">{i + 1}</div>
+                        ))}
+                        <div className="text-[10px] text-slate-600 font-mono leading-5">
+                          {(rule.ruleBody ?? "").split("\n").length + 1}
+                        </div>
+                      </div>
+                      <pre className="p-4 font-mono text-[11px] text-slate-100 leading-5 whitespace-pre-wrap break-all flex-1">
+                        {`# ${rule.ruleId}: ${rule.ruleName}\n# source: ${lineage.requirements.map((r) => r.id).join(", ")} / ${lineage.version}\n${rule.ruleBody ?? ""}${rule.ruleHead ? `\n→ ${rule.ruleHead}` : ""}`}
+                      </pre>
                     </div>
                   </div>
-                  <pre className="p-4 font-mono text-[11px] text-slate-100 leading-5 whitespace-pre-wrap break-all flex-1">
-                    {`# ${rule.ruleId}: ${rule.ruleName}\n# source: ${lineage.requirements.map((r) => r.id).join(", ")} / ${lineage.version}\n${rule.ruleBody ?? ""}${rule.ruleHead ? `\n→ ${rule.ruleHead}` : ""}`}
-                  </pre>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            </div>
 
-          {/* Description + legal basis */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            <Card className="bg-white border-border shadow-sm">
-              <CardContent className="p-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                  <Shield className="w-3 h-3" /> 法令根拠
-                </div>
-                <p className="text-sm text-slate-700">{rule.legalBasis || "金商法 第40条 第1号"}</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-white border-border shadow-sm">
-              <CardContent className="p-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                  <AlertCircle className="w-3 h-3" /> 対応アクション
-                </div>
-                <p className="text-sm text-slate-700">{rule.requiredAction || "コンプライアンス部門へエスカレーション"}</p>
-              </CardContent>
-            </Card>
+            {/* ── 右2列: 日本語説明 ── */}
+            <div className="lg:col-span-2 space-y-3">
+
+              {/* ルールの意味 */}
+              <Card className="bg-blue-50 border-blue-200 shadow-sm">
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-[10px] text-blue-600 font-semibold uppercase tracking-wider">
+                    <BookOpen className="w-3 h-3" /> ルールの意味
+                  </div>
+                  <p className="text-sm text-blue-900 leading-relaxed">{rule.description}</p>
+                </CardContent>
+              </Card>
+
+              {/* 前提条件 */}
+              <Card className="bg-white border-border shadow-sm">
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                    <Layers className="w-3 h-3" /> 前提条件（trigger）
+                  </div>
+                  <code className="text-[11px] text-slate-700 font-mono bg-slate-50 block p-2 rounded border border-slate-200 leading-relaxed">
+                    {rule.triggerCondition}
+                  </code>
+                </CardContent>
+              </Card>
+
+              {/* 推論結果 */}
+              <Card className="bg-white border-border shadow-sm">
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                    <ChevronRight className="w-3 h-3" />
+                    {rule.ruleType === "I-Rule" ? "推論結果（head）" : "違反内容（head）"}
+                  </div>
+                  <code className="text-[11px] text-slate-700 font-mono bg-slate-50 block p-2 rounded border border-slate-200 leading-relaxed">
+                    {rule.inferenceResult}
+                  </code>
+                </CardContent>
+              </Card>
+
+              {/* 法令根拠 */}
+              <Card className="bg-white border-border shadow-sm">
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                    <Shield className="w-3 h-3" /> 法令根拠
+                  </div>
+                  <p className="text-sm text-slate-700">{rule.legalBasis || "金商法 第40条 第1号"}</p>
+                </CardContent>
+              </Card>
+
+              {/* 発動アクション（V-Ruleのみ） */}
+              {rule.requiredAction && (
+                <Card className="bg-red-50 border-red-200 shadow-sm">
+                  <CardContent className="p-4 space-y-2">
+                    <div className="flex items-center gap-1.5 text-[10px] text-red-600 font-semibold uppercase tracking-wider">
+                      <AlertCircle className="w-3 h-3" /> 発動アクション
+                    </div>
+                    <p className="text-sm text-red-800">{rule.requiredAction}</p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </div>
         </TabsContent>
 
