@@ -436,7 +436,7 @@ export default function SwrlPipeline() {
                         title={req.requirementId}
                         sub={req.title}
                         badge="BR"
-                        href={`/requirements/${req.id}`}
+                        href={`/requirements/${req.id}?from=pipeline`}
                         onRef={registerRef}
                       />
                     ))}
@@ -466,7 +466,7 @@ export default function SwrlPipeline() {
                         title={rule.ruleId}
                         sub={rule.ruleName}
                         badge="I-Rule"
-                        href={`/swrl-rules/${rule.id}`}
+                        href={`/swrl-rules/${rule.id}?from=pipeline`}
                         onRef={registerRef}
                       />
                     ))}
@@ -496,7 +496,7 @@ export default function SwrlPipeline() {
                         title={rule.ruleId}
                         sub={rule.ruleName}
                         badge={rule.severity ?? "V-Rule"}
-                        href={`/swrl-rules/${rule.id}`}
+                        href={`/swrl-rules/${rule.id}?from=pipeline`}
                         onRef={registerRef}
                       />
                     ))}

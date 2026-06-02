@@ -4,7 +4,7 @@ import {
   useListSwrlRules,
   useListArticles,
 } from "@workspace/api-client-react";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useSearch } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -232,6 +232,8 @@ const REQ_META: Record<string, {
 
 export default function RequirementDetail() {
   const { id } = useParams<{ id: string }>();
+  const search = useSearch();
+  const fromPipeline = search.includes("from=pipeline");
   const { data: req, isLoading }   = useGetRequirement(id, { query: { enabled: !!id } });
   const { data: allRules }         = useListSwrlRules();
   const { data: articles }         = useListArticles();
@@ -282,9 +284,20 @@ export default function RequirementDetail() {
   return (
     <div className="max-w-5xl mx-auto space-y-4">
       {/* Back */}
-      <Link href="/requirements" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1">
-        <ArrowLeft className="w-3.5 h-3.5" /> 要件一覧に戻る
-      </Link>
+      <div className="flex items-center gap-3 flex-wrap">
+        <Link href="/requirements" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1">
+          <ArrowLeft className="w-3.5 h-3.5" /> 要件一覧に戻る
+        </Link>
+        {fromPipeline && (
+          <Link
+            href="/swrl-rules/pipeline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-full px-3 py-1 transition-colors"
+          >
+            <ArrowLeft className="w-3 h-3" />
+            パイプライン構造図に戻る
+          </Link>
+        )}
+      </div>
 
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
