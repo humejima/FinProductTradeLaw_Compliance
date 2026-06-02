@@ -42,25 +42,24 @@ import {
 import { cn } from "@/lib/utils";
 
 // ── FIBO class hierarchy (subClassOf) ─────────────────────────────────────────
-const FIBO_HIERARCHY: Array<{ child: string; parent: string; virtual?: boolean }> = [
-  { child: "Person",                      parent: "Party" },
-  { child: "CustomerAccountHolder",       parent: "Person" },
-  { child: "ElderlyCustomerAccountHolder",parent: "CustomerAccountHolder" },
-  { child: "Security",                    parent: "FinancialInstrument" },
-  { child: "DerivativeInstrument",        parent: "FinancialInstrument" },
-  { child: "CryptoAssetInstrument",       parent: "FinancialInstrument" },
-  { child: "SolicitationRecord",          parent: "FinancialInstrument" },
-  { child: "HighRiskInstrument",          parent: "FinancialInstrument",  virtual: true },
-  { child: "UltraHighRiskInstrument",     parent: "HighRiskInstrument",   virtual: true },
-  { child: "ComplexFinancialInstrument",  parent: "FinancialInstrument",  virtual: true },
-  { child: "ProductRiskGrade",            parent: "AssetClass" },
+// クラス一覧（fc-01〜fc-14）と完全対応。Neo4j SUB_CLASS_OF ＋ 概念的上位関係のみ。
+// 仮想クラス（HighRiskInstrument 等）はクラス一覧に存在しないため除外。
+const FIBO_HIERARCHY: Array<{ child: string; parent: string }> = [
+  // ── 人物系 ──────────────────────────────────────────────────
+  { child: "Person",                       parent: "Party"                  }, // fc-02 → fc-01
+  { child: "CustomerAccountHolder",        parent: "Person"                 }, // fc-03 → fc-02
+  { child: "ElderlyCustomerAccountHolder", parent: "CustomerAccountHolder"  }, // fc-09 → fc-03 (Neo4j SUB_CLASS_OF)
+  // ── 金融商品系 ──────────────────────────────────────────────
+  { child: "Security",                     parent: "FinancialInstrument"    }, // fc-06 → fc-05 (Neo4j)
+  { child: "DerivativeInstrument",         parent: "FinancialInstrument"    }, // fc-07 → fc-05 (Neo4j)
+  { child: "CryptoAssetInstrument",        parent: "FinancialInstrument"    }, // fc-14 → fc-05 (Neo4j)
+  { child: "SolicitationRecord",           parent: "FinancialInstrument"    }, // fc-11 → fc-05 (Neo4j; via Offering)
+  // ── リスク分類系 ────────────────────────────────────────────
+  { child: "ProductRiskGrade",             parent: "AssetClass"             }, // fc-13 → fc-08 (概念的)
+  // ── 違反・アラート系（SolicitationRecordと連動） ────────────
+  { child: "SuitabilityViolation",         parent: "SolicitationRecord"     }, // fc-10 → fc-11 (推論結果)
+  { child: "ComplianceAlert",              parent: "SuitabilityViolation"   }, // fc-12 → fc-10 (Critical違反時)
 ];
-
-const VIRTUAL_CLASSES: Record<string, { jp: string; usageType: string }> = {
-  HighRiskInstrument:       { jp: "高リスク商品",   usageType: "FSA拡張" },
-  UltraHighRiskInstrument:  { jp: "最高リスク(G5)", usageType: "FSA拡張" },
-  ComplexFinancialInstrument:{ jp: "複雑性高商品",  usageType: "FSA拡張" },
-};
 
 const NODE_COLOR: Record<string, string> = {
   "FIBO直接使用": "#3b82f6",
@@ -95,25 +94,28 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
     const nodes: { id: string; name: string; jp: string; usageType: string; module: string; def: string; color: string; val: number }[] = [];
     const seenNodes = new Set<string>();
 
+    // APIクラス一覧（14件）のみをノード化。クラス一覧にないIDはスキップ。
     const addNode = (localName: string) => {
       if (seenNodes.has(localName)) return;
-      seenNodes.add(localName);
       const cls = classMap.get(localName);
-      const virt = VIRTUAL_CLASSES[localName];
-      const usageType = cls?.usageType ?? virt?.usageType ?? "FIBO直接使用";
+      if (!cls) return; // クラス一覧にないIDは追加しない
+      seenNodes.add(localName);
+      const usageType = cls.usageType;
       nodes.push({
         id: localName,
         name: localName,
-        jp: cls?.japaneseLabel ?? virt?.jp ?? localName,
+        jp: cls.japaneseLabel,
         usageType,
-        module: cls?.fiboModule ?? "FSA拡張",
-        def: cls?.m1Usage ?? cls?.definition ?? "",
+        module: cls.fiboModule,
+        def: cls.m1Usage ?? cls.definition ?? "",
         color: NODE_COLOR[usageType] ?? "#94a3b8",
         val: 4,
       });
     };
 
+    // まず全APIクラスを登録（孤立ノードも含む）
     classes.forEach((c) => addNode(c.localName));
+    // 階層エッジのノードも確認（すでにaddNode内でガード済み）
     FIBO_HIERARCHY.forEach(({ child, parent }) => {
       addNode(child);
       addNode(parent);
@@ -124,11 +126,10 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
     FIBO_HIERARCHY.forEach(({ parent }) => { childCount[parent] = (childCount[parent] ?? 0) + 1; });
     nodes.forEach((n) => { if (childCount[n.id]) n.val = 4 + childCount[n.id] * 1.5; });
 
-    const links = FIBO_HIERARCHY.map(({ child, parent }) => ({
-      source: child,
-      target: parent,
-      label: "subClassOf",
-    }));
+    // 両端ノードがAPIクラス一覧に存在するエッジのみ
+    const links = FIBO_HIERARCHY
+      .filter(({ child, parent }) => classMap.has(child) && classMap.has(parent))
+      .map(({ child, parent }) => ({ source: child, target: parent, label: "subClassOf" }));
 
     return { nodes, links };
   }, [classes]);
