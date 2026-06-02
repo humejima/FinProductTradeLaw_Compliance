@@ -105,6 +105,7 @@ const ADMIN_MENU: NavItem[] = [
       { name: "条文取込", href: "/articles", page: "P9" },
       { name: "FIBO明細", href: "/requirements", page: "P11", star: true },
       { name: "SWRL変換", href: "/swrl-rules", page: "P14", star: true },
+      { name: "変換ワークベンチ", href: "/swrl-rules/workbench", page: "BR-03B", star: true },
     ],
   },
   {

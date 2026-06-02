@@ -36,6 +36,7 @@ import Requirements from "@/pages/requirements";
 import RequirementDetail from "@/pages/requirements/[id]";
 import SwrlRules from "@/pages/swrl-rules";
 import SwrlRuleDetail from "@/pages/swrl-rules/[id]";
+import SwrlWorkbench from "@/pages/swrl-rules/workbench";
 
 import FiboView from "@/pages/fibo";
 import FiboMap from "@/pages/fibo/map";
@@ -103,6 +104,7 @@ function Router() {
         <Route path="/requirements" component={Requirements} />
         <Route path="/requirements/:id" component={RequirementDetail} />
         <Route path="/swrl-rules" component={SwrlRules} />
+        <Route path="/swrl-rules/workbench" component={SwrlWorkbench} />
         <Route path="/swrl-rules/:id" component={SwrlRuleDetail} />
 
         {/* L1-F Ontology */}
