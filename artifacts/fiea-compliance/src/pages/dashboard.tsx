@@ -2,7 +2,7 @@ import { useGetDashboard } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { AlertOctagon, CheckCircle2, ShieldAlert, Users, Briefcase, FileText } from "lucide-react";
+import { AlertOctagon, CheckCircle2, ShieldAlert, Users } from "lucide-react";
 
 export default function Dashboard() {
   const { data: dashboard, isLoading } = useGetDashboard();
@@ -11,7 +11,9 @@ export default function Dashboard() {
     return (
       <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 rounded-xl bg-card border border-border" />)}
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32 rounded-xl bg-card border border-border" />
+          ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Skeleton className="h-80 rounded-xl bg-card border border-border" />
@@ -22,21 +24,42 @@ export default function Dashboard() {
   }
 
   if (!dashboard) {
-    return <div className="text-destructive p-4 border border-destructive/20 rounded-md bg-destructive/10">Failed to load dashboard data</div>;
+    return (
+      <div className="text-destructive p-4 border border-destructive/20 rounded-md bg-destructive/10">
+        ダッシュボードデータの取得に失敗しました
+      </div>
+    );
   }
 
-  const chartColors: Record<string, string> = {
-    'Critical': 'hsl(var(--destructive))',
-    'High': 'hsl(var(--warning))',
-    'Medium': 'hsl(var(--chart-5))',
-    'Low': 'hsl(var(--chart-4))',
+  const severityLabel: Record<string, string> = {
+    Critical: "重大",
+    High: "高",
+    Medium: "中",
+    Low: "低",
   };
+
+  const chartColors: Record<string, string> = {
+    Critical: "hsl(var(--destructive))",
+    High: "hsl(var(--warning))",
+    Medium: "hsl(var(--chart-5))",
+    Low: "hsl(var(--chart-4))",
+  };
+
+  const localizedSeverity = dashboard.violationsBySeverity.map((d) => ({
+    ...d,
+    severity: severityLabel[d.severity] ?? d.severity,
+    _orig: d.severity,
+  }));
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2 text-foreground">Suitability Dashboard</h1>
-        <p className="text-muted-foreground text-sm">Real-time overview of compliance metrics and rule violations.</p>
+        <h1 className="text-3xl font-bold tracking-tight mb-2 text-foreground">
+          適合性原則 ダッシュボード
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          コンプライアンス指標とルール違反のリアルタイム概要
+        </p>
       </div>
 
       {/* KPI Cards */}
@@ -45,15 +68,21 @@ export default function Dashboard() {
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Compliance Rate</p>
-                <p className="text-4xl font-bold text-foreground">{dashboard.complianceRate.toFixed(1)}%</p>
+                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  適合率
+                </p>
+                <p className="text-4xl font-bold text-foreground">
+                  {dashboard.complianceRate.toFixed(1)}%
+                </p>
               </div>
               <div className="p-2 bg-primary/10 text-primary rounded-lg border border-primary/20">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
             </div>
             <div className="mt-4 flex items-center text-xs">
-              <span className="text-muted-foreground">Across {dashboard.totalSolicitations} solicitations</span>
+              <span className="text-muted-foreground">
+                {dashboard.totalSolicitations}件の勧誘記録対象
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -62,16 +91,22 @@ export default function Dashboard() {
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Pending Violations</p>
-                <p className="text-4xl font-bold text-foreground">{dashboard.pendingViolations}</p>
+                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  未解決違反
+                </p>
+                <p className="text-4xl font-bold text-foreground">
+                  {dashboard.pendingViolations}
+                </p>
               </div>
               <div className="p-2 bg-destructive/10 text-destructive rounded-lg border border-destructive/20">
                 <ShieldAlert className="w-6 h-6" />
               </div>
             </div>
             <div className="mt-4 flex items-center text-xs">
-              <span className="text-destructive font-medium">{dashboard.criticalViolations} critical</span>
-              <span className="text-muted-foreground ml-2">require attention</span>
+              <span className="text-destructive font-medium">
+                {dashboard.criticalViolations}件の重大違反
+              </span>
+              <span className="text-muted-foreground ml-2">要対応</span>
             </div>
           </CardContent>
         </Card>
@@ -80,15 +115,19 @@ export default function Dashboard() {
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Customers / Instruments</p>
-                <p className="text-3xl font-bold text-foreground">{dashboard.totalCustomers} / {dashboard.totalInstruments}</p>
+                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  顧客 / 金融商品
+                </p>
+                <p className="text-3xl font-bold text-foreground">
+                  {dashboard.totalCustomers} / {dashboard.totalInstruments}
+                </p>
               </div>
               <div className="p-2 bg-secondary text-secondary-foreground rounded-lg border border-border">
                 <Users className="w-6 h-6" />
               </div>
             </div>
             <div className="mt-4 flex items-center text-xs">
-              <span className="text-muted-foreground">Active records in database</span>
+              <span className="text-muted-foreground">DB登録済みアクティブ件数</span>
             </div>
           </CardContent>
         </Card>
@@ -97,7 +136,9 @@ export default function Dashboard() {
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Open Alerts</p>
+                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  未確認アラート
+                </p>
                 <p className="text-4xl font-bold text-foreground">{dashboard.openAlerts}</p>
               </div>
               <div className="p-2 bg-warning/10 text-warning rounded-lg border border-warning/20">
@@ -105,7 +146,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="mt-4 flex items-center text-xs">
-              <span className="text-muted-foreground">Compliance team notifications</span>
+              <span className="text-muted-foreground">コンプライアンスチーム通知</span>
             </div>
           </CardContent>
         </Card>
@@ -115,22 +156,42 @@ export default function Dashboard() {
         {/* Violations by Severity */}
         <Card className="bg-card border-border shadow-sm">
           <CardHeader className="pb-2 border-b border-border/50">
-            <CardTitle className="text-lg font-medium flex items-center gap-2">
-              Violations by Severity
-            </CardTitle>
+            <CardTitle className="text-lg font-medium">違反件数（重要度別）</CardTitle>
           </CardHeader>
           <CardContent className="pt-6 h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dashboard.violationsBySeverity} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <XAxis dataKey="severity" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                <Tooltip 
-                  cursor={{ fill: 'hsl(var(--muted))' }}
-                  contentStyle={{ backgroundColor: 'hsl(var(--popover))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--popover-foreground))', borderRadius: 'var(--radius)' }}
+              <BarChart
+                data={localizedSeverity}
+                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+              >
+                <XAxis
+                  dataKey="severity"
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: "hsl(var(--muted))" }}
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--popover))",
+                    borderColor: "hsl(var(--border))",
+                    color: "hsl(var(--popover-foreground))",
+                    borderRadius: "var(--radius)",
+                  }}
                 />
                 <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                  {dashboard.violationsBySeverity.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={chartColors[entry.severity] || 'hsl(var(--primary))'} />
+                  {localizedSeverity.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={chartColors[entry._orig] || "hsl(var(--primary))"}
+                    />
                   ))}
                 </Bar>
               </BarChart>
@@ -141,19 +202,40 @@ export default function Dashboard() {
         {/* Top Rule Fire Counts */}
         <Card className="bg-card border-border shadow-sm">
           <CardHeader className="pb-2 border-b border-border/50">
-            <CardTitle className="text-lg font-medium flex items-center gap-2">
-              Top SWRL Rules Triggered
-            </CardTitle>
+            <CardTitle className="text-lg font-medium">発火上位 SWRLルール</CardTitle>
           </CardHeader>
           <CardContent className="pt-6 h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dashboard.ruleFireCounts.slice(0, 5)} layout="vertical" margin={{ top: 10, right: 30, left: 10, bottom: 0 }}>
-                <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis dataKey="ruleId" type="category" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} width={50} />
-                <Tooltip 
-                  cursor={{ fill: 'hsl(var(--muted))' }}
-                  contentStyle={{ backgroundColor: 'hsl(var(--popover))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--popover-foreground))', borderRadius: 'var(--radius)' }}
-                  formatter={(value, name, props) => [value, props.payload.ruleName]}
+              <BarChart
+                data={dashboard.ruleFireCounts.slice(0, 5)}
+                layout="vertical"
+                margin={{ top: 10, right: 30, left: 10, bottom: 0 }}
+              >
+                <XAxis
+                  type="number"
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  dataKey="ruleId"
+                  type="category"
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  width={50}
+                />
+                <Tooltip
+                  cursor={{ fill: "hsl(var(--muted))" }}
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--popover))",
+                    borderColor: "hsl(var(--border))",
+                    color: "hsl(var(--popover-foreground))",
+                    borderRadius: "var(--radius)",
+                  }}
+                  formatter={(value, _name, props) => [value, props.payload.ruleName]}
                 />
                 <Bar dataKey="count" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
               </BarChart>
@@ -165,46 +247,65 @@ export default function Dashboard() {
       {/* Recent Violations */}
       <Card className="bg-card border-border shadow-sm">
         <CardHeader className="pb-4 border-b border-border/50">
-          <CardTitle className="text-lg font-medium">Recent Violations</CardTitle>
+          <CardTitle className="text-lg font-medium">直近の違反</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-muted/50 text-muted-foreground font-medium border-b border-border">
                 <tr>
-                  <th className="px-6 py-3">Code</th>
-                  <th className="px-6 py-3">Severity</th>
-                  <th className="px-6 py-3">Customer</th>
-                  <th className="px-6 py-3">Instrument</th>
-                  <th className="px-6 py-3">Rule Fired</th>
-                  <th className="px-6 py-3">Time</th>
+                  <th className="px-6 py-3">違反コード</th>
+                  <th className="px-6 py-3">重要度</th>
+                  <th className="px-6 py-3">顧客</th>
+                  <th className="px-6 py-3">金融商品</th>
+                  <th className="px-6 py-3">適用ルール</th>
+                  <th className="px-6 py-3">検出日時</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {dashboard.recentViolations.slice(0, 5).map((violation) => (
-                  <tr key={violation.id} className="hover:bg-muted/30 transition-colors">
+                  <tr
+                    key={violation.id}
+                    className="hover:bg-muted/30 transition-colors"
+                  >
                     <td className="px-6 py-3 font-mono text-xs">{violation.violationCode}</td>
                     <td className="px-6 py-3">
-                      <span className={`px-2 py-1 rounded text-[10px] font-semibold uppercase tracking-wider
-                        ${violation.severity === 'Critical' ? 'bg-destructive/20 text-destructive border border-destructive/30' : 
-                          violation.severity === 'High' ? 'bg-warning/20 text-warning border border-warning/30' : 
-                          'bg-chart-5/20 text-chart-5 border border-chart-5/30'}
-                      `}>
-                        {violation.severity}
+                      <span
+                        className={`px-2 py-1 rounded text-[10px] font-semibold uppercase tracking-wider
+                          ${
+                            violation.severity === "Critical"
+                              ? "bg-destructive/20 text-destructive border border-destructive/30"
+                              : violation.severity === "High"
+                              ? "bg-warning/20 text-warning border border-warning/30"
+                              : "bg-chart-5/20 text-chart-5 border border-chart-5/30"
+                          }`}
+                      >
+                        {violation.severity === "Critical"
+                          ? "重大"
+                          : violation.severity === "High"
+                          ? "高"
+                          : violation.severity === "Medium"
+                          ? "中"
+                          : violation.severity}
                       </span>
                     </td>
                     <td className="px-6 py-3">{violation.customerName}</td>
-                    <td className="px-6 py-3 text-muted-foreground">{violation.instrumentName}</td>
+                    <td className="px-6 py-3 text-muted-foreground">
+                      {violation.instrumentName}
+                    </td>
                     <td className="px-6 py-3 font-mono text-xs">{violation.ruleId}</td>
                     <td className="px-6 py-3 text-muted-foreground">
-                      {new Date(violation.detectedAt).toLocaleString()}
+                      {new Date(violation.detectedAt).toLocaleString("ja-JP")}
                     </td>
                   </tr>
                 ))}
                 {dashboard.recentViolations.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
-                      No recent violations found.
+                    <td
+                      colSpan={6}
+                      className="px-6 py-8 text-center text-muted-foreground"
+                    >
+                      直近の違反はありません。
                     </td>
                   </tr>
                 )}
