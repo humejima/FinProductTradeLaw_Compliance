@@ -26,3 +26,16 @@ externalPort = 80
 [[ports]]
 localPort = 8081
 externalPort = 8081
+
+[[ports]]
+localPort = 21172
+externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+NEO4J_URI = "neo4j+s://d08d99cb.databases.neo4j.io"
+NEO4J_DATABASE = "d08d99cb"
+
+[nix]
+channel = "stable-25_05"
