@@ -110,6 +110,174 @@ function buildAst(ruleBody: string, ruleHead: string): AstNode[] {
   return nodes;
 }
 
+// ── SWRL Line-by-Line Annotator ───────────────────────────────────────────────
+
+type LineKind = "comment" | "source" | "body" | "subrule-head" | "head" | "blank";
+
+interface SLine {
+  no: number;
+  raw: string;
+  jp: string;
+  kind: LineKind;
+}
+
+const VALUE_JP: Record<string, string> = {
+  ":Age75Plus":   "75歳以上",
+  ":AssetLt3M":  "300万円未満",
+  ":Asset3to10M":"300〜1,000万円",
+  ":Asset10to30M":"1,000〜3,000万円",
+  ":AssetGe30M": "3,000万円以上",
+  ":ExpNone":    "経験なし",
+  ":ExpLow":     "経験少",
+  ":CatDerivative":"デリバティブ系",
+  ":CatStructured":"仕組み商品系",
+  ":CatCrypto":  "暗号資産系",
+  ":RiskTolNone":"リスク許容度ゼロ",
+  ":RiskTolLow": "リスク許容度低",
+  ":RiskTolMedium":"リスク許容度中",
+  ":ObjPreserve":"元本確保目的",
+  ":ObjStable":  "安定運用目的",
+  ":ObjGrowth":  "成長目的",
+  ":Grade1":"G1（最低リスク）",":Grade2":"G2（低リスク）",":Grade3":"G3（中リスク）",
+  ":Grade4":"G4（高リスク）",  ":Grade5":"G5（最高リスク）",
+  ":Complex":"高複雑性",
+  ":LiqNeedHigh":"流動性ニーズ高",":LiqNeedLow":"流動性ニーズ低",
+  ":LiqLow":"流動性低",":LiqHigh":"流動性高",
+  ":SeverityCritical":"Critical（最重大）",":SeverityHigh":"High（高）",
+  ":SeverityMedium":"Medium（中）",":SeverityLow":"Low（低）",
+  ":ActionBlockSolicitation":"勧誘即時中止",
+  ":ActionRequireManagerApproval":"管理職承認必須",
+  ":ActionRequireReConfirmation":"顧客再確認必須",
+  ":ActionRequireElderlyProtocolCheck":"高齢顧客プロトコル確認",
+  ":ActionImmediateEscalation":"即時エスカレーション",
+};
+
+type PFn = (a: string[]) => string;
+const PRED_JP: Record<string, PFn> = {
+  // FIBO クラス
+  CustomerAccountHolder:             ([v]) => `${v} が顧客口座保有者（FIBO: CustomerAccountHolder）である`,
+  FinancialInstrument:               ([v]) => `${v} が金融商品（FIBO: FinancialInstrument）である`,
+  SolicitationRecord:                ([v]) => `${v} が勧誘記録インスタンスである`,
+  // プロパティ（属性・関係）
+  ageBand:                           ([c, v]) => `${c} の年齢帯が「${VALUE_JP[v] ?? v}」`,
+  financialAssetBand:                ([c, v]) => `${c} の金融資産額帯が「${VALUE_JP[v] ?? v}」`,
+  experienceBand:                    ([c, v]) => `${c} の投資経験帯が「${VALUE_JP[v] ?? v}」`,
+  experienceCategory:                ([c, v]) => `${c} の経験カテゴリが「${VALUE_JP[v] ?? v}」`,
+  riskToleranceBand:                 ([c, v]) => `${c} のリスク許容度が「${VALUE_JP[v] ?? v}」`,
+  investmentObjective:               ([c, v]) => `${c} の投資目的が「${VALUE_JP[v] ?? v}」`,
+  hasRiskGrade:                      ([p, v]) => `${p} のリスクグレードが「${VALUE_JP[v] ?? v}」`,
+  hasComplexityLevel:                ([p, v]) => `${p} の複雑性水準が「${VALUE_JP[v] ?? v}」`,
+  hasLiquidityNeed:                  ([c, v]) => `${c} の流動性ニーズが「${VALUE_JP[v] ?? v}」`,
+  hasLiquidityLevel:                 ([p, v]) => `${p} の流動性水準が「${VALUE_JP[v] ?? v}」`,
+  hasSolicitationRecord:             ([c, s]) => `${c} が勧誘記録 ${s} を持つ`,
+  solicitsInstrument:                ([s, p]) => `勧誘記録 ${s} の対象商品が ${p}`,
+  violationCode:                     ([, v])  => `違反コードを ${v} に設定`,
+  violationSeverity:                 ([, v])  => `深刻度を「${VALUE_JP[v] ?? v}」に設定`,
+  requiredAction:                    ([, v])  => `対応アクションを「${VALUE_JP[v] ?? v}」に設定`,
+  // I-Rule 推論済みクラス（body で参照）
+  ElderlyCustomerAccountHolder:      ([v]) => `${v} が高齢口座保有者クラスに属する（→ I-01で推論済、75歳以上）`,
+  LowAssetAccountHolder:             ([v]) => `${v} が低資産口座保有者クラスに属する（→ I-02で推論済、300万円未満）`,
+  LowDerivativeExperienceAccountHolder:([v]) => `${v} がデリバティブ系未経験者クラスに属する（→ I-03で推論済）`,
+  LowStructuredExpAccountHolder:     ([v]) => `${v} が仕組み商品系未経験者クラスに属する（→ I-03で推論済）`,
+  CapitalPreservationAccountHolder:  ([v]) => `${v} が元本保全重視口座保有者クラスに属する（→ I-04で推論済）`,
+  HighRiskInstrument:                ([v]) => `${v} が高リスク商品クラスに属する（→ I-05で推論済、G4以上）`,
+  UltraHighRiskInstrument:           ([v]) => `${v} が最高リスク商品クラスに属する（→ I-05で推論済、G5）`,
+  ComplexFinancialInstrument:        ([v]) => `${v} が複雑性高商品クラスに属する（→ I-06で推論済）`,
+  // Head クラス（結論）
+  SuitabilityViolation:              ([v]) => `適合性違反オブジェクト ${v} を生成する`,
+  ComplianceAlert:                   ([v]) => `コンプライアンスアラートオブジェクト ${v} を同時生成する`,
+  // SWRL Built-in
+  greaterThan:                       ([a, b]) => `${a} ＞ ${b}（数値比較 Built-in）`,
+  lessThan:                          ([a, b]) => `${a} ＜ ${b}（数値比較 Built-in）`,
+  equal:                             ([a, b]) => `${a} ＝ ${b}（等値比較 Built-in）`,
+};
+
+function parsePred(raw: string, isHead: boolean): string {
+  const t = raw.trim().replace(/\s*\^\s*$/, "");
+  const m = t.match(/^(?:[a-zA-Z][a-zA-Z0-9\-]*:)?([A-Za-z]\w*)\(([^)]*)\)/);
+  if (m) {
+    const [, pred, argsRaw] = m;
+    const args = argsRaw.split(",").map((a) => a.trim());
+    const fn = PRED_JP[pred];
+    const body = fn ? fn(args) : `[${pred}](${args.join(", ")})`;
+    return isHead ? `【結論】${body}` : body;
+  }
+  return t || raw;
+}
+
+function buildAnnotated(
+  ruleBody: string,
+  ruleHead: string,
+  ruleId: string,
+  ruleName: string,
+  reqIds: string[],
+  version: string,
+): SLine[] {
+  const code = `# ${ruleId}: ${ruleName}\n# source: ${reqIds.join(", ")} / ${version}\n${ruleBody}${ruleHead ? `\n→ ${ruleHead}` : ""}`;
+  const rawLines = code.split("\n");
+  let inHead = false;
+  let subNo = 0;
+  const result: SLine[] = [];
+
+  rawLines.forEach((raw, idx) => {
+    const t = raw.trim();
+    const no = idx + 1;
+
+    if (t === "") {
+      inHead = false;
+      subNo++;
+      result.push({ no, raw, jp: `（サブルール区切り — 次のサブルールへ）`, kind: "blank" });
+      return;
+    }
+    if (t.startsWith("# source:")) {
+      const src = t.replace("# source:", "").trim();
+      result.push({ no, raw, jp: `参照法令要件: ${src}`, kind: "source" });
+      return;
+    }
+    if (t.startsWith("#")) {
+      result.push({ no, raw, jp: "コメント: ルール識別子・名称（機械可読 ID）", kind: "comment" });
+      return;
+    }
+    if (t.startsWith("//")) {
+      result.push({ no, raw, jp: `補足コメント: ${t.replace(/^\/\/\s*/, "")}`, kind: "comment" });
+      return;
+    }
+    // Unicode arrow → = 最終 head の開始
+    if (t.startsWith("→")) {
+      inHead = true;
+      const content = t.replace(/^→\s*/, "").replace(/\s*\^\s*$/, "");
+      result.push({ no, raw, jp: parsePred(content, true), kind: "head" });
+      return;
+    }
+    // ASCII -> = サブルール内の中間結論
+    if (!inHead && t.startsWith("->")) {
+      const content = t.replace(/^->\s*/, "").replace(/\s*\^\s*$/, "");
+      result.push({ no, raw, jp: `【中間結論】${parsePred(content, false)}`, kind: "subrule-head" });
+      return;
+    }
+    // head の継続行（→ 以降で ^ が続く or 最終行）
+    if (inHead) {
+      const content = t.replace(/\s*\^\s*$/, "");
+      result.push({ no, raw, jp: parsePred(content, true), kind: "head" });
+      return;
+    }
+    // body の通常述語
+    const clean = t.replace(/\s*\^\s*$/, "");
+    result.push({ no, raw, jp: parsePred(clean, false), kind: "body" });
+  });
+
+  return result;
+}
+
+const KIND_STYLE: Record<LineKind, { row: string; badge: string; label: string }> = {
+  comment:      { row: "bg-slate-800 hover:bg-slate-750",     badge: "bg-slate-600 text-slate-200",   label: "コメント" },
+  source:       { row: "bg-slate-800 hover:bg-slate-750",     badge: "bg-indigo-700 text-indigo-100", label: "参照要件" },
+  body:         { row: "bg-slate-900 hover:bg-slate-800",     badge: "bg-blue-800 text-blue-200",     label: "前提" },
+  "subrule-head":{ row: "bg-teal-950 hover:bg-teal-900",     badge: "bg-teal-600 text-teal-100",     label: "中間結論" },
+  head:         { row: "bg-emerald-950 hover:bg-emerald-900", badge: "bg-emerald-600 text-emerald-100",label: "結論" },
+  blank:        { row: "bg-slate-800",                         badge: "bg-slate-600 text-slate-400",   label: "区切り" },
+};
+
 // ── Lineage data ──────────────────────────────────────────────────────────────
 
 const RULE_LINEAGE: Record<string, {
@@ -279,99 +447,135 @@ export default function SwrlRuleDetail() {
         </TabsList>
 
         {/* ── ルールコード ── */}
-        <TabsContent value="code" className="mt-3">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
+        <TabsContent value="code" className="mt-3 space-y-4">
 
-            {/* ── 左3列: SWRLコード ── */}
-            <div className="lg:col-span-3">
-              <Card className="bg-white border-border shadow-sm">
-                <CardHeader className="px-4 py-2.5 border-b border-border bg-slate-50 flex-row items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Code2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span className="text-xs font-semibold text-slate-700">{rule.ruleId} — 完全SWRLコード</span>
-                  </div>
-                  <Badge variant="outline" className="text-[9px] font-mono text-slate-400">{lineage.version} 確定</Badge>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="bg-slate-900 rounded-b-lg overflow-x-auto">
-                    <div className="flex">
-                      <div className="px-3 py-4 text-right select-none border-r border-slate-700 min-w-[36px]">
-                        {(rule.ruleBody ?? "").split("\n").map((_, i) => (
-                          <div key={i} className="text-[10px] text-slate-600 font-mono leading-5">{i + 1}</div>
-                        ))}
-                        <div className="text-[10px] text-slate-600 font-mono leading-5">
-                          {(rule.ruleBody ?? "").split("\n").length + 1}
-                        </div>
-                      </div>
-                      <pre className="p-4 font-mono text-[11px] text-slate-100 leading-5 whitespace-pre-wrap break-all flex-1">
-                        {`# ${rule.ruleId}: ${rule.ruleName}\n# source: ${lineage.requirements.map((r) => r.id).join(", ")} / ${lineage.version}\n${rule.ruleBody ?? ""}${rule.ruleHead ? `\n→ ${rule.ruleHead}` : ""}`}
-                      </pre>
+          {/* ── 行ごとの対訳テーブル ── */}
+          <Card className="bg-white border-border shadow-sm overflow-hidden">
+            <CardHeader className="px-4 py-2.5 border-b border-border bg-slate-50 flex-row items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Code2 className="w-3.5 h-3.5 text-slate-500" />
+                <span className="text-xs font-semibold text-slate-700">
+                  {rule.ruleId} — 完全SWRLコード ＋ 行ごとの対訳
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 text-[9px] text-slate-400">
+                  {(["body","subrule-head","head"] as LineKind[]).map((k) => (
+                    <span key={k} className={cn("px-1.5 py-0.5 rounded text-[8px] font-medium", KIND_STYLE[k].badge)}>
+                      {KIND_STYLE[k].label}
+                    </span>
+                  ))}
+                </div>
+                <Badge variant="outline" className="text-[9px] font-mono text-slate-400">
+                  {lineage.version} 確定
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              {/* Table header */}
+              <div className="grid bg-slate-700 border-b border-slate-600" style={{ gridTemplateColumns: "2.5rem 1fr 1fr" }}>
+                <div className="px-2 py-1.5 text-[9px] text-slate-400 font-semibold text-center">#</div>
+                <div className="px-3 py-1.5 text-[9px] text-slate-400 font-semibold border-l border-slate-600">SWRLコード</div>
+                <div className="px-3 py-1.5 text-[9px] text-slate-300 font-semibold border-l border-slate-600">日本語説明</div>
+              </div>
+              {/* Annotated rows */}
+              {buildAnnotated(
+                rule.ruleBody ?? "",
+                rule.ruleHead ?? "",
+                rule.ruleId,
+                rule.ruleName,
+                lineage.requirements.map((r) => r.id),
+                lineage.version,
+              ).map((sl) => {
+                const s = KIND_STYLE[sl.kind];
+                return (
+                  <div
+                    key={sl.no}
+                    className={cn(
+                      "grid border-b border-slate-800 last:border-0 group transition-colors",
+                      s.row,
+                    )}
+                    style={{ gridTemplateColumns: "2.5rem 1fr 1fr" }}
+                  >
+                    {/* Line number */}
+                    <div className="px-2 py-2 text-[9px] text-slate-500 font-mono text-right select-none border-r border-slate-700 flex items-start justify-end pt-2.5">
+                      {sl.no}
+                    </div>
+                    {/* SWRL code */}
+                    <div className="px-3 py-2 border-r border-slate-700 min-w-0">
+                      <code className={cn(
+                        "text-[10.5px] font-mono leading-5 whitespace-pre-wrap break-all",
+                        sl.kind === "comment" || sl.kind === "source" ? "text-slate-500 italic" :
+                        sl.kind === "head" ? "text-emerald-300" :
+                        sl.kind === "subrule-head" ? "text-teal-300" :
+                        sl.kind === "blank" ? "text-slate-600" :
+                        "text-slate-100"
+                      )}>
+                        {sl.raw || " "}
+                      </code>
+                    </div>
+                    {/* Japanese */}
+                    <div className="px-3 py-2 flex items-start gap-2 min-w-0">
+                      <span className={cn("mt-0.5 flex-shrink-0 text-[8px] font-semibold px-1.5 py-0.5 rounded", s.badge)}>
+                        {s.label}
+                      </span>
+                      <span className={cn(
+                        "text-[11px] leading-5",
+                        sl.kind === "comment" || sl.kind === "source" ? "text-slate-400 italic" :
+                        sl.kind === "head" ? "text-emerald-200 font-medium" :
+                        sl.kind === "subrule-head" ? "text-teal-200 font-medium" :
+                        sl.kind === "blank" ? "text-slate-500 italic" :
+                        "text-slate-200"
+                      )}>
+                        {sl.jp}
+                      </span>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                );
+              })}
+            </CardContent>
+          </Card>
 
-            {/* ── 右2列: 日本語説明 ── */}
-            <div className="lg:col-span-2 space-y-3">
-
-              {/* ルールの意味 */}
-              <Card className="bg-blue-50 border-blue-200 shadow-sm">
-                <CardContent className="p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[10px] text-blue-600 font-semibold uppercase tracking-wider">
-                    <BookOpen className="w-3 h-3" /> ルールの意味
+          {/* ── メタデータカード ── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+            {/* ルールの意味 */}
+            <Card className="bg-blue-50 border-blue-200 shadow-sm md:col-span-2">
+              <CardContent className="p-3 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[10px] text-blue-600 font-semibold uppercase tracking-wider">
+                  <BookOpen className="w-3 h-3" /> ルールの意味
+                </div>
+                <p className="text-sm text-blue-900 leading-relaxed">{rule.description}</p>
+              </CardContent>
+            </Card>
+            {/* 法令根拠 */}
+            <Card className="bg-white border-border shadow-sm">
+              <CardContent className="p-3 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                  <Shield className="w-3 h-3" /> 法令根拠
+                </div>
+                <p className="text-sm text-slate-700">{rule.legalBasis || "金商法 第40条 第1号"}</p>
+              </CardContent>
+            </Card>
+            {/* 発動アクション or 推論サマリ */}
+            {rule.requiredAction ? (
+              <Card className="bg-red-50 border-red-200 shadow-sm">
+                <CardContent className="p-3 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[10px] text-red-600 font-semibold uppercase tracking-wider">
+                    <AlertCircle className="w-3 h-3" /> 発動アクション
                   </div>
-                  <p className="text-sm text-blue-900 leading-relaxed">{rule.description}</p>
+                  <p className="text-sm text-red-800">{rule.requiredAction}</p>
                 </CardContent>
               </Card>
-
-              {/* 前提条件 */}
-              <Card className="bg-white border-border shadow-sm">
-                <CardContent className="p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                    <Layers className="w-3 h-3" /> 前提条件（trigger）
+            ) : (
+              <Card className="bg-teal-50 border-teal-200 shadow-sm">
+                <CardContent className="p-3 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[10px] text-teal-600 font-semibold uppercase tracking-wider">
+                    <ChevronRight className="w-3 h-3" /> 推論結果サマリ
                   </div>
-                  <code className="text-[11px] text-slate-700 font-mono bg-slate-50 block p-2 rounded border border-slate-200 leading-relaxed">
-                    {rule.triggerCondition}
-                  </code>
+                  <p className="text-sm text-teal-900 font-mono">{rule.inferenceResult}</p>
                 </CardContent>
               </Card>
-
-              {/* 推論結果 */}
-              <Card className="bg-white border-border shadow-sm">
-                <CardContent className="p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                    <ChevronRight className="w-3 h-3" />
-                    {rule.ruleType === "I-Rule" ? "推論結果（head）" : "違反内容（head）"}
-                  </div>
-                  <code className="text-[11px] text-slate-700 font-mono bg-slate-50 block p-2 rounded border border-slate-200 leading-relaxed">
-                    {rule.inferenceResult}
-                  </code>
-                </CardContent>
-              </Card>
-
-              {/* 法令根拠 */}
-              <Card className="bg-white border-border shadow-sm">
-                <CardContent className="p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                    <Shield className="w-3 h-3" /> 法令根拠
-                  </div>
-                  <p className="text-sm text-slate-700">{rule.legalBasis || "金商法 第40条 第1号"}</p>
-                </CardContent>
-              </Card>
-
-              {/* 発動アクション（V-Ruleのみ） */}
-              {rule.requiredAction && (
-                <Card className="bg-red-50 border-red-200 shadow-sm">
-                  <CardContent className="p-4 space-y-2">
-                    <div className="flex items-center gap-1.5 text-[10px] text-red-600 font-semibold uppercase tracking-wider">
-                      <AlertCircle className="w-3 h-3" /> 発動アクション
-                    </div>
-                    <p className="text-sm text-red-800">{rule.requiredAction}</p>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
+            )}
           </div>
         </TabsContent>
 
