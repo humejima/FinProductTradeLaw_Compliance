@@ -371,40 +371,51 @@ export default function RequirementDetail() {
 
         {/* ── Tab 1: 条文と英訳 ── */}
         <TabsContent value="article" className="mt-3">
-          <Card className="bg-white border-border shadow-sm">
-            <CardContent className="p-6 space-y-5">
-              {article ? (
-                <>
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <BookOpen className="w-4 h-4 text-amber-600" />
-                      <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        {article.articleNumber} — 日本語 (原文)
-                      </span>
-                    </div>
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm leading-relaxed text-slate-700">
-                      {article.text || req.description}
-                    </div>
+          {article ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              {/* 左: 日本語原文 */}
+              <Card className="bg-white border-amber-200 shadow-sm h-full">
+                <CardHeader className="px-4 py-3 border-b border-amber-100 bg-amber-50">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-amber-600" />
+                    <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">
+                      {article.articleNumber} — 日本語（原文）
+                    </span>
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <ExternalLink className="w-4 h-4 text-blue-500" />
-                      <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        English Reference (FSA)
-                      </span>
-                    </div>
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm leading-relaxed text-slate-700 italic">
-                      {article.articleNumber === "第40条" || article.articleNumber?.includes("40")
-                        ? "Financial instruments business operators, etc. shall conduct their business so that investors are not harmed by solicitations that are deemed inappropriate in light of the customer's knowledge, experience, financial circumstances, and the purpose of entering into financial instruments transactions."
-                        : "No English translation available. Please refer to the FSA official translation portal."}
-                    </div>
+                </CardHeader>
+                <CardContent className="p-4">
+                  <p className="text-sm leading-relaxed text-slate-700">
+                    {article.text || req.description}
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* 右: 英訳 */}
+              <Card className="bg-white border-blue-200 shadow-sm h-full">
+                <CardHeader className="px-4 py-3 border-b border-blue-100 bg-blue-50">
+                  <div className="flex items-center gap-2">
+                    <ExternalLink className="w-4 h-4 text-blue-500" />
+                    <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">
+                      English Reference (FSA Official Translation)
+                    </span>
                   </div>
-                </>
-              ) : (
+                </CardHeader>
+                <CardContent className="p-4">
+                  <p className="text-sm leading-relaxed text-slate-700 italic">
+                    {article.articleNumber === "第40条" || article.articleNumber?.includes("40")
+                      ? "Financial instruments business operators, etc. shall conduct their business so that investors are not harmed by solicitations that are deemed inappropriate in light of the customer's knowledge, experience, financial circumstances, and the purpose of entering into financial instruments transactions."
+                      : "No English translation available. Please refer to the FSA official translation portal."}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            <Card className="bg-white border-border shadow-sm">
+              <CardContent className="p-6">
                 <p className="text-sm text-slate-500">{req.description}</p>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         {/* ── Tab 2: FIBOマッピング (P19) ── */}
