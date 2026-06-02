@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useGetDashboard } from "@workspace/api-client-react";
@@ -8,11 +8,12 @@ import {
   BrainCircuit,
   ClipboardList,
   Shield,
-  Scale,
+  FileText,
   Layers,
   ScanSearch,
   Briefcase,
   ChevronRight,
+  ChevronDown,
   Database as DbIcon,
 } from "lucide-react";
 
@@ -20,94 +21,325 @@ interface LayoutProps {
   children: ReactNode;
 }
 
+interface NavChild {
+  name: string;
+  href: string;
+  page?: string;
+  star?: boolean;
+}
+
+interface NavItem {
+  id: string;
+  name: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  sub?: string;
+  badgeKey?: string;
+  children?: NavChild[];
+}
+
 const M_CATEGORIES = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"];
+
+const MAIN_MENU: NavItem[] = [
+  {
+    id: "dashboard",
+    name: "取引処理ダッシュ",
+    sub: "取引モニター",
+    href: "/",
+    icon: TrendingUp,
+    children: [
+      { name: "KPI・モニター", href: "/" },
+      { name: "取引フロー監視", href: "/flow-monitor", page: "P6" },
+    ],
+  },
+  {
+    id: "ingest",
+    name: "データ取込",
+    href: "/solicitations",
+    icon: Database,
+    badgeKey: "totalSolicitations",
+    children: [
+      { name: "取込一覧", href: "/solicitations" },
+      { name: "取込設定", href: "/solicitations/settings", page: "P28" },
+      { name: "データ変換", href: "/solicitations/transform", page: "P29" },
+    ],
+  },
+  {
+    id: "inference",
+    name: "推論実行",
+    href: "/inference",
+    icon: BrainCircuit,
+    badgeKey: "pendingViolations",
+    children: [
+      { name: "推論コンソール", href: "/inference", page: "P31", star: true },
+      { name: "推論実行管理", href: "/inference/management", page: "P30" },
+      { name: "検知一覧", href: "/inference/detections", page: "P32" },
+      { name: "XAI推論パス", href: "/inference/xai", page: "P34", star: true },
+    ],
+  },
+  {
+    id: "response",
+    name: "対応・是正",
+    href: "/violations",
+    icon: ClipboardList,
+    badgeKey: "pendingViolations",
+    children: [
+      { name: "是正一覧", href: "/violations" },
+      { name: "アラート管理", href: "/alerts", page: "P35", star: true },
+      { name: "証跡管理", href: "/violations/audit-trail", page: "P36" },
+      { name: "例外承認", href: "/violations/exceptions", page: "P37" },
+      { name: "是正措置", href: "/violations/corrections", page: "P38" },
+      { name: "案件管理", href: "/violations/cases", page: "P39" },
+    ],
+  },
+];
+
+const ADMIN_MENU: NavItem[] = [
+  {
+    id: "law",
+    name: "法令要件\u2192SWRL生成",
+    href: "/law",
+    icon: FileText,
+    children: [
+      { name: "法令ダッシュ", href: "/law", page: "P8", star: true },
+      { name: "条文取込", href: "/articles", page: "P9" },
+      { name: "FIBO明細", href: "/requirements", page: "P11", star: true },
+      { name: "SWRL変換", href: "/swrl-rules", page: "P14", star: true },
+    ],
+  },
+  {
+    id: "ontology",
+    name: "オントロジー",
+    href: "/fibo",
+    icon: Layers,
+    children: [
+      { name: "マップ一覧", href: "/fibo/map", page: "P21" },
+      { name: "オント管理", href: "/fibo/management", page: "P23" },
+      { name: "FIBOビュー", href: "/fibo", page: "P25", star: true },
+      { name: "GraphDB", href: "/graph", page: "P26" },
+      { name: "OWL差分", href: "/fibo/diff", page: "P27" },
+      { name: "バックアップ", href: "/fibo/backup", page: "P28b" },
+    ],
+  },
+  {
+    id: "audit",
+    name: "監査・影響",
+    href: "/audit",
+    icon: ScanSearch,
+    badgeKey: "openAlerts",
+    children: [
+      { name: "監査ログ", href: "/audit", page: "P40" },
+      { name: "監査FIEA", href: "/audit/fiea", page: "P41" },
+      { name: "影響範囲分析", href: "/audit/impact", page: "P42" },
+    ],
+  },
+  {
+    id: "bizops",
+    name: "業務オペレーション",
+    href: "/customers",
+    icon: Briefcase,
+    badgeKey: "totalCustomers",
+    children: [
+      { name: "商品登録", href: "/instruments", page: "P43" },
+      { name: "事前審査", href: "/customers/pre-screening", page: "P44" },
+      { name: "顧客管理", href: "/customers", page: "P45" },
+      { name: "業務オペ", href: "/customers/ops", page: "P46" },
+    ],
+  },
+];
 
 const PAGE_NAMES: Record<string, string> = {
   "/": "取引処理ダッシュボード",
+  "/flow-monitor": "取引フロー監視",
   "/solicitations": "データ取込",
   "/solicitations/new": "勧誘記録 新規登録",
-  "/inference": "推論実行",
+  "/solicitations/settings": "取込設定",
+  "/solicitations/transform": "データ変換",
+  "/inference": "推論コンソール",
+  "/inference/management": "推論実行管理",
+  "/inference/detections": "検知一覧",
+  "/inference/xai": "XAI推論パス",
   "/violations": "対応・是正",
-  "/alerts": "対応・是正",
-  "/swrl-rules": "法令処理・SWRL生成ダッシュ",
-  "/requirements": "法令要件",
-  "/fibo": "オントロジー",
-  "/graph": "監査・影響",
-  "/customers": "業務オペレーション",
-  "/instruments": "業務オペレーション",
-  "/articles": "法令条文",
+  "/alerts": "アラート管理",
+  "/violations/audit-trail": "証跡管理",
+  "/violations/exceptions": "例外承認",
+  "/violations/corrections": "是正措置",
+  "/violations/cases": "案件管理",
+  "/law": "法令ダッシュボード",
+  "/articles": "条文取込",
+  "/requirements": "FIBO明細",
+  "/swrl-rules": "SWRL変換",
+  "/fibo": "FIBOビュー",
+  "/fibo/map": "マップ一覧",
+  "/fibo/management": "オント管理",
+  "/fibo/diff": "OWL差分",
+  "/fibo/backup": "バックアップ",
+  "/graph": "GraphDB",
+  "/audit": "監査ログ",
+  "/audit/fiea": "監査FIEA",
+  "/audit/impact": "影響範囲分析",
+  "/customers": "顧客管理",
+  "/customers/pre-screening": "事前審査",
+  "/customers/ops": "業務オペ",
+  "/instruments": "商品登録",
 };
+
+function isChildActive(href: string, location: string): boolean {
+  if (href === "/") return location === "/";
+  return location === href || location.startsWith(href + "/");
+}
+
+function isSectionActive(item: NavItem, location: string): boolean {
+  if (isChildActive(item.href, location)) return true;
+  if (item.children) {
+    return item.children.some((c) => isChildActive(c.href, location));
+  }
+  return false;
+}
+
+function getInitialExpanded(location: string): Set<string> {
+  const expanded = new Set<string>();
+  for (const item of [...MAIN_MENU, ...ADMIN_MENU]) {
+    if (isSectionActive(item, location)) expanded.add(item.id);
+  }
+  return expanded;
+}
 
 export default function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const { data: dashboard } = useGetDashboard();
 
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(() =>
+    getInitialExpanded(location)
+  );
+
+  useEffect(() => {
+    setExpandedSections((prev) => {
+      const next = new Set(prev);
+      for (const item of [...MAIN_MENU, ...ADMIN_MENU]) {
+        if (isSectionActive(item, location)) next.add(item.id);
+      }
+      return next;
+    });
+  }, [location]);
+
+  const toggleSection = (id: string) => {
+    setExpandedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const getBadge = (key?: string): number | null => {
+    if (!key || !dashboard) return null;
+    return (dashboard as Record<string, number>)[key] ?? null;
+  };
+
   const getPageName = () => {
     if (PAGE_NAMES[location]) return PAGE_NAMES[location];
-    for (const [path, name] of Object.entries(PAGE_NAMES)) {
-      if (path !== "/" && location.startsWith(path)) return name;
+    const sorted = Object.entries(PAGE_NAMES)
+      .filter(([p]) => p !== "/")
+      .sort((a, b) => b[0].length - a[0].length);
+    for (const [path, name] of sorted) {
+      if (location.startsWith(path)) return name;
     }
     return "";
   };
 
-  const isActive = (href: string) => {
-    if (href === "/") return location === "/";
-    return location === href || location.startsWith(href);
-  };
+  const SectionItem = ({ item }: { item: NavItem }) => {
+    const active = isSectionActive(item, location);
+    const open = expandedSections.has(item.id);
+    const badge = getBadge(item.badgeKey);
 
-  interface MenuItemProps {
-    href: string;
-    icon: React.ComponentType<{ className?: string }>;
-    name: string;
-    sub?: string;
-    badge?: number | null;
-  }
-
-  const MenuItem = ({ href, icon: Icon, name, sub, badge }: MenuItemProps) => {
-    const active = isActive(href);
     return (
-      <Link href={href}>
+      <div>
+        {/* Header row */}
         <div
           className={cn(
-            "flex items-center px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-150 group gap-3 border",
+            "flex items-center rounded-lg border group transition-all duration-100",
             active
-              ? "bg-blue-50 text-blue-700 border-blue-200"
-              : "text-slate-500 hover:bg-slate-50 hover:text-slate-700 border-transparent"
+              ? "bg-blue-50 border-blue-200"
+              : "border-transparent hover:bg-slate-50"
           )}
         >
-          <Icon
-            className={cn(
-              "flex-shrink-0 h-4 w-4",
-              active ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"
-            )}
-          />
-          <span className="flex-1 text-[13px] font-medium leading-tight">
-            {name}
-            {sub && (
-              <span
-                className={cn(
-                  "block text-[10px] font-normal mt-0.5",
-                  active ? "text-blue-500" : "text-slate-400"
-                )}
-              >
-                ({sub})
+          {/* Navigate zone */}
+          <Link href={item.href} className="flex items-center gap-2.5 flex-1 px-2.5 py-2 cursor-pointer min-w-0">
+            <item.icon
+              className={cn(
+                "flex-shrink-0 h-4 w-4",
+                active ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"
+              )}
+            />
+            <span
+              className={cn(
+                "flex-1 text-[12.5px] font-medium leading-tight truncate",
+                active ? "text-blue-700" : "text-slate-600"
+              )}
+            >
+              {item.name}
+            </span>
+            {badge != null && badge > 0 && !open && (
+              <span className="min-w-[18px] h-[18px] rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center px-1 flex-shrink-0">
+                {badge > 99 ? "99+" : badge}
               </span>
             )}
-          </span>
-          {badge != null && badge > 0 && (
-            <span className="min-w-[20px] h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center px-1.5 flex-shrink-0">
-              {badge > 99 ? "99+" : badge}
-            </span>
+          </Link>
+          {/* Toggle chevron */}
+          {item.children && (
+            <button
+              onClick={(e) => { e.preventDefault(); toggleSection(item.id); }}
+              className={cn(
+                "px-1.5 py-2 flex-shrink-0 rounded-r-lg",
+                active ? "text-blue-400 hover:text-blue-600" : "text-slate-300 hover:text-slate-500"
+              )}
+            >
+              <ChevronDown
+                className={cn("w-3 h-3 transition-transform duration-200", open && "rotate-180")}
+              />
+            </button>
           )}
         </div>
-      </Link>
+
+        {/* Sub-items */}
+        {item.children && open && (
+          <div className="ml-[22px] mt-0.5 mb-1 pl-2.5 border-l-2 border-slate-100 space-y-0.5">
+            {item.children.map((child) => {
+              const childActive = isChildActive(child.href, location);
+              return (
+                <Link key={child.href} href={child.href}>
+                  <div
+                    className={cn(
+                      "flex items-center gap-1.5 px-2 py-1.5 rounded cursor-pointer text-[11.5px] transition-colors",
+                      childActive
+                        ? "bg-blue-50 text-blue-700 font-medium"
+                        : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+                    )}
+                  >
+                    {child.star && (
+                      <span className="text-amber-400 text-[9px] flex-shrink-0">★</span>
+                    )}
+                    <span className="flex-1">{child.name}</span>
+                    {child.page && (
+                      <span className="text-[9px] text-slate-300 font-mono flex-shrink-0">
+                        {child.page}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
     );
   };
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800">
       {/* Sidebar */}
-      <div className="w-[220px] flex-shrink-0 flex flex-col bg-white border-r border-slate-200 h-full shadow-sm">
+      <div className="w-[230px] flex-shrink-0 flex flex-col bg-white border-r border-slate-200 h-full shadow-sm">
 
         {/* Logo */}
         <div className="px-4 pt-5 pb-4 border-b border-slate-100">
@@ -134,20 +366,18 @@ export default function Layout({ children }: LayoutProps) {
               M規制カテゴリ
             </span>
           </div>
-          {/* Gradient bar */}
           <div
             className="h-7 rounded-md mb-2 flex items-center justify-center text-xs font-semibold text-white shadow-sm"
             style={{ background: "linear-gradient(to right, #f97316, #a855f7)" }}
           >
             M1〜M8 全規制対応
           </div>
-          {/* 4×2 grid */}
           <div className="grid grid-cols-4 gap-1">
             {M_CATEGORIES.map((m) => (
               <div
                 key={m}
                 className={cn(
-                  "h-7 rounded text-[11px] font-semibold flex items-center justify-center border transition-colors",
+                  "h-7 rounded text-[11px] font-semibold flex items-center justify-center border",
                   m === "M1"
                     ? "bg-blue-50 text-blue-700 border-blue-200"
                     : "bg-slate-50 text-slate-300 border-slate-200"
@@ -160,7 +390,7 @@ export default function Layout({ children }: LayoutProps) {
         </div>
 
         {/* Navigation */}
-        <div className="flex-1 overflow-y-auto py-3 space-y-3 px-2">
+        <div className="flex-1 overflow-y-auto py-2 px-2 space-y-3">
           {/* Main menu */}
           <div>
             <div className="px-2 mb-1.5">
@@ -169,30 +399,9 @@ export default function Layout({ children }: LayoutProps) {
               </span>
             </div>
             <div className="space-y-0.5">
-              <MenuItem
-                href="/"
-                icon={TrendingUp}
-                name="取引処理ダッシュ"
-                sub="取引モニター"
-              />
-              <MenuItem
-                href="/solicitations"
-                icon={Database}
-                name="データ取込"
-                badge={dashboard?.totalSolicitations ?? null}
-              />
-              <MenuItem
-                href="/inference"
-                icon={BrainCircuit}
-                name="推論実行"
-                badge={dashboard?.pendingViolations ?? null}
-              />
-              <MenuItem
-                href="/violations"
-                icon={ClipboardList}
-                name="対応・是正"
-                badge={dashboard?.pendingViolations ?? null}
-              />
+              {MAIN_MENU.map((item) => (
+                <SectionItem key={item.id} item={item} />
+              ))}
             </div>
           </div>
 
@@ -204,35 +413,9 @@ export default function Layout({ children }: LayoutProps) {
               </span>
             </div>
             <div className="space-y-0.5">
-              <MenuItem
-                href="/swrl-rules"
-                icon={Shield}
-                name="法令処理・SWRL生成ダッシュ"
-              />
-              <MenuItem
-                href="/requirements"
-                icon={Scale}
-                name={"法令要件 \u2192 SWRL生成"}
-                badge={null}
-              />
-              <MenuItem
-                href="/fibo"
-                icon={Layers}
-                name="オントロジー"
-                badge={null}
-              />
-              <MenuItem
-                href="/graph"
-                icon={ScanSearch}
-                name="監査・影響"
-                badge={dashboard?.openAlerts ?? null}
-              />
-              <MenuItem
-                href="/customers"
-                icon={Briefcase}
-                name="業務オペレーション"
-                badge={dashboard?.totalCustomers ?? null}
-              />
+              {ADMIN_MENU.map((item) => (
+                <SectionItem key={item.id} item={item} />
+              ))}
             </div>
           </div>
         </div>
