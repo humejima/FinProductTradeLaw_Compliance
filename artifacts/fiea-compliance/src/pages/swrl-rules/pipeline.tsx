@@ -19,7 +19,288 @@ import {
   ZoomOut,
   RotateCcw,
   ExternalLink,
+  FileDown,
+  Loader2,
 } from "lucide-react";
+
+// ── PDF出力 ────────────────────────────────────────────────────────────────────
+
+function buildPipelinePdfHtml(articles: any[], reqs: any[], rules: any[]): string {
+  const now = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+
+  const escHtml = (s: string) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+  const SEV_COLOR: Record<string, string> = {
+    Critical: "#dc2626", High: "#ea580c", Medium: "#ca8a04", Low: "#16a34a",
+  };
+  const SEV_JP: Record<string, string> = {
+    Critical: "重大", High: "高", Medium: "中", Low: "低",
+  };
+
+  const renderArticle = (article: any) => {
+    const artReqs = reqs.filter((r) => r.articleId === article.id);
+    const reqRuleIds = new Set(artReqs.flatMap((r: any) => r.ruleIds ?? []));
+    const artRules = rules.filter((r) => reqRuleIds.has(r.ruleId));
+    const iRules = artRules.filter((r) => r.ruleType === "I-Rule");
+    const vRules = artRules.filter((r) => r.ruleType === "V-Rule");
+
+    const renderReqRow = (req: any) => {
+      const reqRules = rules.filter((r) => (req.ruleIds ?? []).includes(r.ruleId));
+      const reqIRules = reqRules.filter((r) => r.ruleType === "I-Rule");
+      const reqVRules = reqRules.filter((r) => r.ruleType === "V-Rule");
+
+      return `
+        <tr class="req-row">
+          <td class="cell-req">
+            <div class="cell-id req-id">${escHtml(req.requirementId)}</div>
+            <div class="cell-name">${escHtml(req.title)}</div>
+          </td>
+          <td class="cell-irule">
+            ${reqIRules.length === 0 ? '<span class="empty">なし</span>' : reqIRules.map((r: any) => `
+              <div class="rule-chip irule-chip">
+                <div class="chip-id">${escHtml(r.ruleId)}</div>
+                <div class="chip-name">${escHtml(r.ruleName)}</div>
+              </div>`).join("")}
+          </td>
+          <td class="cell-vrule">
+            ${reqVRules.length === 0 ? '<span class="empty">なし</span>' : reqVRules.map((r: any) => `
+              <div class="rule-chip vrule-chip">
+                <div class="chip-id">${escHtml(r.ruleId)}
+                  ${r.severity ? `<span class="sev-badge" style="color:${SEV_COLOR[r.severity]??'#6b7280'}">${SEV_JP[r.severity]??r.severity}</span>` : ""}
+                </div>
+                <div class="chip-name">${escHtml(r.ruleName)}</div>
+              </div>`).join("")}
+          </td>
+          <td class="cell-swrl">
+            ${reqRules.length === 0 ? '<span class="empty">なし</span>' : reqRules.map((r: any) => `
+              <div class="swrl-block">
+                <div class="swrl-id ${r.ruleType === 'I-Rule' ? 'irule-id' : 'vrule-id'}">${escHtml(r.ruleId)}</div>
+                <pre class="swrl-pre body-pre">${escHtml((r.ruleBody ?? "").slice(0, 220))}${(r.ruleBody ?? "").length > 220 ? "…" : ""}</pre>
+                <div class="swrl-arrow">→</div>
+                <pre class="swrl-pre head-pre">${escHtml((r.ruleHead ?? "").slice(0, 180))}${(r.ruleHead ?? "").length > 180 ? "…" : ""}</pre>
+              </div>`).join("")}
+          </td>
+        </tr>`;
+    };
+
+    return `
+      <div class="article-section">
+        <div class="article-header">
+          <span class="article-num">${escHtml(article.articleNumber ?? article.id)}</span>
+          <span class="article-title">${escHtml(article.title ?? "")}</span>
+          <div class="article-stats">
+            <span>要件 ${artReqs.length}件</span>
+            <span>I-Rules ${iRules.length}件</span>
+            <span>V-Rules ${vRules.length}件</span>
+            <span>SWRL ${artRules.length}件</span>
+          </div>
+        </div>
+
+        ${artReqs.length === 0
+          ? '<p class="no-data">この条文に紐づく法令要件はありません。</p>'
+          : `<table class="pipeline-table">
+              <thead>
+                <tr>
+                  <th class="th-req">法令要件</th>
+                  <th class="th-irule">I-Rules（分類推論）</th>
+                  <th class="th-vrule">V-Rules（違反検知）</th>
+                  <th class="th-swrl">SWRLコード</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${artReqs.map(renderReqRow).join("")}
+              </tbody>
+            </table>`
+        }
+      </div>`;
+  };
+
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<title>パイプライン構造図 — 金商法M1適合性原則</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    font-size: 9pt;
+    color: #1e293b;
+    background: #fff;
+  }
+
+  /* ── 表紙 ── */
+  .cover {
+    padding: 50px 40px 30px;
+    border-bottom: 3px solid #1d4ed8;
+    margin-bottom: 24px;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    letter-spacing: .05em;
+    margin-bottom: 12px;
+  }
+  .cover-title { font-size: 20pt; font-weight: 900; color: #1e293b; margin-bottom: 6px; }
+  .cover-sub { font-size: 10pt; color: #475569; margin-bottom: 20px; }
+  .cover-meta { font-size: 8pt; color: #64748b; display: flex; gap: 20px; flex-wrap: wrap; }
+  .cover-meta b { color: #334155; }
+
+  /* ── 条文セクション ── */
+  .article-section { margin-bottom: 32px; page-break-inside: avoid; }
+  .article-header {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-left: 5px solid #f59e0b;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .article-num { font-size: 12pt; font-weight: 900; color: #92400e; }
+  .article-title { font-size: 10pt; color: #78350f; font-weight: 600; flex: 1; }
+  .article-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .article-stats span {
+    font-size: 7.5pt; background: #fff7ed; color: #92400e;
+    padding: 2px 7px; border-radius: 10px; border: 1px solid #fde68a;
+  }
+
+  /* ── テーブル ── */
+  .pipeline-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8pt;
+  }
+  .pipeline-table th {
+    padding: 6px 8px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-align: left;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .th-req   { width: 14%; background: #eff6ff; color: #1d4ed8; }
+  .th-irule { width: 18%; background: #f0fdf4; color: #0d9488; }
+  .th-vrule { width: 18%; background: #fff7f7; color: #dc2626; }
+  .th-swrl  { width: 50%; background: #1e293b; color: #cbd5e1; }
+
+  .pipeline-table td {
+    padding: 8px;
+    vertical-align: top;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .req-row td { border-bottom: 1px solid #e2e8f0; }
+
+  .cell-req   { background: #eff6ff22; }
+  .cell-irule { background: #f0fdf422; }
+  .cell-vrule { background: #fff7f722; }
+  .cell-swrl  { background: #0f172a08; }
+
+  .cell-id { font-family: monospace; font-size: 8pt; font-weight: 800; margin-bottom: 2px; }
+  .req-id  { color: #1d4ed8; }
+  .cell-name { font-size: 7.5pt; color: #475569; line-height: 1.4; }
+
+  /* rule chips */
+  .rule-chip {
+    border-radius: 4px;
+    padding: 4px 6px;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+  }
+  .irule-chip { background: #f0fdf4; border-color: #bbf7d0; }
+  .vrule-chip { background: #fff1f2; border-color: #fecdd3; }
+  .chip-id { font-family: monospace; font-size: 7.5pt; font-weight: 800; color: #1e293b; }
+  .chip-name { font-size: 7pt; color: #64748b; line-height: 1.3; margin-top: 1px; }
+  .sev-badge { font-size: 6.5pt; font-weight: 700; margin-left: 5px; }
+
+  /* SWRL block */
+  .swrl-block {
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 5px 6px;
+    background: #0f172a;
+    margin-bottom: 5px;
+  }
+  .swrl-id { font-family: monospace; font-size: 7.5pt; font-weight: 800; margin-bottom: 3px; }
+  .irule-id { color: #5eead4; }
+  .vrule-id { color: #fca5a5; }
+  .swrl-pre {
+    font-family: "Courier New", "Consolas", monospace;
+    font-size: 6.5pt;
+    color: #94a3b8;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .body-pre { color: #6ee7b7; border-left: 2px solid #34d399; padding-left: 5px; }
+  .head-pre { color: #93c5fd; border-left: 2px solid #60a5fa; padding-left: 5px; }
+  .swrl-arrow { font-size: 9pt; font-weight: 900; color: #475569; margin: 3px 0; text-align: center; }
+
+  .empty { font-size: 7pt; color: #94a3b8; font-style: italic; }
+  .no-data { font-size: 8pt; color: #94a3b8; font-style: italic; padding: 8px 0; }
+
+  /* ── 印刷 ── */
+  @page { size: A4 landscape; margin: 10mm 8mm; }
+  @media print {
+    .article-section { page-break-inside: avoid; }
+    .article-header  { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-badge">金融商品取引法 M1 適合性原則</div>
+  <div class="cover-title">SWRL変換 パイプライン構造図</div>
+  <div class="cover-sub">条文 → 法令要件 → I-Rules / V-Rules → SWRLコード 全件出力</div>
+  <div class="cover-meta">
+    <span><b>出力日時：</b>${escHtml(now)}</span>
+    <span><b>条文数：</b>${articles.length} 件</span>
+    <span><b>法令要件：</b>${reqs.length} 件</span>
+    <span><b>SWRLルール：</b>${rules.length} 件（I-Rules: ${rules.filter((r) => r.ruleType === "I-Rule").length} / V-Rules: ${rules.filter((r) => r.ruleType === "V-Rule").length}）</span>
+  </div>
+</div>
+
+${articles.map((a) => renderArticle(a)).join("")}
+
+</body>
+</html>`;
+}
+
+function exportPipelinePdf(
+  articles: any[],
+  reqs: any[],
+  rules: any[],
+  setExporting: (v: boolean) => void,
+) {
+  setExporting(true);
+  const html = buildPipelinePdfHtml(articles, reqs, rules);
+  const win = window.open("", "_blank", "width=1100,height=750");
+  if (!win) {
+    alert("ポップアップがブロックされています。ブラウザのポップアップ許可を確認してください。");
+    setExporting(false);
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.addEventListener("load", () => {
+    setTimeout(() => {
+      win.print();
+      setExporting(false);
+    }, 400);
+  });
+  setTimeout(() => setExporting(false), 5000);
+}
 
 // ── Colour tokens ──────────────────────────────────────────────────────────────
 
@@ -220,6 +501,7 @@ export default function SwrlPipeline() {
 
   const [selectedArticleId, setSelectedArticleId] = useState<string>("art-40");
   const [zoom, setZoom] = useState(1);
+  const [exporting, setExporting] = useState(false);
 
   const containerRef   = useRef<HTMLDivElement>(null);
   const svgRef         = useRef<SVGSVGElement>(null);
@@ -299,6 +581,20 @@ export default function SwrlPipeline() {
               <RotateCcw className="w-3.5 h-3.5" />
             </Button>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-xs gap-1.5 border-slate-300 hover:bg-slate-50"
+            disabled={exporting || articles.length === 0}
+            onClick={() => exportPipelinePdf(articles, reqs, rules, setExporting)}
+          >
+            {exporting ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <FileDown className="w-3.5 h-3.5" />
+            )}
+            {exporting ? "準備中..." : `全件PDF出力（${articles.length}条文）`}
+          </Button>
           <Link href="/swrl-rules/workbench">
             <Button variant="outline" size="sm" className="text-xs gap-1.5">
               <Code2 className="w-3.5 h-3.5" /> 変換ワークベンチ
