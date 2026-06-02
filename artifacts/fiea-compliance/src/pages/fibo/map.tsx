@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import {
   useListFiboClasses,
   useListRequirements,
@@ -7,9 +7,11 @@ import {
 } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import ForceGraph2D from "react-force-graph-2d";
 import {
   Search,
   Map,
@@ -21,6 +23,11 @@ import {
   ChevronRight,
   ArrowRight,
   ExternalLink,
+  Network,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +42,120 @@ const RULE_STYLE: Record<string, string> = {
   "I-Rule": "bg-teal-50 text-teal-700 border-teal-200",
 };
 
+// ── Graph node/edge colors ──────────────────────────────────────────────────
+
+function fiboNodeColor(usageType: string): string {
+  if (usageType.includes("直接使用")) return "#3b82f6"; // blue
+  if (usageType.includes("拡張"))    return "#8b5cf6"; // purple
+  return "#f59e0b";                                      // amber (独自)
+}
+
+function ruleNodeColor(ruleType: string): string {
+  return ruleType === "V-Rule" ? "#ef4444" : "#14b8a6";
+}
+
+// ── Graph legend items ──────────────────────────────────────────────────────
+const LEGEND = [
+  { color: "#3b82f6", label: "FIBO直接使用クラス" },
+  { color: "#8b5cf6", label: "FSA拡張クラス" },
+  { color: "#f59e0b", label: "FSA独自定義クラス" },
+  { color: "#14b8a6", label: "I-Rule（中間推論）" },
+  { color: "#ef4444", label: "V-Rule（違反検出）" },
+  { color: "#64748b", label: "法令条文" },
+];
+
+type HierarchyEntry = { child: string; parent: string; childLabel: string; parentLabel: string };
+
+function useGraphData(
+  classes: ReturnType<typeof useListFiboClasses>["data"],
+  swrlRules: ReturnType<typeof useListSwrlRules>["data"],
+  articles: ReturnType<typeof useListArticles>["data"],
+  hierarchy: HierarchyEntry[]
+) {
+  return useMemo(() => {
+    const nodes: { id: string; name: string; val: number; color: string; nodeType: string; label: string }[] = [];
+    const links: { source: string; target: string; label: string; color: string }[] = [];
+    const seenNodes = new Set<string>();
+
+    const addNode = (id: string, name: string, val: number, color: string, nodeType: string, label: string) => {
+      if (!seenNodes.has(id)) {
+        seenNodes.add(id);
+        nodes.push({ id, name, val, color, nodeType, label });
+      }
+    };
+
+    // FiboClass nodes
+    (classes ?? []).forEach((fc) => {
+      addNode(
+        `fc:${fc.localName}`,
+        fc.localName,
+        fc.usageType.includes("直接使用") ? 7 : 5,
+        fiboNodeColor(fc.usageType),
+        "fiboClass",
+        fc.japaneseLabel
+      );
+    });
+
+    // SwrlRule nodes
+    (swrlRules ?? []).forEach((r) => {
+      addNode(
+        `rule:${r.ruleId}`,
+        r.ruleId,
+        r.ruleType === "V-Rule" ? 5 : 4,
+        ruleNodeColor(r.ruleType),
+        "swrlRule",
+        r.ruleName
+      );
+
+      // Rule → FiboClass edges (REFERENCES_FIBO)
+      (r.fiboReferences ?? []).forEach((ref) => {
+        const localName = ref.includes(":") ? ref.split(":")[1] : ref;
+        const fcId = `fc:${localName}`;
+        if (seenNodes.has(fcId) || (classes ?? []).some((c) => c.localName === localName)) {
+          if (!seenNodes.has(fcId)) {
+            addNode(fcId, localName ?? "", 4, "#94a3b8", "fiboClass", "");
+          }
+          links.push({ source: `rule:${r.ruleId}`, target: fcId, label: "参照", color: "rgba(148,163,184,0.45)" });
+        }
+      });
+    });
+
+    // Article nodes
+    (articles ?? []).forEach((a) => {
+      addNode(`art:${a.id}`, a.articleNumber, 9, "#64748b", "article", a.title);
+    });
+
+    // SUB_CLASS_OF hierarchy edges
+    hierarchy.forEach((h) => {
+      const childId = `fc:${h.child}`;
+      const parentId = `fc:${h.parent}`;
+      if (seenNodes.has(childId) && seenNodes.has(parentId)) {
+        links.push({ source: childId, target: parentId, label: "subClassOf", color: "rgba(99,102,241,0.4)" });
+      }
+    });
+
+    // Article → linked SWRL rules edges (I-Rule and V-Rule have legalBasis referencing articles)
+    const articleKeywords: Record<string, string[]> = {
+      "art-40":          ["第40条", "V-01", "V-02", "V-03", "V-06", "V-07", "V-10", "I-02", "I-03", "I-04", "I-05", "I-06"],
+      "art-40-2":        ["第40条の2", "V-08", "V-09"],
+      "art-37-3":        ["第37条の3", "V-08"],
+      "art-cabinet-117": ["内閣府令", "I-01", "V-04", "V-05"],
+    };
+    (articles ?? []).forEach((a) => {
+      const ruleIds = articleKeywords[a.id] ?? [];
+      (swrlRules ?? []).forEach((r) => {
+        if (ruleIds.some((k) => r.ruleId === k || (r.legalBasis ?? "").includes(k))) {
+          links.push({ source: `art:${a.id}`, target: `rule:${r.ruleId}`, label: "根拠", color: "rgba(100,116,139,0.3)" });
+        }
+      });
+    });
+
+    return { nodes, links };
+  }, [classes, swrlRules, articles, hierarchy]);
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
+
 export default function FiboMap() {
   const { data: classes, isLoading: loadingClasses } = useListFiboClasses();
   const { data: requirements, isLoading: loadingReqs } = useListRequirements();
@@ -43,6 +164,31 @@ export default function FiboMap() {
 
   const [search, setSearch] = useState("");
   const [expandedArticles, setExpandedArticles] = useState<Set<string>>(new Set(["art-40"]));
+  const [activeTab, setActiveTab] = useState("table");
+
+  // Fetch hierarchy from Neo4j endpoint
+  const [hierarchy, setHierarchy] = useState<HierarchyEntry[]>([]);
+  const [hierarchyLoading, setHierarchyLoading] = useState(false);
+
+  const fetchHierarchy = useCallback(async () => {
+    setHierarchyLoading(true);
+    try {
+      const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+      const r = await fetch(`${BASE}/api/m1/fibo/hierarchy`);
+      if (r.ok) {
+        const data = await r.json();
+        setHierarchy(data.hierarchy ?? []);
+      }
+    } catch (_) {
+      // silent — static fallback still works
+    } finally {
+      setHierarchyLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "graph") fetchHierarchy();
+  }, [activeTab, fetchHierarchy]);
 
   const toggleArticle = (id: string) => {
     setExpandedArticles((prev) => {
@@ -52,13 +198,11 @@ export default function FiboMap() {
     });
   };
 
-  /* ── Derived data ── */
+  /* ── Derived data for table/article views ── */
   const mappingRows = useMemo(() => {
     return (requirements ?? []).flatMap((req) => {
       const article = articles?.find((a) => a.id === req.articleId);
-      const rules = (swrlRules ?? []).filter((r) =>
-        (req.ruleIds ?? []).includes(r.ruleId)
-      );
+      const rules = (swrlRules ?? []).filter((r) => (req.ruleIds ?? []).includes(r.ruleId));
       return (req.fiboClasses ?? []).map((fc) => {
         const fiboClass = (classes ?? []).find((c) => c.localName === fc);
         return {
@@ -137,17 +281,28 @@ export default function FiboMap() {
   return (
     <div className="max-w-7xl mx-auto space-y-5">
       {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-1">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Map className="w-7 h-7 text-primary" />
-            オントロジー マップ一覧
-          </h1>
-          <Badge variant="outline" className="font-mono text-xs text-slate-400">P21</Badge>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3 mb-1">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+              <Map className="w-7 h-7 text-primary" />
+              オントロジー マップ一覧
+            </h1>
+            <Badge variant="outline" className="font-mono text-xs text-slate-400">P21</Badge>
+          </div>
+          <p className="text-muted-foreground text-sm">
+            法令条文 → 法令要件 → FIBOクラス → SWRLルール の全マッピング一覧
+          </p>
         </div>
-        <p className="text-muted-foreground text-sm">
-          法令条文 → 法令要件 → FIBOクラス → SWRLルール の全マッピング一覧
-        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex items-center gap-2 border-blue-200 text-blue-700 hover:bg-blue-50 whitespace-nowrap"
+          onClick={() => setActiveTab("graph")}
+        >
+          <Network className="w-4 h-4" />
+          グラフ図で表示
+        </Button>
       </div>
 
       {/* Stats row */}
@@ -197,7 +352,7 @@ export default function FiboMap() {
       </Card>
 
       {/* Tabs */}
-      <Tabs defaultValue="table">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-white border border-border shadow-sm h-9">
           <TabsTrigger value="table" className="text-xs data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700">
             マッピングテーブル ({filteredRows.length})
@@ -207,6 +362,10 @@ export default function FiboMap() {
           </TabsTrigger>
           <TabsTrigger value="byfibo" className="text-xs data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700">
             FIBOクラス別 ({byFibo.length})
+          </TabsTrigger>
+          <TabsTrigger value="graph" className="text-xs data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 flex items-center gap-1">
+            <Network className="w-3 h-3" />
+            グラフ図
           </TabsTrigger>
         </TabsList>
 
@@ -403,7 +562,242 @@ export default function FiboMap() {
             </div>
           </Card>
         </TabsContent>
+
+        {/* ── Tab 4: グラフ図 ── */}
+        <TabsContent value="graph" className="mt-3">
+          <OntologyGraph
+            classes={classes}
+            swrlRules={swrlRules}
+            articles={articles}
+            hierarchy={hierarchy}
+            hierarchyLoading={hierarchyLoading}
+            onRefresh={fetchHierarchy}
+          />
+        </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+// ── OntologyGraph sub-component ───────────────────────────────────────────────
+
+function OntologyGraph({
+  classes,
+  swrlRules,
+  articles,
+  hierarchy,
+  hierarchyLoading,
+  onRefresh,
+}: {
+  classes: ReturnType<typeof useListFiboClasses>["data"];
+  swrlRules: ReturnType<typeof useListSwrlRules>["data"];
+  articles: ReturnType<typeof useListArticles>["data"];
+  hierarchy: HierarchyEntry[];
+  hierarchyLoading: boolean;
+  onRefresh: () => void;
+}) {
+  const fgRef = useRef<any>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 900, height: 580 });
+  const [hoveredNode, setHoveredNode] = useState<{ id: string; name: string; label: string; nodeType: string } | null>(null);
+  const [filter, setFilter] = useState<"all" | "fibo" | "rules" | "hierarchy">("all");
+
+  useEffect(() => {
+    const update = () => {
+      if (containerRef.current) {
+        setDimensions({
+          width: containerRef.current.offsetWidth,
+          height: containerRef.current.offsetHeight,
+        });
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    if (containerRef.current) ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const rawGraphData = useGraphData(classes, swrlRules, articles, hierarchy);
+
+  const graphData = useMemo(() => {
+    if (filter === "all") return rawGraphData;
+    if (filter === "fibo") {
+      const nodes = rawGraphData.nodes.filter((n) => n.nodeType === "fiboClass");
+      const nodeIds = new Set(nodes.map((n) => n.id));
+      const links = rawGraphData.links.filter(
+        (l) => nodeIds.has(String(l.source)) && nodeIds.has(String(l.target)) && l.label === "subClassOf"
+      );
+      return { nodes, links };
+    }
+    if (filter === "rules") {
+      const nodes = rawGraphData.nodes.filter((n) => n.nodeType === "swrlRule" || n.nodeType === "fiboClass");
+      const nodeIds = new Set(nodes.map((n) => n.id));
+      const links = rawGraphData.links.filter(
+        (l) => nodeIds.has(String(l.source)) && nodeIds.has(String(l.target)) && l.label === "参照"
+      );
+      return { nodes, links };
+    }
+    // hierarchy filter
+    const nodes = rawGraphData.nodes.filter((n) => n.nodeType === "article" || n.nodeType === "swrlRule");
+    const nodeIds = new Set(nodes.map((n) => n.id));
+    const links = rawGraphData.links.filter(
+      (l) => nodeIds.has(String(l.source)) && nodeIds.has(String(l.target)) && l.label === "根拠"
+    );
+    return { nodes, links };
+  }, [rawGraphData, filter]);
+
+  const nodeTypeLabel = (t: string) => {
+    if (t === "fiboClass") return "FIBOクラス";
+    if (t === "swrlRule") return "SWRLルール";
+    if (t === "article") return "法令条文";
+    return t;
+  };
+
+  const FILTERS = [
+    { value: "all",       label: "全体表示" },
+    { value: "fibo",      label: "FIBO階層のみ" },
+    { value: "rules",     label: "ルール参照のみ" },
+    { value: "hierarchy", label: "条文→ルールのみ" },
+  ] as const;
+
+  return (
+    <Card className="bg-white border-border shadow-sm overflow-hidden">
+      {/* Toolbar */}
+      <div className="px-4 py-2.5 border-b border-border flex items-center gap-3 flex-wrap">
+        <Network className="w-4 h-4 text-blue-600 flex-shrink-0" />
+        <span className="text-xs font-semibold text-slate-700">FIBOオントロジー グラフ図</span>
+        <div className="flex items-center gap-1 ml-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f.value}
+              onClick={() => setFilter(f.value)}
+              className={cn(
+                "px-2.5 py-1 rounded text-[11px] font-medium transition-colors border",
+                filter === f.value
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+              )}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-1.5">
+          <button
+            onClick={onRefresh}
+            disabled={hierarchyLoading}
+            className="p-1.5 rounded border border-slate-200 hover:bg-slate-50 text-slate-500 disabled:opacity-50"
+            title="Neo4j階層データを再取得"
+          >
+            <RefreshCw className={cn("w-3.5 h-3.5", hierarchyLoading && "animate-spin")} />
+          </button>
+          <button
+            onClick={() => fgRef.current?.zoom(fgRef.current.zoom() * 1.25, 300)}
+            className="p-1.5 rounded border border-slate-200 hover:bg-slate-50 text-slate-500"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => fgRef.current?.zoom(fgRef.current.zoom() / 1.25, 300)}
+            className="p-1.5 rounded border border-slate-200 hover:bg-slate-50 text-slate-500"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => fgRef.current?.zoomToFit(400, 40)}
+            className="p-1.5 rounded border border-slate-200 hover:bg-slate-50 text-slate-500"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Graph canvas */}
+      <div className="relative" style={{ height: 580 }} ref={containerRef}>
+        {/* Legend */}
+        <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur border border-slate-200 rounded-lg p-3 shadow-sm space-y-1.5">
+          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider pb-1 border-b border-slate-100">凡例</p>
+          {LEGEND.map((l) => (
+            <div key={l.label} className="flex items-center gap-2">
+              <span
+                className="inline-block w-3 h-3 rounded-full flex-shrink-0"
+                style={{ backgroundColor: l.color }}
+              />
+              <span className="text-[10px] text-slate-600 whitespace-nowrap">{l.label}</span>
+            </div>
+          ))}
+          <div className="border-t border-slate-100 pt-1.5 space-y-1">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-px border-t border-dashed border-indigo-400" />
+              <span className="text-[10px] text-slate-500">subClassOf</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-px border-t border-slate-300" />
+              <span className="text-[10px] text-slate-500">参照・根拠</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Node hover info */}
+        {hoveredNode && (
+          <div className="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur border border-slate-200 rounded-lg p-3 shadow-sm max-w-[220px]">
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{nodeTypeLabel(hoveredNode.nodeType)}</p>
+            <p className="text-xs font-bold text-slate-800 font-mono break-all">{hoveredNode.name}</p>
+            {hoveredNode.label && (
+              <p className="text-[11px] text-slate-500 mt-0.5">{hoveredNode.label}</p>
+            )}
+          </div>
+        )}
+
+        {/* Stats */}
+        <div className="absolute bottom-3 left-3 z-10 bg-white/90 border border-slate-200 rounded-lg px-3 py-2 font-mono text-[10px] text-slate-500">
+          ノード: <span className="font-bold text-slate-700">{graphData.nodes.length}</span>
+          {" / "}
+          エッジ: <span className="font-bold text-slate-700">{graphData.links.length}</span>
+        </div>
+
+        <ForceGraph2D
+          ref={fgRef}
+          width={dimensions.width}
+          height={dimensions.height}
+          graphData={graphData}
+          nodeId="id"
+          nodeLabel={(node: any) => `${node.name}${node.label ? ` — ${node.label}` : ""}`}
+          nodeColor={(node: any) => node.color}
+          nodeVal={(node: any) => node.val}
+          nodeRelSize={5}
+          linkColor={(link: any) => link.color ?? "rgba(148,163,184,0.4)"}
+          linkWidth={1.2}
+          linkDirectionalArrowLength={4}
+          linkDirectionalArrowRelPos={1}
+          linkDirectionalParticles={1}
+          linkDirectionalParticleSpeed={0.004}
+          linkDirectionalParticleWidth={2}
+          linkCurvature={0.12}
+          backgroundColor="#ffffff"
+          onNodeHover={(node: any) =>
+            setHoveredNode(node ? { id: node.id, name: node.name, label: node.label ?? "", nodeType: node.nodeType } : null)
+          }
+          onNodeClick={(node: any) => {
+            fgRef.current?.centerAt(node.x, node.y, 600);
+            fgRef.current?.zoom(3, 800);
+          }}
+          nodeCanvasObjectMode={() => "after"}
+          nodeCanvasObject={(node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
+            if (globalScale < 1.2) return;
+            const label = node.name as string;
+            const fontSize = Math.max(8, 12 / globalScale);
+            ctx.font = `${fontSize}px Inter, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillStyle = "#1e293b";
+            ctx.fillText(label, node.x as number, (node.y as number) + 7);
+          }}
+          cooldownTicks={120}
+          d3AlphaDecay={0.02}
+          d3VelocityDecay={0.3}
+        />
+      </div>
+    </Card>
   );
 }
