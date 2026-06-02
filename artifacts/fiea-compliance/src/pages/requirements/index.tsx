@@ -2,7 +2,7 @@ import { useListRequirements } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FileText, Code2 } from "lucide-react";
+import { FileText, Code2, Scale } from "lucide-react";
 
 export default function Requirements() {
   const { data: requirements, isLoading } = useListRequirements();
@@ -19,8 +19,12 @@ export default function Requirements() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2 text-foreground">Business Requirements</h1>
-        <p className="text-muted-foreground text-sm">System requirements derived from FIEA articles mapped to SWRL Rules.</p>
+        <h1 className="text-3xl font-bold tracking-tight mb-2 text-foreground flex items-center gap-2">
+          <Scale className="w-7 h-7 text-primary" /> 法令要件
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          金商法条文から導出された要件とSWRLルールのマッピング
+        </p>
       </div>
 
       <div className="border border-border rounded-xl overflow-hidden bg-card shadow-sm">
@@ -28,10 +32,10 @@ export default function Requirements() {
           <table className="w-full text-sm text-left">
             <thead className="bg-muted/50 text-muted-foreground font-medium border-b border-border">
               <tr>
-                <th className="px-6 py-4 whitespace-nowrap">Req ID</th>
-                <th className="px-6 py-4">Title & Description</th>
-                <th className="px-6 py-4">Article</th>
-                <th className="px-6 py-4">SWRL Rules</th>
+                <th className="px-6 py-4 whitespace-nowrap">要件ID</th>
+                <th className="px-6 py-4">タイトル / 説明</th>
+                <th className="px-6 py-4">条文</th>
+                <th className="px-6 py-4">SWRLルール</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -50,7 +54,10 @@ export default function Requirements() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <Link href={`/articles/${req.articleId}`}>
-                      <Badge variant="outline" className="bg-secondary/20 cursor-pointer hover:bg-secondary/50 font-mono text-[10px]">
+                      <Badge
+                        variant="outline"
+                        className="bg-secondary/20 cursor-pointer hover:bg-secondary/50 font-mono text-[10px]"
+                      >
                         <FileText className="w-3 h-3 mr-1" />
                         {req.articleNumber || req.articleId}
                       </Badge>
@@ -58,9 +65,12 @@ export default function Requirements() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex flex-wrap gap-1.5">
-                      {req.ruleIds.map(ruleId => (
+                      {req.ruleIds.map((ruleId) => (
                         <Link key={ruleId} href={`/swrl-rules/${ruleId}`}>
-                          <Badge variant="secondary" className="cursor-pointer hover:bg-primary/20 hover:text-primary font-mono text-[10px]">
+                          <Badge
+                            variant="secondary"
+                            className="cursor-pointer hover:bg-primary/20 hover:text-primary font-mono text-[10px]"
+                          >
                             <Code2 className="w-3 h-3 mr-1" />
                             {ruleId}
                           </Badge>
