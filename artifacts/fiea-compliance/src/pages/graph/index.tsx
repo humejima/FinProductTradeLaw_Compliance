@@ -407,6 +407,14 @@ export default function GraphVis() {
     setSelectedNode(null);
   };
 
+  useEffect(() => {
+    if (!fgRef.current || formattedData.nodes.length === 0) return;
+    fgRef.current.d3Force("charge")?.strength(-600).distanceMax(500);
+    fgRef.current.d3Force("link")?.distance(130).strength(0.25);
+    fgRef.current.d3Force("center")?.strength(0.04);
+    fgRef.current.d3ReheatSimulation?.();
+  }, [formattedData.nodes.length]);
+
   const markdownText = useMemo(
     () => buildMarkdown(formattedData.nodes, formattedData.links),
     [formattedData.nodes, formattedData.links]
@@ -676,9 +684,15 @@ export default function GraphVis() {
                 }
               }}
               onBackgroundClick={() => setSelectedNode(null)}
-              cooldownTicks={150}
-              d3AlphaDecay={0.02}
-              d3VelocityDecay={0.3}
+              cooldownTicks={200}
+              d3AlphaDecay={0.015}
+              d3VelocityDecay={0.25}
+              onEngineStart={() => {
+                fgRef.current?.d3Force("charge")?.strength(-600).distanceMax(400);
+                fgRef.current?.d3Force("link")?.distance(120).strength(0.3);
+                fgRef.current?.d3Force("center")?.strength(0.05);
+              }}
+              onEngineStop={() => fgRef.current?.zoomToFit(400, 40)}
             />
           )}
         </Card>
