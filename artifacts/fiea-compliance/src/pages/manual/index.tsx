@@ -967,15 +967,6 @@ function DocContent({ href }: { href: string }) {
 
 // ── メインページ ──────────────────────────────────────────────────────────
 
-const QUICK_LINKS = [
-  { label: "ダッシュボード", href: "/",                    icon: TrendingUp,   desc: "KPI確認"     },
-  { label: "推論コンソール", href: "/inference",           icon: BrainCircuit, desc: "SWRL推論実行" },
-  { label: "SWRLルール",     href: "/swrl-rules",          icon: Terminal,     desc: "I/Vルール一覧" },
-  { label: "GraphDB",        href: "/graph",               icon: Network,      desc: "Neo4jグラフ"  },
-  { label: "証跡管理",       href: "/violations/audit-trail", icon: ClipboardList, desc: "監査証跡" },
-  { label: "FIBOビュー",     href: "/fibo",                icon: Layers,       desc: "オントロジー" },
-];
-
 export default function ManualPage() {
   const [activeHref, setActiveHref] = useState<string>("/");
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set(["dashboard", "ingest", "inference", "response", "law", "ontology", "audit", "bizops"]));
@@ -1070,30 +1061,6 @@ export default function ManualPage() {
             <BRFlowSlide />
           </div>
         </div>
-      </Card>
-
-      {/* ── クイックアクセス ──────────────────────────────────────── */}
-      <Card className="bg-gradient-to-br from-blue-600 to-blue-700 border-0 shadow-lg text-white">
-        <CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <Star className="w-4 h-4 text-yellow-300" />
-            <span className="font-semibold text-sm">クイックアクセス — よく使う画面</span>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-            {QUICK_LINKS.map((ql) => (
-              <Link key={ql.href} href={ql.href}>
-                <div className="flex items-center gap-2.5 bg-white/15 hover:bg-white/25 rounded-lg px-3 py-2.5 cursor-pointer transition-colors">
-                  <ql.icon className="w-4 h-4 text-blue-100 flex-shrink-0" />
-                  <div>
-                    <div className="text-xs font-semibold text-white">{ql.label}</div>
-                    <div className="text-[10px] text-blue-200">{ql.desc}</div>
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-blue-300 ml-auto flex-shrink-0" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </CardContent>
       </Card>
 
       {/* ── 画面別マニュアル（サイドバー + コンテンツ） ──────────── */}
