@@ -669,6 +669,96 @@ function MiniScreenSVG({ kind, c }: { kind: string; c: string }) {
   );
 }
 
+/* ─────────────────────── Sitemap Overview SVG ─────────────────────── */
+function SitemapOverviewSVG() {
+  const CAT_ORDER = [
+    "メイン","M2","データ取込","推論実行","対応是正",
+    "法令要件","オント","監査影響","業務オペ","ドキュメント",
+  ];
+  const SVG_W   = 980;
+  const LBL_W   = 112;
+  const CARD_W  = 90;
+  const CARD_H  = 30;
+  const C_GAP   = 6;
+  const ROW_H   = 46;
+  const PER_ROW = Math.floor((SVG_W - LBL_W - 24) / (CARD_W + C_GAP)); // ≒ 8
+
+  let curY = 62;
+  const rows = CAT_ORDER.map(cat => {
+    const scs = SCREENS.filter(s => s.cat === cat);
+    if (!scs.length) return null;
+    const nRows = Math.ceil(scs.length / PER_ROW);
+    const y = curY;
+    curY += nRows * ROW_H + 8;
+    return { cat, scs, y, nRows };
+  }).filter(Boolean) as Array<{ cat: string; scs: typeof SCREENS; y: number; nRows: number }>;
+
+  const SVG_H = curY + 16;
+
+  return (
+    <svg viewBox={`0 0 ${SVG_W} ${SVG_H}`} width="100%" style={{ display: "block" }}>
+      <defs>
+        <linearGradient id="sm-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#eff6ff" />
+          <stop offset="100%" stopColor="#f0fdf4" />
+        </linearGradient>
+      </defs>
+
+      {/* 背景 */}
+      <rect width={SVG_W} height={SVG_H} fill="url(#sm-bg)" rx={14} />
+      <rect width={SVG_W} height={SVG_H} fill="none" stroke="#e2e8f0" strokeWidth={1} rx={14} />
+
+      {/* ドットグリッド装飾 */}
+      {Array.from({ length: 19 * 11 }).map((_, k) => {
+        const gi = k % 19; const gj = Math.floor(k / 19);
+        return <circle key={k} cx={24 + gi * 52} cy={24 + gj * 52} r={1.2} fill="#94a3b8" opacity={0.2} />;
+      })}
+
+      {/* タイトル */}
+      <rect x={SVG_W/2 - 250} y={8} width={500} height={44} rx={22} fill="#1e293b" opacity={0.05} />
+      <text x={SVG_W/2} y={30} textAnchor="middle" fontSize={14} fontWeight="800" fill="#1e293b">
+        全体画面マップ — 38画面 / 10カテゴリ
+      </text>
+      <text x={SVG_W/2} y={47} textAnchor="middle" fontSize={9.5} fill="#64748b">
+        金融商品取引法（FIEA）M1 適合性原則 コンプライアンス支援システム
+      </text>
+
+      {/* カテゴリ行 */}
+      {rows.map(({ cat, scs, y, nRows }) => {
+        const hex = CAT_HEX[cat] ?? "#64748b";
+        const blockH = nRows * ROW_H - 6;
+        return (
+          <g key={cat}>
+            {/* 行背景 */}
+            <rect x={8} y={y} width={SVG_W - 16} height={blockH} rx={8} fill={hex} opacity={0.07} />
+            {/* カテゴリラベル */}
+            <rect x={8} y={y} width={LBL_W - 6} height={blockH} rx={8} fill={hex} />
+            <text x={8+(LBL_W-6)/2} y={y+blockH/2-5} textAnchor="middle" fontSize={10} fontWeight="800" fill="white">{cat}</text>
+            <text x={8+(LBL_W-6)/2} y={y+blockH/2+9} textAnchor="middle" fontSize={8} fill="white" opacity={0.82}>{scs.length}画面</text>
+            {/* スクリーンカード */}
+            {scs.map((sc, i) => {
+              const row = Math.floor(i / PER_ROW);
+              const col = i % PER_ROW;
+              const cx = LBL_W + 8 + col * (CARD_W + C_GAP);
+              const cy = y + 7 + row * ROW_H;
+              const short = sc.title.length > 8 ? sc.title.slice(0, 7) + "…" : sc.title;
+              return (
+                <g key={sc.no}>
+                  <rect x={cx} y={cy} width={CARD_W} height={CARD_H} rx={6} fill="white" opacity={0.92} />
+                  <rect x={cx} y={cy} width={CARD_W} height={CARD_H} rx={6} stroke={hex} strokeWidth={1} fill="none" />
+                  <rect x={cx+2} y={cy+2} width={24} height={CARD_H-4} rx={4} fill={hex} opacity={0.85} />
+                  <text x={cx+14} y={cy+CARD_H/2+3} textAnchor="middle" fontSize={6.5} fill="white" fontWeight="700">{sc.no}</text>
+                  <text x={cx+31} y={cy+CARD_H/2+3} fontSize={7.5} fill="#334155" fontWeight="600">{short}</text>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 export default function DesignPage() {
   const [activeTab, setActiveTab] = useState("overview");
 
@@ -1265,6 +1355,21 @@ RETURN c.id, c.name, c.age, i.name, i.riskGrade, s.id;`}
       {/* ── Tab: Screens ── */}
       {activeTab === "screens" && (
         <div className="space-y-8">
+
+          {/* ── 全体マップ図 ── */}
+          <Card className="bg-white border-border shadow-sm overflow-hidden">
+            <CardHeader className="pb-2 pt-4 px-5">
+              <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <Network className="w-4 h-4 text-indigo-500" />
+                全体画面マップ
+                <span className="ml-1 text-[11px] font-normal text-slate-400">— カテゴリ別 38画面の一覧</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-5">
+              <SitemapOverviewSVG />
+            </CardContent>
+          </Card>
+
           {/* header badges */}
           <div className="flex gap-2 flex-wrap items-center">
             <span className="text-sm font-bold text-slate-700">全 38 画面</span>
