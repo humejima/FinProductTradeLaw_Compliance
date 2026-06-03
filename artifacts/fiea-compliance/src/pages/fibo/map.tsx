@@ -649,8 +649,8 @@ function OntologyGraph({
   // ノード反発力・リンク距離設定（graphData変更ごとに再適用）
   useEffect(() => {
     if (!fgRef.current || graphData.nodes.length === 0) return;
-    fgRef.current.d3Force("charge")?.strength(-600).distanceMax(700);
-    fgRef.current.d3Force("link")?.distance(180).strength(0.3);
+    fgRef.current.d3Force("charge")?.strength(-320).distanceMax(500);
+    fgRef.current.d3Force("link")?.distance(110).strength(0.4);
     fgRef.current.d3Force("center")?.strength(0.04);
     fgRef.current.d3ReheatSimulation?.();
   }, [graphData]);
