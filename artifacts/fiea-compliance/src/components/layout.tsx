@@ -134,7 +134,6 @@ const ADMIN_MENU: NavItem[] = [
     href: "/fibo",
     icon: Layers,
     children: [
-      { name: "商品リスク設定", href: "/fibo/product-risk", page: "P20", star: true },
       { name: "マップ一覧", href: "/fibo/map", page: "P21" },
       { name: "オント管理", href: "/fibo/management", page: "P23" },
       { name: "FIBOビュー", href: "/fibo", page: "P25", star: true },
@@ -162,7 +161,7 @@ const ADMIN_MENU: NavItem[] = [
     icon: Briefcase,
     badgeKey: "totalCustomers",
     children: [
-      { name: "商品登録", href: "/instruments", page: "P43" },
+      { name: "商品リスク設定", href: "/fibo/product-risk", page: "P43", star: true },
       { name: "事前審査", href: "/customers/pre-screening", page: "P44" },
       { name: "顧客管理", href: "/customers", page: "P45" },
       { name: "業務オペ", href: "/customers/ops", page: "P46" },
