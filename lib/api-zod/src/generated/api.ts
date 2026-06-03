@@ -28,6 +28,13 @@ export const GetDashboardResponse = zod.object({
   "openAlerts": zod.number(),
   "complianceRate": zod.number(),
   "neo4jConnected": zod.boolean(),
+  "openViolations": zod.number(),
+  "inReviewViolations": zod.number(),
+  "resolvedViolations": zod.number(),
+  "totalDetections": zod.number(),
+  "exceptionPending": zod.number(),
+  "exceptionApproved": zod.number(),
+  "exceptionRejected": zod.number(),
   "recentViolations": zod.array(zod.object({
   "id": zod.string(),
   "violationId": zod.string(),

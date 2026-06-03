@@ -574,6 +574,13 @@ components:
         - violationsBySeverity
         - ruleFireCounts
         - neo4jConnected
+        - openViolations
+        - inReviewViolations
+        - resolvedViolations
+        - totalDetections
+        - exceptionPending
+        - exceptionApproved
+        - exceptionRejected
       properties:
         totalCustomers:
           type: integer
@@ -591,6 +598,20 @@ components:
           type: number
         neo4jConnected:
           type: boolean
+        openViolations:
+          type: integer
+        inReviewViolations:
+          type: integer
+        resolvedViolations:
+          type: integer
+        totalDetections:
+          type: integer
+        exceptionPending:
+          type: integer
+        exceptionApproved:
+          type: integer
+        exceptionRejected:
+          type: integer
         recentViolations:
           type: array
           items:
