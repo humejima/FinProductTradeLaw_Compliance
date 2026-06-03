@@ -734,6 +734,154 @@ export function generateId(): string {
   return uuidv4();
 }
 
+// ── Product Risk Profile (拡張リスクプロファイル) ──────────────────────────
+export type ProductRiskProfile = {
+  instrumentId: string;
+  // ① 商品識別情報
+  listingType: "Listed" | "OTC";
+  marketType: "Domestic" | "Foreign" | "Both";
+  jurisdiction: "JP" | "US" | "EU" | "GLOBAL";
+  // ② ProductRiskProfile — 6軸スコア（0〜5）
+  marketVolatilityScore: number; // 価格変動感応度
+  capitalLossScore: number;      // 元本毀損・元本超過損リスク
+  liquidityScore: number;        // 流動性リスク
+  creditScore: number;           // 信用リスク
+  fxScore: number;               // 通貨リスク（為替）
+  complexityScore: number;       // 構造の複雑性
+  rawRiskScore: number;          // 合成スコア（素点合計/30×100）
+  // ③ ProductSuitabilityTag — MiFID互換ターゲット市場
+  manufacturerTargetInvestorCategory: string;
+  // ④ 適合性制約情報
+  principalLossRisk: boolean;
+  marginCallRisk: boolean;
+  explanationRequiredLevel: "Standard" | "Detailed" | "Advanced";
+  lockupDays: number | null;
+  minRiskTolerance: "RiskTolNone" | "RiskTolLow" | "RiskTolMedium" | "RiskTolHigh";
+  minExperienceLevel: 0 | 1 | 2 | 3;
+  suitabilityCriteria: string;
+  warningRequired: boolean;
+  warningText: string | null;
+  updatedAt: string;
+};
+
+export const productRiskProfileStore = new Map<string, ProductRiskProfile>();
+
+const initRiskProfiles: ProductRiskProfile[] = [
+  {
+    instrumentId: "inst-001",
+    listingType: "Listed", marketType: "Domestic", jurisdiction: "JP",
+    marketVolatilityScore: 1, capitalLossScore: 0, liquidityScore: 1,
+    creditScore: 0, fxScore: 0, complexityScore: 0, rawRiskScore: 7,
+    manufacturerTargetInvestorCategory: "保全重視顧客（全属性・全年齢）",
+    principalLossRisk: false, marginCallRisk: false,
+    explanationRequiredLevel: "Standard", lockupDays: null,
+    minRiskTolerance: "RiskTolNone", minExperienceLevel: 0,
+    suitabilityCriteria: "全顧客に勧誘可。元本保証なしだが信用リスクは国内最低水準。",
+    warningRequired: false, warningText: null,
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    instrumentId: "inst-002",
+    listingType: "Listed", marketType: "Domestic", jurisdiction: "JP",
+    marketVolatilityScore: 2, capitalLossScore: 1, liquidityScore: 1,
+    creditScore: 2, fxScore: 0, complexityScore: 1, rawRiskScore: 23,
+    manufacturerTargetInvestorCategory: "安定収益重視顧客（RiskTolLow以上）",
+    principalLossRisk: true, marginCallRisk: false,
+    explanationRequiredLevel: "Standard", lockupDays: null,
+    minRiskTolerance: "RiskTolLow", minExperienceLevel: 0,
+    suitabilityCriteria: "RiskTolLow以上の顧客に勧誘可。元本一部毀損リスクあり（最大10%）。",
+    warningRequired: false, warningText: null,
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    instrumentId: "inst-003",
+    listingType: "Listed", marketType: "Domestic", jurisdiction: "JP",
+    marketVolatilityScore: 3, capitalLossScore: 2, liquidityScore: 1,
+    creditScore: 1, fxScore: 0, complexityScore: 1, rawRiskScore: 27,
+    manufacturerTargetInvestorCategory: "収益追求顧客（RiskTolMedium以上・経験Lv1以上）",
+    principalLossRisk: true, marginCallRisk: false,
+    explanationRequiredLevel: "Standard", lockupDays: null,
+    minRiskTolerance: "RiskTolMedium", minExperienceLevel: 1,
+    suitabilityCriteria: "RiskTolMedium以上かつ経験レベル1以上の顧客に勧誘可。最大損失率30%。",
+    warningRequired: false, warningText: null,
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    instrumentId: "inst-004",
+    listingType: "Listed", marketType: "Foreign", jurisdiction: "GLOBAL",
+    marketVolatilityScore: 3, capitalLossScore: 3, liquidityScore: 1,
+    creditScore: 1, fxScore: 3, complexityScore: 2, rawRiskScore: 43,
+    manufacturerTargetInvestorCategory: "収益追求顧客（グローバル分散・RiskTolMedium以上）",
+    principalLossRisk: true, marginCallRisk: false,
+    explanationRequiredLevel: "Standard", lockupDays: null,
+    minRiskTolerance: "RiskTolMedium", minExperienceLevel: 1,
+    suitabilityCriteria: "RiskTolMedium以上かつ経験Lv1以上（収益性重視顧客）。為替・カントリーリスク説明必須。",
+    warningRequired: true,
+    warningText: "本商品は外国株式への投資を行うため、為替変動リスクおよびカントリーリスクが伴います。元本の50%超の損失が生じることがあります。",
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    instrumentId: "inst-005",
+    listingType: "Listed", marketType: "Domestic", jurisdiction: "JP",
+    marketVolatilityScore: 5, capitalLossScore: 5, liquidityScore: 2,
+    creditScore: 2, fxScore: 0, complexityScore: 4, rawRiskScore: 60,
+    manufacturerTargetInvestorCategory: "投機目的・デリバティブ経験豊富な顧客（RiskTolHigh）",
+    principalLossRisk: true, marginCallRisk: true,
+    explanationRequiredLevel: "Advanced", lockupDays: null,
+    minRiskTolerance: "RiskTolHigh", minExperienceLevel: 2,
+    suitabilityCriteria: "RiskTolHigh×デリバティブ経験Lv2以上のみ勧誘可。元本超過損・追証あり。投機目的顧客限定。",
+    warningRequired: true,
+    warningText: "本商品は先物取引であり、元本を超える損失が生じる可能性があります。追加証拠金が必要となる場合があります。デリバティブ取引経験のない方への勧誘は禁止されています。",
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    instrumentId: "inst-006",
+    listingType: "OTC", marketType: "Foreign", jurisdiction: "GLOBAL",
+    marketVolatilityScore: 4, capitalLossScore: 5, liquidityScore: 4,
+    creditScore: 3, fxScore: 5, complexityScore: 5, rawRiskScore: 87,
+    manufacturerTargetInvestorCategory: "投機目的・専門知識保有顧客（プロ投資家相当）",
+    principalLossRisk: true, marginCallRisk: true,
+    explanationRequiredLevel: "Advanced", lockupDays: 1095,
+    minRiskTolerance: "RiskTolHigh", minExperienceLevel: 2,
+    suitabilityCriteria: "デリバティブ経験Lv2以上×RiskTolHigh。流動性ニーズ高顧客への勧誘禁止。投機目的顧客限定。",
+    warningRequired: true,
+    warningText: "本商品は店頭デリバティブ（為替オプション）で非線形ペイオフ構造を持ちます。元本を超える損失が発生する可能性があります。満期まで解約はできません。",
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    instrumentId: "inst-007",
+    listingType: "OTC", marketType: "Domestic", jurisdiction: "JP",
+    marketVolatilityScore: 4, capitalLossScore: 4, liquidityScore: 4,
+    creditScore: 4, fxScore: 0, complexityScore: 4, rawRiskScore: 67,
+    manufacturerTargetInvestorCategory: "利回り追求顧客（仕組み商品経験者・RiskTolMedium以上）",
+    principalLossRisk: true, marginCallRisk: false,
+    explanationRequiredLevel: "Detailed", lockupDays: 730,
+    minRiskTolerance: "RiskTolMedium", minExperienceLevel: 2,
+    suitabilityCriteria: "仕組債経験Lv2以上×RiskTolMedium以上。高齢顧客は内閣府令117条の追加確認プロトコル必須。",
+    warningRequired: true,
+    warningText: "本商品はEB債（他社株転換条項付き社債）です。条件成就時には株式で償還され、元本の大幅な損失が生じる場合があります。中途売却はできません。",
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    instrumentId: "inst-008",
+    listingType: "Listed", marketType: "Foreign", jurisdiction: "GLOBAL",
+    marketVolatilityScore: 5, capitalLossScore: 5, liquidityScore: 3,
+    creditScore: 2, fxScore: 4, complexityScore: 3, rawRiskScore: 73,
+    manufacturerTargetInvestorCategory: "高リスク許容・暗号資産経験顧客（改正金商法対象・RiskTolHigh）",
+    principalLossRisk: true, marginCallRisk: false,
+    explanationRequiredLevel: "Advanced", lockupDays: null,
+    minRiskTolerance: "RiskTolHigh", minExperienceLevel: 2,
+    suitabilityCriteria: "改正金商法対象。デリバティブ経験Lv2以上×RiskTolHigh×高資産（Asset3M以上）のみ勧誘可。低資産・未経験者は全面禁止（V-10）。",
+    warningRequired: true,
+    warningText: "本商品は暗号資産を原資産とするETFです。極端な価格変動により投資元本の全額を失う可能性があります。改正金融商品取引法に基づく規制対象商品です。",
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+];
+
+for (const p of initRiskProfiles) {
+  productRiskProfileStore.set(p.instrumentId, p);
+}
+
 // Initial solicitations seeded
 const initSolicitations: SolicitationRecord[] = [
   // ── 違反あり ─────────────────────────────────────────────────────────────
