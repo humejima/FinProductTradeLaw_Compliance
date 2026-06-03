@@ -5,6 +5,7 @@ import {
   solicitationStore,
   violationStore,
   alertStore,
+  exceptionStore,
   ruleFireCountStore,
   swrlRules,
 } from "../../lib/seed-data";
@@ -18,11 +19,20 @@ router.get("/dashboard", (req, res) => {
   const totalSolicitations = solicitationStore.size;
 
   const allViolations = Array.from(violationStore.values());
-  const pendingViolations = allViolations.filter((v) => v.status === "Open" || v.status === "InReview").length;
+  const openViolations    = allViolations.filter((v) => v.status === "Open").length;
+  const inReviewViolations = allViolations.filter((v) => v.status === "InReview").length;
+  const resolvedViolations = allViolations.filter((v) => v.status === "Resolved").length;
+  const pendingViolations = openViolations + inReviewViolations;
   const criticalViolations = allViolations.filter((v) => v.severity === "Critical" && v.status !== "Resolved").length;
+  const totalDetections   = allViolations.length;
 
   const allAlerts = Array.from(alertStore.values());
   const openAlerts = allAlerts.filter((a) => a.status === "Open").length;
+
+  const allExceptions = Array.from(exceptionStore.values());
+  const exceptionPending  = allExceptions.filter((e) => e.status === "pending").length;
+  const exceptionApproved = allExceptions.filter((e) => e.status === "approved").length;
+  const exceptionRejected = allExceptions.filter((e) => e.status === "rejected").length;
 
   const totalSol = solicitationStore.size;
   const compliantSol = Array.from(solicitationStore.values()).filter((s) => s.status === "Compliant").length;
@@ -80,6 +90,13 @@ router.get("/dashboard", (req, res) => {
     recentViolations,
     violationsBySeverity,
     ruleFireCounts,
+    openViolations,
+    inReviewViolations,
+    resolvedViolations,
+    totalDetections,
+    exceptionPending,
+    exceptionApproved,
+    exceptionRejected,
   });
 });
 
