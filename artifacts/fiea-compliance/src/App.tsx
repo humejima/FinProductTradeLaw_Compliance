@@ -62,6 +62,7 @@ import InstrumentDetail from "@/pages/instruments/[id]";
 import M2Dashboard from "@/pages/m2";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
+import ScreenFlowPage from "@/pages/screen-flow";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -135,6 +136,9 @@ function Router() {
 
         {/* Design */}
         <Route path="/design" component={DesignPage} />
+
+        {/* Screen Flow */}
+        <Route path="/screen-flow" component={ScreenFlowPage} />
 
         {/* L1-H Biz Ops */}
         <Route path="/customers" component={Customers} />
