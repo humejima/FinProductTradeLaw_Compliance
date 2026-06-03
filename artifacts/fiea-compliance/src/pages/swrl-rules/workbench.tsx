@@ -702,7 +702,7 @@ export default function SwrlWorkbench() {
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
               <Wand2 className="w-6 h-6 text-primary" />
-              SWRL変換ワークベンチ — 条文 → I-Rule / V-Rule 生成
+              SWRLルール生成 — 条文 → I-Rule / V-Rule 生成
             </h1>
             <Badge className="bg-blue-600 text-white text-[10px] font-mono">M1 適合性原則</Badge>
           </div>
