@@ -6,7 +6,7 @@ import {
   Server, Database, BrainCircuit, Shield, Layers, FileText,
   Network, GitBranch, Box, ArrowRight, ArrowDown, ChevronRight,
   Globe, Lock, Clock, Cpu, HardDrive, Zap, Users, AlertTriangle,
-  CheckCircle2, Info, BookOpen, BarChart2, Code2, Link2,
+  CheckCircle2, Info, BookOpen, BarChart2, Code2, Link2, History,
 } from "lucide-react";
 
 const TABS = [
@@ -17,6 +17,7 @@ const TABS = [
   { id: "api", label: "API設計", icon: Code2 },
   { id: "screens", label: "画面一覧", icon: BarChart2 },
   { id: "nonfunc", label: "非機能要件", icon: Shield },
+  { id: "changelog", label: "変更履歴", icon: History },
 ];
 
 /* ─── colour helpers ─── */
@@ -78,6 +79,11 @@ const API_ENDPOINTS = [
   { method: "GET", path: "/api/fibo/classes", desc: "FIBOクラス一覧取得（14件）", tag: "オント" },
   { method: "GET", path: "/api/graph", desc: "Neo4j 全ノード・リレーション取得", tag: "オント" },
   { method: "POST", path: "/api/graph/sync", desc: "FIBOクラスをNeo4jに同期", tag: "オント" },
+  { method: "GET", path: "/api/m1/instruments", desc: "金融商品一覧取得（14標準カテゴリ）", tag: "商品" },
+  { method: "GET", path: "/api/m1/instruments/:id", desc: "金融商品詳細取得", tag: "商品" },
+  { method: "GET", path: "/api/m1/instruments/:id/risk-profile", desc: "商品リスクプロファイル取得（6軸スコア）", tag: "商品" },
+  { method: "PUT", path: "/api/m1/instruments/:id/risk-profile", desc: "リスクプロファイル更新（合成スコア自動計算）", tag: "商品" },
+  { method: "GET", path: "/api/m1/instruments-risk-profiles", desc: "全商品リスクプロファイル一括取得", tag: "商品" },
   { method: "GET", path: "/api/customers", desc: "顧客一覧取得", tag: "顧客" },
   { method: "POST", path: "/api/customers/pre-screening", desc: "事前適合性審査実行", tag: "顧客" },
   { method: "GET", path: "/api/audit/logs", desc: "操作ログ一覧", tag: "監査" },
@@ -114,7 +120,8 @@ const SCREENS = [
   { no: "P26", path: "/fibo/management", title: "オントロジー管理", cat: "オント", desc: "クラス管理・グラフ図・Neo4j同期" },
   { no: "P27", path: "/graph", title: "GraphDB", cat: "オント", desc: "Neo4j全ノード・リレーション可視化" },
   { no: "P28", path: "/fibo/map", title: "FIBOマップ一覧", cat: "オント", desc: "FIBOクラス×M1要件マッピング" },
-  { no: "P29", path: "/fibo/diff", title: "OWL差分", cat: "オント", desc: "バージョン間差分管理" },
+  { no: "P29", path: "/fibo/product-risk", title: "商品リスクレベル設定", cat: "オント", desc: "14標準カテゴリ × 6軸スコア設定・MiFIDターゲット投資家・適合性制約" },
+  { no: "P29b", path: "/fibo/diff", title: "OWL差分", cat: "オント", desc: "バージョン間差分管理" },
   { no: "P30", path: "/audit", title: "監査ログ", cat: "監査影響", desc: "操作ログ時系列一覧" },
   { no: "P31", path: "/audit/fiea", title: "監査FIEA", cat: "監査影響", desc: "FIEA条文対応状況レポート" },
   { no: "P32", path: "/audit/impact", title: "影響範囲分析", cat: "監査影響", desc: "オント変更時の影響シミュレーション" },
@@ -146,6 +153,7 @@ const TAG_COLORS: Record<string, string> = {
   推論: "bg-violet-100 text-violet-700",
   法令: "bg-amber-100 text-amber-700",
   オント: "bg-indigo-100 text-indigo-700",
+  商品: "bg-teal-100 text-teal-700",
   顧客: "bg-orange-100 text-orange-700",
   監査: "bg-teal-100 text-teal-700",
   システム: "bg-slate-100 text-slate-600",
@@ -197,12 +205,31 @@ const ENTITY_PROPS = [
     name: "FinancialInstrument", neo4j: "FinancialInstrument",
     color: "border-emerald-200", hdr: "bg-emerald-600 text-white",
     props: [
-      { name: "id",                  type: "String",  req: true,  desc: "商品ID" },
-      { name: "name",                type: "String",  req: true,  desc: "商品名称" },
-      { name: "category",            type: "Enum",    req: true,  desc: ":Derivative/:Bond/:Stock/:Fund/:Crypto" },
-      { name: "riskGrade",           type: "Integer", req: true,  desc: "1(低リスク) ～ 5(高リスク)" },
+      { name: "id",                  type: "String",  req: true,  desc: "商品ID (inst-001〜inst-014)" },
+      { name: "name",                type: "String",  req: true,  desc: "商品名称（14標準カテゴリ）" },
+      { name: "category",            type: "Enum",    req: true,  desc: "Deposit/Bond/Fund/Stock/ETF/Derivative/StructuredProduct/…" },
+      { name: "isListed",            type: "Boolean", req: false, desc: "上場区分フラグ" },
+      { name: "market",              type: "Enum",    req: false, desc: "domestic / overseas / both / otc" },
+      { name: "riskGrade",           type: "Integer", req: true,  desc: "合成スコアから導出 (1〜5)" },
       { name: "isHighRisk",          type: "Boolean", req: false, desc: "推論生成フラグ（riskGrade≥4）" },
       { name: "requiresExplanation", type: "Boolean", req: false, desc: "説明義務対象フラグ" },
+    ],
+  },
+  {
+    name: "ProductRiskProfile", neo4j: "ProductRiskProfile",
+    color: "border-violet-200", hdr: "bg-violet-600 text-white",
+    props: [
+      { name: "instrumentId",                      type: "String",  req: true,  desc: "→ FinancialInstrument.id (FK)" },
+      { name: "marketVolatility",                   type: "Integer", req: true,  desc: "価格変動リスク (M) 0〜5" },
+      { name: "credit",                             type: "Integer", req: true,  desc: "信用リスク (C) 0〜5" },
+      { name: "liquidity",                          type: "Integer", req: true,  desc: "流動性リスク (L) 0〜5" },
+      { name: "fx",                                 type: "Integer", req: true,  desc: "通貨リスク (FX) 0〜5" },
+      { name: "complexity",                         type: "Integer", req: true,  desc: "複雑性 (Comp) 0〜5" },
+      { name: "capitalLoss",                        type: "Integer", req: true,  desc: "元本毀損リスク (Lev) 0〜5" },
+      { name: "rawRiskScore",                       type: "Integer", req: false, desc: "合成スコア 0〜100（Σ/30×100、自動計算）" },
+      { name: "jurisdiction",                       type: "String",  req: false, desc: "適用管轄 (JP / GLOBAL等)" },
+      { name: "manufacturerTargetInvestorCategory", type: "String",  req: false, desc: "MiFIDターゲット投資家区分" },
+      { name: "constraints",                        type: "String[]",req: false, desc: "適合性制約ルール（高齢者制限等）" },
     ],
   },
   {
@@ -769,7 +796,7 @@ export default function DesignPage() {
         <div>
           <div className="flex items-center gap-3 mb-1">
             <h1 className="text-3xl font-bold tracking-tight text-foreground">基本設計書</h1>
-            <Badge variant="outline" className="font-mono text-xs text-slate-400">v1.0</Badge>
+            <Badge variant="outline" className="font-mono text-xs text-slate-400">v1.1</Badge>
           </div>
           <p className="text-muted-foreground text-sm">
             金商法ナレッジDB — システム基本設計 / FIBO × SWRL コンプライアンスプラットフォーム
@@ -1534,11 +1561,133 @@ RETURN c.id, c.name, c.age, i.name, i.riskGrade, s.id;`}
         </div>
       )}
 
+      {/* ── Tab: Changelog ── */}
+      {activeTab === "changelog" && (
+        <div className="space-y-5">
+          {/* v1.1 */}
+          <Card className="bg-white border-border shadow-sm overflow-hidden">
+            <div className="h-1 bg-gradient-to-r from-violet-500 to-indigo-500" />
+            <CardHeader className="pb-2 pt-4 px-5">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                  <History className="w-4 h-4 text-violet-500" />
+                  v1.1 — 商品リスクレベル設定 モデル刷新
+                </CardTitle>
+                <span className="text-[11px] font-mono text-slate-400 bg-slate-50 border border-slate-200 rounded px-2 py-0.5">2026-06-03</span>
+              </div>
+            </CardHeader>
+            <CardContent className="px-5 pb-5 space-y-4">
+              {/* 概要 */}
+              <div className="bg-violet-50 border border-violet-100 rounded-lg px-4 py-3 text-xs text-violet-800">
+                <div className="font-bold mb-1">変更概要</div>
+                <p className="leading-relaxed">
+                  商品リスクレベル設定画面（P29 <code className="font-mono bg-white px-1 rounded">/fibo/product-risk</code>）を大幅刷新。
+                  旧：8件のデモ商品 × 単一リスクスコア から、
+                  新：14標準商品カテゴリ × 6軸スコアモデル（M/C/L/FX/Comp/Lev）+ 合成スコア（0〜100）に移行。
+                  MiFIDターゲット投資家区分・適合性制約列を追加。
+                </p>
+              </div>
+
+              {/* 変更詳細テーブル */}
+              <div>
+                <div className="text-[11px] font-bold text-slate-600 mb-2 flex items-center gap-1.5">
+                  <GitBranch className="w-3.5 h-3.5 text-slate-400" /> 変更詳細
+                </div>
+                <table className="w-full text-[11px] border border-slate-100 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-100">
+                      <th className="text-left px-3 py-2 font-semibold text-slate-500 w-24">区分</th>
+                      <th className="text-left px-3 py-2 font-semibold text-slate-500 w-40">対象</th>
+                      <th className="text-left px-3 py-2 font-semibold text-slate-500">内容</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "データモデル", desc: "ProductRiskProfile エンティティ追加（6軸スコア＋合成スコア＋管轄＋制約）" },
+                      { tag: "CHANGE", tagColor: "bg-amber-100 text-amber-700", target: "FinancialInstrument", desc: "category enum に Deposit（預金）追加。isListed / market フィールド追加。旧 riskGrade は合成スコアから自動導出に変更" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "商品カテゴリ", desc: "8デモ商品 → 14標準カテゴリ（inst-001〜inst-014）: 預金・国内債・社債・外貨預金・公社債投信・バランス型・国内株投信・海外株投信・上場株式・ETF・仕組預金・仕組債・外貨仕組債・店頭デリバティブ" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "6軸スコア", desc: "価格変動(M) / 信用(C) / 流動性(L) / 通貨(FX) / 複雑性(Comp) / 元本毀損(Lev) 各0〜5スコア" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "合成スコア", desc: "rawRiskScore = Σ(6軸) / 30 × 100 をAPIサーバーが自動計算（PUT時）" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "APIエンドポイント", desc: "GET/PUT /api/m1/instruments/:id/risk-profile、GET /api/m1/instruments-risk-profiles 追加" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "MiFIDターゲット", desc: "製造者ターゲット投資家区分（manufacturerTargetInvestorCategory）列を追加" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "適合性制約", desc: "constraints 列（高齢者制限・外貨建て警告・デリバティブ経験要件等）を追加" },
+                      { tag: "CHANGE", tagColor: "bg-amber-100 text-amber-700", target: "画面 P29", desc: "旧：OWL差分（/fibo/diff）→ 新：商品リスクレベル設定（/fibo/product-risk）に変更" },
+                      { tag: "CHANGE", tagColor: "bg-amber-100 text-amber-700", target: "UI", desc: "インライン行展開編集パネル（4カラムグリッド）、6軸スライダー入力、リスクゲージバー表示に刷新" },
+                      { tag: "CODEGEN", tagColor: "bg-sky-100 text-sky-700", target: "OpenAPI / Orval", desc: "instrumentCategory enum に Deposit 追加後 codegen 再実行（Zod スキーマ・React Query フック再生成）" },
+                    ].map((row, i) => (
+                      <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-slate-50/40"}>
+                        <td className="px-3 py-2">
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${row.tagColor}`}>{row.tag}</span>
+                        </td>
+                        <td className="px-3 py-2 font-semibold text-slate-700">{row.target}</td>
+                        <td className="px-3 py-2 text-slate-500 leading-relaxed">{row.desc}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* 影響ファイル */}
+              <div>
+                <div className="text-[11px] font-bold text-slate-600 mb-2 flex items-center gap-1.5">
+                  <Code2 className="w-3.5 h-3.5 text-slate-400" /> 影響ファイル
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { file: "artifacts/api-server/src/lib/seed-data.ts", role: "14商品・14リスクプロファイル初期データ" },
+                    { file: "artifacts/api-server/src/routes/m1/instruments.ts", role: "リスクプロファイルAPIルート・合成スコア自動計算" },
+                    { file: "artifacts/fiea-compliance/src/pages/fibo/product-risk.tsx", role: "商品リスクレベル設定ページUI刷新" },
+                    { file: "lib/api-spec/openapi.yaml", role: "Deposit enum追加・instrumentCategory更新" },
+                  ].map((f) => (
+                    <div key={f.file} className="flex flex-col bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 gap-1">
+                      <code className="text-[10px] font-mono text-indigo-600 break-all">{f.file}</code>
+                      <span className="text-[10px] text-slate-500">{f.role}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* v1.0 */}
+          <Card className="bg-white border-border shadow-sm overflow-hidden opacity-70">
+            <div className="h-1 bg-slate-300" />
+            <CardHeader className="pb-2 pt-4 px-5">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-semibold text-slate-500 flex items-center gap-2">
+                  <History className="w-4 h-4 text-slate-400" />
+                  v1.0 — 初版リリース
+                </CardTitle>
+                <span className="text-[11px] font-mono text-slate-400 bg-slate-50 border border-slate-200 rounded px-2 py-0.5">2026-06-01</span>
+              </div>
+            </CardHeader>
+            <CardContent className="px-5 pb-4">
+              <ul className="space-y-1.5">
+                {[
+                  "FIBOオントロジー 14クラス設計・Neo4j同期",
+                  "SWRLルール I-07 + V-10 = 17件定義",
+                  "勧誘記録取込・SWRL推論エンジン・違反検知フロー",
+                  "XAI推論パス（TRUE/FALSE/SKIP 条件明細）",
+                  "是正措置・例外承認・証跡管理フロー",
+                  "条文→要件→SWRLパイプライン・変換ワークベンチ",
+                  "38画面 / 10カテゴリ UI実装",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2 text-[11px] text-slate-500">
+                    <CheckCircle2 className="w-3 h-3 text-slate-300 flex-shrink-0 mt-0.5" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Footer */}
       <div className="text-center py-4 text-[11px] text-slate-400 space-y-1">
         <div className="flex items-center justify-center gap-1.5">
           <BookOpen className="w-3.5 h-3.5" />
-          <span>金商法ナレッジDB 基本設計書 v1.0 — FIBO × SWRL Console</span>
+          <span>金商法ナレッジDB 基本設計書 v1.1 — FIBO × SWRL Console</span>
         </div>
         <div>金融商品取引法第40条（適合性原則）対応システム | FSA準拠 | 機密文書</div>
       </div>
