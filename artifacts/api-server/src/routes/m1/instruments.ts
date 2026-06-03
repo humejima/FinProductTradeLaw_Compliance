@@ -92,4 +92,58 @@ router.get("/instruments-risk-profiles", (_req, res) => {
   res.json(all);
 });
 
+// ── Bulk update: POST /api/m1/instruments-risk-profiles/bulk ─────────────────
+// Body: Array<{ instrumentId: string } & Partial<ProductRiskProfile>>
+// instrumentId here means the internal id OR the P-xxxxx display id
+router.post("/instruments-risk-profiles/bulk", (req, res) => {
+  const rows = req.body as Array<{ instrumentId: string } & Partial<ProductRiskProfile>>;
+  if (!Array.isArray(rows)) {
+    return res.status(400).json({ error: "Body must be an array" });
+  }
+
+  const results: { instrumentId: string; status: "ok" | "not_found" | "error"; rawRiskScore?: number }[] = [];
+
+  for (const row of rows) {
+    try {
+      const inst =
+        instrumentStore.get(row.instrumentId) ??
+        [...instrumentStore.values()].find(
+          (i) => i.instrumentId === row.instrumentId || i.id === row.instrumentId
+        );
+
+      if (!inst) {
+        results.push({ instrumentId: row.instrumentId, status: "not_found" });
+        continue;
+      }
+
+      const existing = productRiskProfileStore.get(inst.id);
+      const { instrumentId: _id, ...rest } = row;
+      const merged = {
+        ...(existing ?? { instrumentId: inst.id }),
+        ...rest,
+        instrumentId: inst.id,
+        updatedAt: new Date().toISOString(),
+      } as ProductRiskProfile;
+
+      const sum =
+        (merged.marketVolatilityScore ?? 0) +
+        (merged.capitalLossScore ?? 0) +
+        (merged.liquidityScore ?? 0) +
+        (merged.creditScore ?? 0) +
+        (merged.fxScore ?? 0) +
+        (merged.complexityScore ?? 0);
+      const updated: ProductRiskProfile = { ...merged, rawRiskScore: Math.round((sum / 30) * 100) };
+
+      productRiskProfileStore.set(inst.id, updated);
+      results.push({ instrumentId: inst.instrumentId, status: "ok", rawRiskScore: updated.rawRiskScore });
+    } catch {
+      results.push({ instrumentId: row.instrumentId, status: "error" });
+    }
+  }
+
+  const ok = results.filter((r) => r.status === "ok").length;
+  req.log.info({ total: rows.length, ok }, "Bulk risk profile update");
+  return res.json({ total: rows.length, ok, results });
+});
+
 export default router;
