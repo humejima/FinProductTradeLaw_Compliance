@@ -2,7 +2,8 @@ import { useGetDashboard } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { AlertOctagon, CheckCircle2, ShieldAlert, Users } from "lucide-react";
+import { AlertOctagon, CheckCircle2, ShieldAlert, Users, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Dashboard() {
   const { data: dashboard, isLoading } = useGetDashboard();
@@ -87,29 +88,36 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-border shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  未解決違反
-                </p>
-                <p className="text-4xl font-bold text-foreground">
-                  {dashboard.pendingViolations}
-                </p>
+        <Link href="/violations">
+          <Card className="bg-card border-border shadow-sm cursor-pointer hover:border-destructive/40 hover:shadow-md transition-all group">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-start">
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                    未解決違反
+                  </p>
+                  <p className="text-4xl font-bold text-foreground">
+                    {dashboard.pendingViolations}
+                  </p>
+                </div>
+                <div className="p-2 bg-destructive/10 text-destructive rounded-lg border border-destructive/20">
+                  <ShieldAlert className="w-6 h-6" />
+                </div>
               </div>
-              <div className="p-2 bg-destructive/10 text-destructive rounded-lg border border-destructive/20">
-                <ShieldAlert className="w-6 h-6" />
+              <div className="mt-4 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-1">
+                  <span className="text-destructive font-medium">
+                    {dashboard.criticalViolations}件の重大違反
+                  </span>
+                  <span className="text-muted-foreground">要対応</span>
+                </div>
+                <span className="flex items-center gap-0.5 text-destructive opacity-0 group-hover:opacity-100 transition-opacity font-medium">
+                  違反一覧 <ArrowRight className="w-3 h-3" />
+                </span>
               </div>
-            </div>
-            <div className="mt-4 flex items-center text-xs">
-              <span className="text-destructive font-medium">
-                {dashboard.criticalViolations}件の重大違反
-              </span>
-              <span className="text-muted-foreground ml-2">要対応</span>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </Link>
 
         <Card className="bg-card border-border shadow-sm">
           <CardContent className="p-6">
@@ -132,24 +140,29 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-border shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  未確認アラート
-                </p>
-                <p className="text-4xl font-bold text-foreground">{dashboard.openAlerts}</p>
+        <Link href="/alerts">
+          <Card className="bg-card border-border shadow-sm cursor-pointer hover:border-warning/40 hover:shadow-md transition-all group">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-start">
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                    未確認アラート
+                  </p>
+                  <p className="text-4xl font-bold text-foreground">{dashboard.openAlerts}</p>
+                </div>
+                <div className="p-2 bg-warning/10 text-warning rounded-lg border border-warning/20">
+                  <AlertOctagon className="w-6 h-6" />
+                </div>
               </div>
-              <div className="p-2 bg-warning/10 text-warning rounded-lg border border-warning/20">
-                <AlertOctagon className="w-6 h-6" />
+              <div className="mt-4 flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">コンプライアンスチーム通知</span>
+                <span className="flex items-center gap-0.5 text-warning opacity-0 group-hover:opacity-100 transition-opacity font-medium">
+                  アラート一覧 <ArrowRight className="w-3 h-3" />
+                </span>
               </div>
-            </div>
-            <div className="mt-4 flex items-center text-xs">
-              <span className="text-muted-foreground">コンプライアンスチーム通知</span>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
