@@ -18,16 +18,25 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 async function start() {
-  await initNeo4j();
-  await initNeo4jSeed();
-
-  app.listen(port, (err) => {
-    if (err) {
-      logger.error({ err }, "Error listening on port");
-      process.exit(1);
-    }
-    logger.info({ port }, "Server listening");
+  // Listen first so the deployment platform sees the port immediately
+  await new Promise<void>((resolve, reject) => {
+    app.listen(port, (err) => {
+      if (err) {
+        logger.error({ err }, "Error listening on port");
+        reject(err);
+        return;
+      }
+      logger.info({ port }, "Server listening");
+      resolve();
+    });
   });
+
+  // Neo4j init + seed run in the background after the port is open
+  initNeo4j()
+    .then(() => initNeo4jSeed())
+    .catch((err) => {
+      logger.error({ err }, "Neo4j init/seed failed — server continues in in-memory mode");
+    });
 }
 
 start().catch((err) => {
