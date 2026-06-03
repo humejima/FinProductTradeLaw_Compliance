@@ -46,6 +46,7 @@ import FiboMap from "@/pages/fibo/map";
 import OntoManagement from "@/pages/fibo/management";
 import OwlDiff from "@/pages/fibo/diff";
 import OntologyBackup from "@/pages/fibo/backup";
+import ProductRiskSettings from "@/pages/fibo/product-risk";
 import GraphVis from "@/pages/graph";
 
 import AuditLog from "@/pages/audit";
@@ -121,6 +122,7 @@ function Router() {
         <Route path="/fibo" component={FiboView} />
         <Route path="/fibo/map" component={FiboMap} />
         <Route path="/fibo/management" component={OntoManagement} />
+        <Route path="/fibo/product-risk" component={ProductRiskSettings} />
         <Route path="/fibo/diff" component={OwlDiff} />
         <Route path="/fibo/backup" component={OntologyBackup} />
         <Route path="/graph" component={GraphVis} />

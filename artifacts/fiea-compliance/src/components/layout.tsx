@@ -134,6 +134,7 @@ const ADMIN_MENU: NavItem[] = [
     href: "/fibo",
     icon: Layers,
     children: [
+      { name: "商品リスク設定", href: "/fibo/product-risk", page: "P20", star: true },
       { name: "マップ一覧", href: "/fibo/map", page: "P21" },
       { name: "オント管理", href: "/fibo/management", page: "P23" },
       { name: "FIBOビュー", href: "/fibo", page: "P25", star: true },
@@ -193,6 +194,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/fibo": "FIBOビュー",
   "/fibo/map": "マップ一覧",
   "/fibo/management": "オント管理",
+  "/fibo/product-risk": "商品リスクレベル設定",
   "/fibo/diff": "OWL差分",
   "/fibo/backup": "バックアップ",
   "/graph": "GraphDB",
