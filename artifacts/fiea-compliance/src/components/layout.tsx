@@ -204,6 +204,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/instruments": "商品登録",
   "/manual": "操作マニュアル",
   "/design": "基本設計書",
+  "/screen-flow": "画面遷移図",
 };
 
 function isChildActive(href: string, location: string): boolean {
@@ -461,11 +462,12 @@ export default function Layout({ children }: LayoutProps) {
             </div>
           </div>
 
-          {/* Docs: Manual + Design */}
+          {/* Docs: Manual + Design + Screen Flow */}
           <div className="pt-1 space-y-0.5">
             {[
               { href: "/manual", label: "操作マニュアル", badge: "v1.0" },
               { href: "/design", label: "基本設計書", badge: "v1.0" },
+              { href: "/screen-flow", label: "画面遷移図", badge: "v1.0" },
             ].map((doc) => (
               <Link key={doc.href} href={doc.href}>
                 <div
