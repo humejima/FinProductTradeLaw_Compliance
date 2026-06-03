@@ -731,9 +731,33 @@ export type Alert = {
   status: string;
 };
 
+export type ViolationException = {
+  id: string;
+  violationId: string;
+  applicant: string;
+  reviewer: string;
+  reason: string;
+  severity: string;
+  status: "pending" | "approved" | "rejected";
+  appliedAt: string;
+  expiry: string;
+};
+
 export const solicitationStore = new Map<string, SolicitationRecord>();
 export const violationStore = new Map<string, Violation>();
 export const alertStore = new Map<string, Alert>();
+export const exceptionStore = new Map<string, ViolationException>();
+
+const initExceptions: ViolationException[] = [
+  { id: "EXC-2026-005", violationId: "VIO-2026-005", applicant: "田中 一郎", reviewer: "部長承認待ち", reason: "顧客が十分な説明を受けた上で本人意志で申請", severity: "High",     status: "pending",  appliedAt: "2026-06-02 10:30", expiry: "2026-06-09" },
+  { id: "EXC-2026-004", violationId: "VIO-2026-004", applicant: "山田 太郎", reviewer: "佐藤 部長",   reason: "既存優良顧客。過去5年間リスク許容実績あり",  severity: "Medium",   status: "approved", appliedAt: "2026-06-01 14:00", expiry: "2026-06-30" },
+  { id: "EXC-2026-003", violationId: "VIO-2026-003", applicant: "鈴木 次郎", reviewer: "佐藤 部長",   reason: "顧客の書面同意取得済み",                      severity: "Critical", status: "rejected", appliedAt: "2026-06-01 09:00", expiry: "—" },
+  { id: "EXC-2026-002", violationId: "VIO-2026-002", applicant: "田中 一郎", reviewer: "佐藤 部長",   reason: "本人確認済み。説明記録は翌日提出で合意",     severity: "Medium",   status: "approved", appliedAt: "2026-05-31 11:30", expiry: "2026-06-07" },
+];
+
+for (const e of initExceptions) {
+  exceptionStore.set(e.id, e);
+}
 
 export function generateId(): string {
   return uuidv4();
