@@ -203,6 +203,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/customers/ops": "業務オペ",
   "/instruments": "商品登録",
   "/manual": "操作マニュアル",
+  "/design": "基本設計書",
 };
 
 function isChildActive(href: string, location: string): boolean {
@@ -460,34 +461,39 @@ export default function Layout({ children }: LayoutProps) {
             </div>
           </div>
 
-          {/* Manual */}
-          <div className="pt-1">
-            <Link href="/manual">
-              <div
-                className={cn(
-                  "flex items-center gap-2.5 px-2.5 py-2 rounded-lg border transition-all",
-                  location === "/manual"
-                    ? "bg-blue-50 border-blue-200"
-                    : "border-transparent hover:bg-slate-50"
-                )}
-              >
-                <BookOpen
+          {/* Docs: Manual + Design */}
+          <div className="pt-1 space-y-0.5">
+            {[
+              { href: "/manual", label: "操作マニュアル", badge: "v1.0" },
+              { href: "/design", label: "基本設計書", badge: "v1.0" },
+            ].map((doc) => (
+              <Link key={doc.href} href={doc.href}>
+                <div
                   className={cn(
-                    "flex-shrink-0 h-4 w-4",
-                    location === "/manual" ? "text-blue-600" : "text-slate-400"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "text-[12.5px] font-medium leading-tight",
-                    location === "/manual" ? "text-blue-700" : "text-slate-600"
+                    "flex items-center gap-2.5 px-2.5 py-2 rounded-lg border transition-all",
+                    location === doc.href
+                      ? "bg-blue-50 border-blue-200"
+                      : "border-transparent hover:bg-slate-50"
                   )}
                 >
-                  操作マニュアル
-                </span>
-                <span className="ml-auto text-[9px] font-mono text-slate-300">v1.0</span>
-              </div>
-            </Link>
+                  <BookOpen
+                    className={cn(
+                      "flex-shrink-0 h-4 w-4",
+                      location === doc.href ? "text-blue-600" : "text-slate-400"
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "text-[12.5px] font-medium leading-tight",
+                      location === doc.href ? "text-blue-700" : "text-slate-600"
+                    )}
+                  >
+                    {doc.label}
+                  </span>
+                  <span className="ml-auto text-[9px] font-mono text-slate-300">{doc.badge}</span>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
 
