@@ -272,6 +272,28 @@ export default function Dashboard() {
                     href="/violations"
                   />
                   <Arrow />
+                  {/* 是正済み / 是正待ち */}
+                  <div className="flex flex-col gap-1.5">
+                    <FlowNode
+                      icon={<CheckCircle2 className="w-4 h-4" />}
+                      label="是正済み"
+                      sub="Resolved"
+                      count={d.resolvedViolations}
+                      countLabel="件"
+                      color="green"
+                      href="/violations"
+                    />
+                    <FlowNode
+                      icon={<Clock className="w-4 h-4" />}
+                      label="是正待ち"
+                      sub="未対応"
+                      count={d.openViolations}
+                      countLabel="件"
+                      color="orange"
+                      href="/violations"
+                    />
+                  </div>
+                  <Arrow />
                   {/* 例外申請・審査 */}
                   <div className="flex flex-col items-center gap-0.5">
                     <FlowNode
