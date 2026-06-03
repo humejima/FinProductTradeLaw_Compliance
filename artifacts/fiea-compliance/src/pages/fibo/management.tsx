@@ -88,6 +88,22 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
     return () => ro.disconnect();
   }, []);
 
+  // Strengthen repulsion so nodes spread out and edges become visible
+  useEffect(() => {
+    if (!fgRef.current) return;
+    const timer = setTimeout(() => {
+      const fg = fgRef.current;
+      if (!fg) return;
+      const charge = fg.d3Force("charge");
+      if (charge) charge.strength(-280).distanceMax(400);
+      const link = fg.d3Force("link");
+      if (link) link.distance(90);
+      fg.d3ReheatSimulation();
+    }, 100);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classes]);
+
   const graphData = useMemo(() => {
     const classMap = new Map(classes.map((c) => [c.localName, c]));
 
@@ -134,26 +150,31 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
     return { nodes, links };
   }, [classes]);
 
-  const drawNode = useCallback((node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
-    const r = Math.sqrt(Math.max(0, node.val)) * 5;
+  // Draw node circle + Japanese label on top (after default link lines)
+  const drawNodeAfter = useCallback((node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
+    const r = Math.sqrt(Math.max(0, node.val || 1)) * 4;
+
+    // Circle
     ctx.beginPath();
     ctx.arc(node.x, node.y, r, 0, 2 * Math.PI);
     ctx.fillStyle = node.color;
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
-    ctx.lineWidth = 1.5 / globalScale;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2 / Math.max(globalScale, 0.5);
     ctx.stroke();
 
-    const fontSize = Math.max(8, Math.min(12, 10 / Math.sqrt(globalScale)));
-    ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+    // Label below circle
+    const fontSize = Math.max(8, Math.min(12, 10 / Math.sqrt(Math.max(globalScale, 0.5))));
+    ctx.font = `600 ${fontSize}px sans-serif`;
     const label = node.jp as string;
     const tw = ctx.measureText(label).width;
     const px = 3 / globalScale, py = 1.5 / globalScale;
-    const bx = node.x - tw / 2 - px, by = node.y + r + 2 / globalScale;
+    const bx = node.x - tw / 2 - px;
+    const by = node.y + r + 2 / Math.max(globalScale, 0.5);
 
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.fillStyle = "rgba(248,250,252,0.9)";
     ctx.beginPath();
-    ctx.roundRect(bx, by, tw + px * 2, fontSize + py * 2, 3 / globalScale);
+    ctx.rect(bx, by, tw + px * 2, fontSize + py * 2);
     ctx.fill();
 
     ctx.fillStyle = "#1e293b";
@@ -202,18 +223,19 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
             height={dims.h}
             graphData={graphData}
             nodeLabel={(n: any) => `${n.name} — ${n.jp}\n${n.module}`}
-            nodeRelSize={5}
-            nodeCanvasObjectMode={() => "replace"}
-            nodeCanvasObject={drawNode}
-            linkColor={() => "rgba(148,163,184,0.55)"}
-            linkWidth={1.5}
-            linkDirectionalArrowLength={5}
+            nodeRelSize={4}
+            nodeColor={(n: any) => n.color}
+            nodeCanvasObjectMode={() => "after"}
+            nodeCanvasObject={drawNodeAfter}
+            linkColor={() => "#64748b"}
+            linkWidth={1.8}
+            linkDirectionalArrowLength={6}
             linkDirectionalArrowRelPos={1}
-            linkCurvature={0.15}
+            linkDirectionalArrowColor={() => "#475569"}
             backgroundColor="#f8fafc"
-            cooldownTicks={120}
-            d3AlphaDecay={0.025}
-            d3VelocityDecay={0.35}
+            cooldownTicks={150}
+            d3AlphaDecay={0.02}
+            d3VelocityDecay={0.3}
             onNodeClick={(node: any) => {
               fgRef.current?.centerAt(node.x, node.y, 600);
               fgRef.current?.zoom(3.5, 700);
