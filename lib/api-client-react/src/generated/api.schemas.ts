@@ -335,6 +335,7 @@ export const FinancialInstrumentInstrumentCategory = {
   Structured: 'Structured',
   Crypto: 'Crypto',
   Fund: 'Fund',
+  Deposit: 'Deposit',
 } as const;
 
 export type FinancialInstrumentComplexityLevel = typeof FinancialInstrumentComplexityLevel[keyof typeof FinancialInstrumentComplexityLevel];
@@ -384,6 +385,7 @@ export const InstrumentInputInstrumentCategory = {
   Structured: 'Structured',
   Crypto: 'Crypto',
   Fund: 'Fund',
+  Deposit: 'Deposit',
 } as const;
 
 export type InstrumentInputComplexityLevel = typeof InstrumentInputComplexityLevel[keyof typeof InstrumentInputComplexityLevel];

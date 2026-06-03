@@ -304,7 +304,7 @@ export const ListInstrumentsResponseItem = zod.object({
   "id": zod.string(),
   "instrumentId": zod.string(),
   "instrumentName": zod.string(),
-  "instrumentCategory": zod.enum(['Equity', 'Bond', 'Derivative', 'Structured', 'Crypto', 'Fund']),
+  "instrumentCategory": zod.enum(['Equity', 'Bond', 'Derivative', 'Structured', 'Crypto', 'Fund', 'Deposit']),
   "riskGrade": zod.number().min(1).max(listInstrumentsResponseRiskGradeMax),
   "complexityLevel": zod.enum(['Simple', 'Moderate', 'Complex']),
   "liquidityLevel": zod.enum(['LiqHigh', 'LiqMedium', 'LiqLow']),
@@ -326,7 +326,7 @@ export const createInstrumentBodyRiskGradeMax = 5;
 
 export const CreateInstrumentBody = zod.object({
   "instrumentName": zod.string(),
-  "instrumentCategory": zod.enum(['Equity', 'Bond', 'Derivative', 'Structured', 'Crypto', 'Fund']),
+  "instrumentCategory": zod.enum(['Equity', 'Bond', 'Derivative', 'Structured', 'Crypto', 'Fund', 'Deposit']),
   "riskGrade": zod.number().min(1).max(createInstrumentBodyRiskGradeMax),
   "complexityLevel": zod.enum(['Simple', 'Moderate', 'Complex']),
   "liquidityLevel": zod.enum(['LiqHigh', 'LiqMedium', 'LiqLow']),
@@ -351,7 +351,7 @@ export const GetInstrumentResponse = zod.object({
   "id": zod.string(),
   "instrumentId": zod.string(),
   "instrumentName": zod.string(),
-  "instrumentCategory": zod.enum(['Equity', 'Bond', 'Derivative', 'Structured', 'Crypto', 'Fund']),
+  "instrumentCategory": zod.enum(['Equity', 'Bond', 'Derivative', 'Structured', 'Crypto', 'Fund', 'Deposit']),
   "riskGrade": zod.number().min(1).max(getInstrumentResponseRiskGradeMax),
   "complexityLevel": zod.enum(['Simple', 'Moderate', 'Complex']),
   "liquidityLevel": zod.enum(['LiqHigh', 'LiqMedium', 'LiqLow']),
