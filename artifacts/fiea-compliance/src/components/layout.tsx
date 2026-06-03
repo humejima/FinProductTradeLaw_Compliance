@@ -122,7 +122,7 @@ const ADMIN_MENU: NavItem[] = [
       { name: "法令ダッシュ", href: "/law", page: "P8", star: true },
       { name: "条文取込", href: "/articles", page: "P9" },
       { name: "法令要件とSWRLルールマッピング", href: "/requirements", page: "P11", star: true },
-      { name: "変換ワークベンチ", href: "/swrl-rules/workbench", page: "BR-03B", star: true },
+      { name: "SWRLルール生成", href: "/swrl-rules/workbench", page: "BR-03B", star: true },
       { name: "SWRLルール（I/V）", href: "/swrl-rules", page: "P14", star: true },
       { name: "パイプライン構造図", href: "/swrl-rules/pipeline", page: "P15" },
       { name: "要件×ルール マトリクス", href: "/swrl-rules/matrix", page: "P15B" },
