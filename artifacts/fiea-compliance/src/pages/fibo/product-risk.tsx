@@ -55,6 +55,15 @@ const SCORE_BG: Record<number, string> = {
   5: "bg-destructive/20 text-destructive",
 };
 
+function scoreColor(v: number): string {
+  if (v >= 5) return "hsl(var(--destructive))";
+  if (v >= 4) return "#f97316";
+  if (v >= 3) return "#f59e0b";
+  if (v >= 2) return "#3b82f6";
+  if (v >= 1) return "hsl(var(--chart-4))";
+  return "hsl(var(--muted-foreground))";
+}
+
 function ScoreBadge({ v }: { v: number }) {
   return (
     <span className={`inline-flex items-center justify-center w-6 h-6 rounded text-xs font-bold tabular-nums ${SCORE_BG[v] ?? SCORE_BG[0]}`}>
@@ -199,16 +208,16 @@ export default function ProductRiskSettings() {
           <table className="w-full text-xs">
             <thead>
               <tr className="bg-muted/50 border-b border-border text-muted-foreground uppercase tracking-wide">
-                <th className="text-left px-3 py-2 font-semibold w-44">商品名</th>
-                <th className="px-2 py-2 font-semibold text-center w-16">上場</th>
-                <th className="px-2 py-2 font-semibold text-center w-14">市場</th>
+                <th className="text-left px-3 py-2 font-semibold w-44">商品カテゴリ</th>
+                <th className="px-2 py-2 font-semibold text-center w-12">上場</th>
+                <th className="px-2 py-2 font-semibold text-center w-12">市場</th>
                 <th className="px-2 py-2 font-semibold text-center w-14">管轄</th>
-                <th className="px-2 py-2 font-semibold text-center" title="価格変動感応度">価格変動</th>
-                <th className="px-2 py-2 font-semibold text-center" title="元本毀損・元本超過損">元本毀損</th>
-                <th className="px-2 py-2 font-semibold text-center" title="流動性リスク">流動性</th>
-                <th className="px-2 py-2 font-semibold text-center" title="信用リスク">信用</th>
-                <th className="px-2 py-2 font-semibold text-center" title="通貨（為替）リスク">通貨</th>
-                <th className="px-2 py-2 font-semibold text-center" title="構造の複雑性">複雑性</th>
+                <th className="px-2 py-2 font-semibold text-center" title="価格変動感応度（Market volatility）">価格変動<br/><span className="normal-case font-normal text-[9px]">(M)</span></th>
+                <th className="px-2 py-2 font-semibold text-center" title="信用リスク（Credit）">信用<br/><span className="normal-case font-normal text-[9px]">(C)</span></th>
+                <th className="px-2 py-2 font-semibold text-center" title="流動性リスク（Liquidity）">流動性<br/><span className="normal-case font-normal text-[9px]">(L)</span></th>
+                <th className="px-2 py-2 font-semibold text-center" title="通貨リスク（FX）">通貨<br/><span className="normal-case font-normal text-[9px]">(FX)</span></th>
+                <th className="px-2 py-2 font-semibold text-center" title="構造の複雑性（Complexity）">複雑性<br/><span className="normal-case font-normal text-[9px]">(Comp)</span></th>
+                <th className="px-2 py-2 font-semibold text-center" title="元本毀損・元本超過損（Leverage/Capital loss）">レバレッジ<br/><span className="normal-case font-normal text-[9px]">(Lev)</span></th>
                 <th className="px-2 py-2 font-semibold w-24" title="合成スコア 0〜100">合成スコア</th>
                 <th className="px-2 py-2 font-semibold text-left w-48">ターゲット投資家</th>
                 <th className="px-2 py-2 font-semibold text-center w-16">制約</th>
@@ -279,15 +288,15 @@ export default function ProductRiskSettings() {
                               <span className="text-[10px] font-mono font-semibold text-muted-foreground">{p.jurisdiction}</span>
                             ) : <span className="text-muted-foreground">—</span>}
                           </td>
-                          {/* 6軸スコア */}
+                          {/* 6軸スコア — 列順: 価格変動(M) | 信用(C) | 流動性(L) | 通貨(FX) | 複雑性(Comp) | レバレッジ(Lev) */}
                           {p ? (
                             <>
-                              <td className="px-2 py-2 text-center"><ScoreBadge v={p.marketVolatilityScore} /></td>
-                              <td className="px-2 py-2 text-center"><ScoreBadge v={p.capitalLossScore} /></td>
-                              <td className="px-2 py-2 text-center"><ScoreBadge v={p.liquidityScore} /></td>
-                              <td className="px-2 py-2 text-center"><ScoreBadge v={p.creditScore} /></td>
-                              <td className="px-2 py-2 text-center"><ScoreBadge v={p.fxScore} /></td>
-                              <td className="px-2 py-2 text-center"><ScoreBadge v={p.complexityScore} /></td>
+                              <td className="px-2 py-2 text-center font-bold tabular-nums" style={{ color: scoreColor(p.marketVolatilityScore) }}>{p.marketVolatilityScore}</td>
+                              <td className="px-2 py-2 text-center font-bold tabular-nums" style={{ color: scoreColor(p.creditScore) }}>{p.creditScore}</td>
+                              <td className="px-2 py-2 text-center font-bold tabular-nums" style={{ color: scoreColor(p.liquidityScore) }}>{p.liquidityScore}</td>
+                              <td className="px-2 py-2 text-center font-bold tabular-nums" style={{ color: scoreColor(p.fxScore) }}>{p.fxScore}</td>
+                              <td className="px-2 py-2 text-center font-bold tabular-nums" style={{ color: scoreColor(p.complexityScore) }}>{p.complexityScore}</td>
+                              <td className="px-2 py-2 text-center font-bold tabular-nums" style={{ color: scoreColor(p.capitalLossScore) }}>{p.capitalLossScore}</td>
                               <td className="px-2 py-2"><RawBar v={p.rawRiskScore} /></td>
                             </>
                           ) : (
