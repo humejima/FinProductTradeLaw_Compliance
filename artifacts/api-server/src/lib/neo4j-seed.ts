@@ -19,6 +19,7 @@ import {
   swrlRules,
   customers,
   instruments,
+  initRiskProfiles,
 } from "./seed-data";
 
 // ── Inference helpers (mirrors inference-engine.ts logic) ──────────────────────
@@ -180,6 +181,7 @@ async function createSchema(): Promise<void> {
     `CREATE CONSTRAINT fibo_uri IF NOT EXISTS FOR (n:FiboClass)           REQUIRE n.fiboUri IS UNIQUE`,
     `CREATE CONSTRAINT rule_id IF NOT EXISTS FOR (n:SwrlRule)             REQUIRE n.ruleId IS UNIQUE`,
     `CREATE CONSTRAINT acct_id IF NOT EXISTS FOR (n:BrokerageAccount)     REQUIRE n.accountId IS UNIQUE`,
+    `CREATE CONSTRAINT prp_id  IF NOT EXISTS FOR (n:ProductRiskProfile)   REQUIRE n.instrumentId IS UNIQUE`,
   ];
 
   const indexes = [
@@ -189,6 +191,7 @@ async function createSchema(): Promise<void> {
     `CREATE INDEX ass_res   IF NOT EXISTS FOR (n:SuitabilityAssessment) ON (n.result)`,
     `CREATE INDEX vio_sev   IF NOT EXISTS FOR (n:SuitabilityViolation)  ON (n.violationCode, n.severity)`,
     `CREATE INDEX alt_stat  IF NOT EXISTS FOR (n:ComplianceAlert)       ON (n.status)`,
+    `CREATE INDEX prp_risk  IF NOT EXISTS FOR (n:ProductRiskProfile)    ON (n.rawRiskScore, n.minRiskTolerance)`,
   ];
 
   for (const c of constraints) {
@@ -445,6 +448,110 @@ async function seedInstruments(): Promise<void> {
   logger.info({ count: instruments.length }, "FinancialInstrument nodes seeded");
 }
 
+// ── ProductRiskProfile nodes ──────────────────────────────────────────────────
+
+async function seedProductRiskProfiles(): Promise<void> {
+  // Map instrumentId (inst-001…) → instrumentId field (P-xxxxx) via instruments array
+  const instMap = new Map(instruments.map((i) => [i.id, i.instrumentId]));
+
+  for (const p of initRiskProfiles) {
+    const displayId = instMap.get(p.instrumentId) ?? p.instrumentId;
+
+    await runCypher(
+      `MERGE (n:ProductRiskProfile {instrumentId: $instrumentId})
+       ON CREATE SET
+         n.displayId                        = $displayId,
+         n.listingType                      = $listingType,
+         n.marketType                       = $marketType,
+         n.jurisdiction                     = $jurisdiction,
+         n.marketVolatilityScore            = $marketVolatilityScore,
+         n.capitalLossScore                 = $capitalLossScore,
+         n.liquidityScore                   = $liquidityScore,
+         n.creditScore                      = $creditScore,
+         n.fxScore                          = $fxScore,
+         n.complexityScore                  = $complexityScore,
+         n.rawRiskScore                     = $rawRiskScore,
+         n.manufacturerTargetInvestorCategory = $manufacturerTargetInvestorCategory,
+         n.principalLossRisk                = $principalLossRisk,
+         n.marginCallRisk                   = $marginCallRisk,
+         n.explanationRequiredLevel         = $explanationRequiredLevel,
+         n.lockupDays                       = $lockupDays,
+         n.minRiskTolerance                 = $minRiskTolerance,
+         n.minExperienceLevel               = $minExperienceLevel,
+         n.suitabilityCriteria              = $suitabilityCriteria,
+         n.warningRequired                  = $warningRequired,
+         n.warningText                      = $warningText,
+         n.updatedAt                        = $updatedAt
+       ON MATCH SET
+         n.displayId                        = $displayId,
+         n.listingType                      = $listingType,
+         n.marketType                       = $marketType,
+         n.jurisdiction                     = $jurisdiction,
+         n.marketVolatilityScore            = $marketVolatilityScore,
+         n.capitalLossScore                 = $capitalLossScore,
+         n.liquidityScore                   = $liquidityScore,
+         n.creditScore                      = $creditScore,
+         n.fxScore                          = $fxScore,
+         n.complexityScore                  = $complexityScore,
+         n.rawRiskScore                     = $rawRiskScore,
+         n.manufacturerTargetInvestorCategory = $manufacturerTargetInvestorCategory,
+         n.principalLossRisk                = $principalLossRisk,
+         n.marginCallRisk                   = $marginCallRisk,
+         n.explanationRequiredLevel         = $explanationRequiredLevel,
+         n.lockupDays                       = $lockupDays,
+         n.minRiskTolerance                 = $minRiskTolerance,
+         n.minExperienceLevel               = $minExperienceLevel,
+         n.suitabilityCriteria              = $suitabilityCriteria,
+         n.warningRequired                  = $warningRequired,
+         n.warningText                      = $warningText,
+         n.updatedAt                        = $updatedAt`,
+      {
+        instrumentId:                      p.instrumentId,
+        displayId,
+        listingType:                       p.listingType,
+        marketType:                        p.marketType,
+        jurisdiction:                      p.jurisdiction,
+        marketVolatilityScore:             p.marketVolatilityScore,
+        capitalLossScore:                  p.capitalLossScore,
+        liquidityScore:                    p.liquidityScore,
+        creditScore:                       p.creditScore,
+        fxScore:                           p.fxScore,
+        complexityScore:                   p.complexityScore,
+        rawRiskScore:                      p.rawRiskScore,
+        manufacturerTargetInvestorCategory:p.manufacturerTargetInvestorCategory,
+        principalLossRisk:                 p.principalLossRisk,
+        marginCallRisk:                    p.marginCallRisk,
+        explanationRequiredLevel:          p.explanationRequiredLevel,
+        lockupDays:                        p.lockupDays ?? null,
+        minRiskTolerance:                  p.minRiskTolerance,
+        minExperienceLevel:                p.minExperienceLevel,
+        suitabilityCriteria:               p.suitabilityCriteria,
+        warningRequired:                   p.warningRequired,
+        warningText:                       p.warningText ?? null,
+        updatedAt:                         p.updatedAt,
+      }
+    );
+
+    // FinancialInstrument -[:HAS_RISK_PROFILE]-> ProductRiskProfile
+    await runCypher(
+      `MATCH (fi:FinancialInstrument {instrumentId: $displayId})
+       MATCH (rp:ProductRiskProfile  {instrumentId: $instrumentId})
+       MERGE (fi)-[:HAS_RISK_PROFILE {linkedAt: $linkedAt}]->(rp)`,
+      { displayId, instrumentId: p.instrumentId, linkedAt: p.updatedAt }
+    );
+
+    // ProductRiskProfile -[:GOVERNS_SUITABILITY_FOR]-> FiboClass(FinancialInstrument)
+    await runCypher(
+      `MATCH (rp:ProductRiskProfile {instrumentId: $instrumentId})
+       MATCH (fc:FiboClass {localName: 'FinancialInstrument'})
+       MERGE (rp)-[:GOVERNS_SUITABILITY_FOR]->(fc)`,
+      { instrumentId: p.instrumentId }
+    );
+  }
+
+  logger.info({ count: initRiskProfiles.length }, "ProductRiskProfile nodes seeded");
+}
+
 // ── SolicitationRecord + ExplanationRecord + SWRL inference ──────────────────
 
 async function seedSolicitationsAndInference(): Promise<void> {
@@ -698,6 +805,7 @@ export async function initNeo4jSeed(): Promise<void> {
     await seedSwrlRules();
     await seedCustomers();
     await seedInstruments();
+    await seedProductRiskProfiles();
     await seedSolicitationsAndInference();
     logger.info("Neo4j FIBO ontology seed complete");
   } catch (err) {
