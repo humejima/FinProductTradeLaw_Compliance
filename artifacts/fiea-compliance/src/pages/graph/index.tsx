@@ -292,31 +292,63 @@ export default function GraphVis() {
     return () => ro.disconnect();
   }, []);
 
-  // 全ノード・エッジ整形
+  // 全ノード・エッジ整形（ハブノード付き）
   const formattedData = useMemo(() => {
     if (!graphData) return { nodes: [], links: [] };
+
+    const dataNodes = graphData.nodes.map((n) => ({
+      id: n.id,
+      name: n.label,
+      val: n.type === "CustomerAccountHolder" ? 8 : n.type === "FinancialInstrument" ? 6 : 4,
+      type: n.type,
+      isHub: false,
+      color: getNodeColor(n.type),
+      properties: (n as any).properties ?? {},
+    }));
+
+    const dataLinks = graphData.edges.map((e) => ({
+      source: e.source,
+      target: e.target,
+      name: e.type,
+      isHub: false,
+    }));
+
+    // ハブノード（種別ごとの中心）
+    const hubNodes = NODE_TYPES
+      .filter((t) => dataNodes.some((n) => n.type === t.key))
+      .map((t) => ({
+        id: `__hub_${t.key}__`,
+        name: t.label,
+        val: 22,
+        type: t.key,
+        isHub: true,
+        color: t.color,
+        properties: {},
+      }));
+
+    // 各ノードとハブを繋ぐリンク（NODE_TYPES に含まれる種別のみ）
+    const hubTypeKeys = new Set(NODE_TYPES.map((t) => t.key));
+    const hubLinks = dataNodes
+      .filter((n) => hubTypeKeys.has(n.type))
+      .map((n) => ({
+        source: n.id,
+        target: `__hub_${n.type}__`,
+        name: "__hub__",
+        isHub: true,
+      }));
+
     return {
-      nodes: graphData.nodes.map((n) => ({
-        id: n.id,
-        name: n.label,
-        val: n.type === "CustomerAccountHolder" ? 8 : n.type === "FinancialInstrument" ? 6 : 4,
-        type: n.type,
-        color: getNodeColor(n.type),
-        properties: (n as any).properties ?? {},
-      })),
-      links: graphData.edges.map((e) => ({
-        source: e.source,
-        target: e.target,
-        name: e.type,
-      })),
+      nodes: [...hubNodes, ...dataNodes],
+      links: [...dataLinks, ...hubLinks],
     };
   }, [graphData]);
 
-  // 検索・フィルタ後の表示ノードID集合
+  // 検索・フィルタ後の表示ノードID集合（ハブノードは常に含む）
   const matchingIds = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const result = new Set<string>();
-    formattedData.nodes.forEach((n) => {
+    formattedData.nodes.forEach((n: any) => {
+      if (n.isHub) { result.add(n.id); return; }
       const typeMatch = !filterType || n.type === filterType;
       const textMatch = !q || n.name.toLowerCase().includes(q) || n.id.toLowerCase().includes(q);
       if (typeMatch && textMatch) result.add(n.id);
@@ -326,10 +358,11 @@ export default function GraphVis() {
 
   const isFiltering = searchQuery.trim() !== "" || filterType !== null;
 
-  // 各種別ノード数（統計用）
+  // 各種別ノード数（ハブ除外）
   const typeCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    formattedData.nodes.forEach((n) => {
+    formattedData.nodes.forEach((n: any) => {
+      if (n.isHub) return;
       counts[n.type] = (counts[n.type] ?? 0) + 1;
     });
     return counts;
@@ -338,20 +371,57 @@ export default function GraphVis() {
   // ノード描画
   const drawNode = useCallback(
     (node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
-      const { x, y, val, name, id } = node as {
-        x: number; y: number; val: number; name: string; id: string; type: string;
+      const { x, y, val, name, id, isHub } = node as {
+        x: number; y: number; val: number; name: string; id: string; type: string; isHub: boolean;
       };
 
-      const isMatch   = !isFiltering || matchingIds.has(id);
-      const isSelected = selectedNode?.id === id;
-      const dimmed    = isFiltering && !isMatch;
-      const color     = isSelected ? "#f97316" : getNodeColor(node.type, dimmed);
+      // ── ハブノード専用描画 ────────────────────────────────────
+      if (isHub) {
+        const r = Math.sqrt(Math.max(0, val)) * 6;
+        const nodeType = NODE_TYPES.find((t) => t.key === node.type);
+        const hexColor = nodeType?.color ?? "#94a3b8";
 
-      // スケール（マッチノードは少し大きく）
+        // 外側グロー
+        ctx.beginPath();
+        ctx.arc(x, y, r + 6 / globalScale, 0, 2 * Math.PI);
+        ctx.fillStyle = hexColor + "22";
+        ctx.fill();
+
+        // 破線の輪郭
+        ctx.save();
+        ctx.setLineDash([6 / globalScale, 4 / globalScale]);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.strokeStyle = hexColor + "bb";
+        ctx.lineWidth = 2 / globalScale;
+        ctx.stroke();
+        ctx.restore();
+
+        // 半透明塗り
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = hexColor + "18";
+        ctx.fill();
+
+        // 中央ラベル
+        const fontSize = Math.max(11, Math.min(16, 13 / Math.sqrt(globalScale)));
+        ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = hexColor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(name, x, y);
+        return;
+      }
+
+      // ── 通常ノード描画 ────────────────────────────────────────
+      const isMatch    = !isFiltering || matchingIds.has(id);
+      const isSelected = selectedNode?.id === id;
+      const dimmed     = isFiltering && !isMatch;
+      const color      = isSelected ? "#f97316" : getNodeColor(node.type, dimmed);
+
       const scale = isSelected ? 1.5 : isMatch && isFiltering ? 1.2 : 1;
       const r = Math.sqrt(Math.max(0, val)) * 6 * scale;
 
-      // 選択リング
       if (isSelected) {
         ctx.beginPath();
         ctx.arc(x, y, r + 4 / globalScale, 0, 2 * Math.PI);
@@ -370,17 +440,13 @@ export default function GraphVis() {
       ctx.lineWidth = (isSelected ? 2 : 1.5) / globalScale;
       ctx.stroke();
 
-      // ラベル
       if (!showLabels || dimmed) return;
-      const label = isMatch && isFiltering && searchQuery
-        ? name  // 検索中は常に表示
-        : name;
-      if (!label) return;
+      if (!name) return;
 
       const fontSize = Math.max(9, Math.min(13, 11 / Math.sqrt(globalScale)));
       ctx.font = `${isSelected ? "700" : "600"} ${fontSize}px Inter, system-ui, sans-serif`;
 
-      const textWidth = ctx.measureText(label).width;
+      const textWidth = ctx.measureText(name).width;
       const padX = 3 / globalScale;
       const padY = 1.5 / globalScale;
       const bx = x - textWidth / 2 - padX;
@@ -396,7 +462,7 @@ export default function GraphVis() {
       ctx.fillStyle = isSelected ? "#9a3412" : "#1e293b";
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillText(label, x, by + padY);
+      ctx.fillText(name, x, by + padY);
     },
     [showLabels, isFiltering, matchingIds, selectedNode, searchQuery]
   );
@@ -409,9 +475,11 @@ export default function GraphVis() {
 
   useEffect(() => {
     if (!fgRef.current || formattedData.nodes.length === 0) return;
-    fgRef.current.d3Force("charge")?.strength(-600).distanceMax(500);
-    fgRef.current.d3Force("link")?.distance(130).strength(0.25);
-    fgRef.current.d3Force("center")?.strength(0.04);
+    fgRef.current.d3Force("charge")?.strength(-500).distanceMax(600);
+    fgRef.current.d3Force("link")
+      ?.distance((link: any) => link.isHub ? 70 : 130)
+      .strength((link: any) => link.isHub ? 0.8 : 0.2);
+    fgRef.current.d3Force("center")?.strength(0.03);
     fgRef.current.d3ReheatSimulation?.();
   }, [formattedData.nodes.length]);
 
@@ -657,17 +725,18 @@ export default function GraphVis() {
               graphData={formattedData}
               nodeLabel={(node: any) => `${node.name}（${node.type}）`}
               nodeRelSize={6}
-              linkColor={(link: any) =>
-                isFiltering &&
-                matchingIds.has(String((link as any).source?.id ?? link.source)) &&
-                matchingIds.has(String((link as any).target?.id ?? link.target))
-                  ? "rgba(99,102,241,0.6)"
-                  : "rgba(148,163,184,0.3)"
-              }
-              linkWidth={1.5}
-              linkDirectionalArrowLength={4}
+              linkColor={(link: any) => {
+                if (link.isHub) return "rgba(0,0,0,0)";
+                return isFiltering &&
+                  matchingIds.has(String((link as any).source?.id ?? link.source)) &&
+                  matchingIds.has(String((link as any).target?.id ?? link.target))
+                    ? "rgba(99,102,241,0.6)"
+                    : "rgba(148,163,184,0.3)";
+              }}
+              linkWidth={(link: any) => link.isHub ? 0 : 1.5}
+              linkDirectionalArrowLength={(link: any) => link.isHub ? 0 : 4}
               linkDirectionalArrowRelPos={1}
-              linkDirectionalParticles={1}
+              linkDirectionalParticles={(link: any) => link.isHub ? 0 : 1}
               linkDirectionalParticleSpeed={0.004}
               linkDirectionalParticleWidth={2}
               linkCurvature={0.1}
@@ -675,6 +744,7 @@ export default function GraphVis() {
               nodeCanvasObjectMode={() => "replace"}
               nodeCanvasObject={drawNode}
               onNodeClick={(node: any) => {
+                if (node.isHub) return;
                 if (selectedNode?.id === node.id) {
                   setSelectedNode(null);
                 } else {
