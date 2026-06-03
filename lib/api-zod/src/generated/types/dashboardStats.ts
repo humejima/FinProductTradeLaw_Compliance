@@ -18,6 +18,13 @@ export interface DashboardStats {
   openAlerts: number;
   complianceRate: number;
   neo4jConnected: boolean;
+  openViolations: number;
+  inReviewViolations: number;
+  resolvedViolations: number;
+  totalDetections: number;
+  exceptionPending: number;
+  exceptionApproved: number;
+  exceptionRejected: number;
   recentViolations: SuitabilityViolation[];
   violationsBySeverity: SeverityCount[];
   ruleFireCounts: RuleFireCount[];

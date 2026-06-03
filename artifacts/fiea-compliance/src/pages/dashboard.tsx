@@ -118,15 +118,7 @@ export default function Dashboard() {
     );
   }
 
-  const d = dashboard as typeof dashboard & {
-    openViolations: number;
-    inReviewViolations: number;
-    resolvedViolations: number;
-    totalDetections: number;
-    exceptionPending: number;
-    exceptionApproved: number;
-    exceptionRejected: number;
-  };
+  const d = dashboard;
 
   const severityLabel: Record<string, string> = { Critical: "重大", High: "高", Medium: "中", Low: "低" };
   const chartColors: Record<string, string> = {
@@ -273,8 +265,8 @@ export default function Dashboard() {
                   <FlowNode
                     icon={<FileWarning className="w-5 h-5" />}
                     label="是正要"
-                    sub="Open"
-                    count={d.openViolations}
+                    sub="違反＋アラート"
+                    count={(d.totalDetections ?? 0) + d.openAlerts}
                     countLabel="件"
                     color="amber"
                     href="/violations"
@@ -420,7 +412,7 @@ export default function Dashboard() {
       {/* ── 違反ステータス内訳 ── */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { label: "是正要（Open）",       count: d.openViolations,     color: "text-amber-600",  bg: "bg-amber-50",  border: "border-amber-200",  href: "/violations" },
+          { label: "是正要（違反＋アラート）", count: (d.totalDetections ?? 0) + d.openAlerts, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200", href: "/violations" },
           { label: "審査中（InReview）",    count: d.inReviewViolations, color: "text-blue-600",   bg: "bg-blue-50",   border: "border-blue-200",   href: "/violations/exceptions" },
           { label: "是正済み（Resolved）",  count: d.resolvedViolations ?? 1, color: "text-green-600", bg: "bg-green-50", border: "border-green-200", href: "/violations" },
         ].map((s) => (
