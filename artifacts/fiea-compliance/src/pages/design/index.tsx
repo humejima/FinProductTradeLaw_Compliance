@@ -158,6 +158,241 @@ const METHOD_COLORS: Record<string, string> = {
   DELETE: "bg-rose-100 text-rose-700 border-rose-200",
 };
 
+/* ─────────────────────────── FIBO Meta (enhanced) ─────────────────────────── */
+const FIBO_META: Record<string, { module: string; neo4j: string; props: string }> = {
+  "FC-01": { module: "FND/AgentsPeople",    neo4j: "Party",                props: "id, name, role" },
+  "FC-02": { module: "FBC/FinancialInstr",  neo4j: "FinancialInstrument",  props: "id, name, category, riskGrade" },
+  "FC-03": { module: "FBC/Agreement",       neo4j: "Contract",             props: "id, effectiveDate, status" },
+  "FC-04": { module: "FND/Accounting",      neo4j: "MonetaryAmount",       props: "amount, currency" },
+  "FC-05": { module: "FSA-EXT/Customer",    neo4j: "Customer",             props: "id, name, age, riskTolerance" },
+  "FC-06": { module: "FSA-EXT/Experience",  neo4j: "InvestmentExp",        props: "level, yearsOfExp" },
+  "FC-07": { module: "FSA-EXT/Risk",        neo4j: "RiskTolerance",        props: "level(1-5), description" },
+  "FC-08": { module: "FSA-OWN/M1",          neo4j: "SolicitationRecord",   props: "id, date, explanationProvided" },
+  "FC-09": { module: "FSA-OWN/M1",          neo4j: "SuitabilityViolation", props: "id, violationType, severity" },
+  "FC-10": { module: "FSA-EXT/Derivative",  neo4j: "DerivativeProduct",    props: "instrumentId, derivativeType" },
+  "FC-11": { module: "FSA-OWN/M1",          neo4j: "HighRiskProduct",      props: "riskGrade(4-5)" },
+  "FC-12": { module: "FSA-OWN/M1",          neo4j: "ElderlyCustomer",      props: "customerId, age(≥75)" },
+  "FC-13": { module: "FSA-OWN/M1",          neo4j: "ExplanationRecord",    props: "id, date, documentProvided" },
+  "FC-14": { module: "FSA-OWN/M1",          neo4j: "ComplianceFlag",       props: "flagType, triggeredAt" },
+};
+
+/* ─────────────────────────── Entity Properties ─────────────────────────── */
+const ENTITY_PROPS = [
+  {
+    name: "CustomerAccountHolder", neo4j: "Customer",
+    color: "border-blue-200", hdr: "bg-blue-600 text-white",
+    props: [
+      { name: "id",                   type: "String",    req: true,  desc: "顧客ID (C-xxxxx)" },
+      { name: "name",                 type: "String",    req: true,  desc: "顧客氏名" },
+      { name: "age",                  type: "Integer",   req: false, desc: "年齢（歳）" },
+      { name: "ageBand",              type: "Enum",      req: false, desc: ":Age75Plus / :AgeMid / :AgeYoung" },
+      { name: "riskTolerance",        type: "Enum",      req: true,  desc: ":RiskTolLow(1) ～ :RiskTolHigh(5)" },
+      { name: "investmentObjective",  type: "Enum",      req: false, desc: ":ObjPreserve / :ObjBalance / :ObjGrowth" },
+      { name: "investmentExperience", type: "Enum",      req: false, desc: ":ExpNone / :ExpBasic / :ExpAdvanced" },
+      { name: "assetLevel",           type: "Enum",      req: false, desc: ":AssetLow / :AssetMid / :AssetHigh" },
+      { name: "isElderly",            type: "Boolean",   req: false, desc: "推論生成フラグ（age≥75）" },
+    ],
+  },
+  {
+    name: "FinancialInstrument", neo4j: "FinancialInstrument",
+    color: "border-emerald-200", hdr: "bg-emerald-600 text-white",
+    props: [
+      { name: "id",                  type: "String",  req: true,  desc: "商品ID" },
+      { name: "name",                type: "String",  req: true,  desc: "商品名称" },
+      { name: "category",            type: "Enum",    req: true,  desc: ":Derivative/:Bond/:Stock/:Fund/:Crypto" },
+      { name: "riskGrade",           type: "Integer", req: true,  desc: "1(低リスク) ～ 5(高リスク)" },
+      { name: "isHighRisk",          type: "Boolean", req: false, desc: "推論生成フラグ（riskGrade≥4）" },
+      { name: "requiresExplanation", type: "Boolean", req: false, desc: "説明義務対象フラグ" },
+    ],
+  },
+  {
+    name: "SolicitationRecord", neo4j: "SolicitationRecord",
+    color: "border-orange-200", hdr: "bg-orange-600 text-white",
+    props: [
+      { name: "id",                    type: "String",  req: true,  desc: "勧誘記録ID (SOL-xxx)" },
+      { name: "customerId",            type: "String",  req: true,  desc: "→ Customer.id (FK)" },
+      { name: "instrumentId",          type: "String",  req: true,  desc: "→ FinancialInstrument.id (FK)" },
+      { name: "solicitationDate",      type: "Date",    req: true,  desc: "勧誘実施日" },
+      { name: "explanationProvided",   type: "Boolean", req: true,  desc: "説明実施有無" },
+      { name: "documentProvided",      type: "Boolean", req: true,  desc: "書面交付有無" },
+      { name: "solicitationRequested", type: "Boolean", req: false, desc: "顧客要請フラグ（不招請勧誘判定用）" },
+      { name: "outcome",               type: "Enum",    req: false, desc: ":Contracted / :Declined / :Pending" },
+      { name: "method",                type: "Enum",    req: false, desc: ":FaceToFace / :Phone / :Online" },
+    ],
+  },
+  {
+    name: "SuitabilityViolation", neo4j: "SuitabilityViolation",
+    color: "border-red-200", hdr: "bg-red-600 text-white",
+    props: [
+      { name: "id",             type: "String",    req: true,  desc: "違反ID (VIOL-xxx)" },
+      { name: "violationType",  type: "String",    req: true,  desc: "V-01 ～ V-10" },
+      { name: "severity",       type: "Enum",      req: true,  desc: "low / medium / high / critical" },
+      { name: "status",         type: "Enum",      req: true,  desc: "open / investigating / resolved / excepted" },
+      { name: "detectedAt",     type: "DateTime",  req: true,  desc: "検知日時（SWRL推論実行時）" },
+      { name: "resolvedAt",     type: "DateTime?", req: false, desc: "是正完了日時" },
+      { name: "swrlRuleId",     type: "String",    req: true,  desc: "発火SWRLルールID" },
+      { name: "resolutionNote", type: "String",    req: false, desc: "是正措置内容" },
+    ],
+  },
+  {
+    name: "ComplianceAlert", neo4j: "ComplianceAlert",
+    color: "border-amber-200", hdr: "bg-amber-600 text-white",
+    props: [
+      { name: "id",          type: "String",   req: true,  desc: "アラートID (ALT-xxx)" },
+      { name: "alertType",   type: "String",   req: true,  desc: "アラート種別コード" },
+      { name: "priority",    type: "Enum",     req: true,  desc: "low / medium / high / critical" },
+      { name: "status",      type: "Enum",     req: true,  desc: "active / acknowledged / resolved" },
+      { name: "createdAt",   type: "DateTime", req: true,  desc: "アラート生成日時" },
+      { name: "violationId", type: "String?",  req: false, desc: "→ SuitabilityViolation.id" },
+    ],
+  },
+];
+
+/* ─────────────────────────── Neo4j Relations ─────────────────────────── */
+const NEO4J_RELS = [
+  { from: "Customer",            rel: "HAS_SOLICITATION",    to: "SolicitationRecord",   card: "1..*", desc: "顧客の勧誘記録一覧" },
+  { from: "SolicitationRecord",  rel: "INVOLVES_INSTRUMENT", to: "FinancialInstrument",  card: "1..1", desc: "勧誘対象の金融商品" },
+  { from: "SolicitationRecord",  rel: "TRIGGERED_VIOLATION", to: "SuitabilityViolation", card: "0..*", desc: "推論検知された適合性違反" },
+  { from: "SuitabilityViolation",rel: "HAS_ALERT",           to: "ComplianceAlert",      card: "0..*", desc: "生成されたコンプライアンスアラート" },
+  { from: "Customer",            rel: "HAS_RISK_TOLERANCE",  to: "RiskTolerance",        card: "1..1", desc: "顧客のリスク許容度（1〜5）" },
+  { from: "Customer",            rel: "HAS_INVESTMENT_EXP",  to: "InvestmentExperience", card: "1..1", desc: "投資経験レベル" },
+  { from: "SolicitationRecord",  rel: "HAS_EXPLANATION",     to: "ExplanationRecord",    card: "0..1", desc: "説明実施記録（任意）" },
+  { from: "SuitabilityViolation",rel: "VIOLATES_RULE",       to: "SwrlRule",             card: "1..1", desc: "発火したSWRLルール参照" },
+  { from: "RetailCustomer",      rel: "subClassOf",          to: "Party",                card: "1..1", desc: "FIBOサブクラス継承（OWL）" },
+  { from: "ElderlyCustomer",     rel: "subClassOf",          to: "RetailCustomer",       card: "1..1", desc: "高齢顧客サブクラス（age≥75）" },
+];
+
+/* ─────────────────────────── Ontology Graph SVG ─────────────────────────── */
+function OntologyGraphSVG() {
+  const H = 34;
+
+  const nodes = [
+    // FIBO Base (cy=70)
+    { id: "Party",  label: "Party",                cx: 80,  cy: 70,  w: 102, kind: "fibo" as const },
+    { id: "FI",     label: "FinancialInstrument",   cx: 293, cy: 70,  w: 176, kind: "fibo" as const },
+    { id: "CO",     label: "Contract",              cx: 518, cy: 70,  w: 106, kind: "fibo" as const },
+    { id: "MA",     label: "MonetaryAmount",         cx: 716, cy: 70,  w: 150, kind: "fibo" as const },
+    // FSA Extension (cy=195)
+    { id: "RC",     label: "RetailCustomer",         cx: 80,  cy: 195, w: 134, kind: "ext" as const },
+    { id: "DP",     label: "DerivativeProduct",      cx: 268, cy: 195, w: 156, kind: "ext" as const },
+    { id: "RT",     label: "RiskTolerance",          cx: 488, cy: 195, w: 124, kind: "ext" as const },
+    { id: "IE",     label: "InvestmentExperience",   cx: 716, cy: 195, w: 168, kind: "ext" as const },
+    // FSA Custom (cy=320)
+    { id: "EC",     label: "ElderlyCustomer",        cx: 80,  cy: 320, w: 136, kind: "own" as const },
+    { id: "HP",     label: "HighRiskProduct",        cx: 413, cy: 320, w: 130, kind: "own" as const },
+    { id: "SR",     label: "SolicitationRecord",     cx: 635, cy: 320, w: 158, kind: "own" as const },
+    // FSA Violations (cy=450)
+    { id: "SV",     label: "SuitabilityViolation",   cx: 188, cy: 450, w: 162, kind: "own" as const },
+    { id: "CF",     label: "ComplianceFlag",         cx: 466, cy: 450, w: 130, kind: "own" as const },
+    { id: "XR",     label: "ExplanationRecord",      cx: 714, cy: 450, w: 156, kind: "own" as const },
+  ];
+
+  const kindStyle = {
+    fibo: { fill: "#dbeafe", stroke: "#93c5fd", text: "#1d4ed8",  tag: "FIBO" },
+    ext:  { fill: "#ede9fe", stroke: "#c4b5fd", text: "#7c3aed",  tag: "FSA拡張" },
+    own:  { fill: "#ffedd5", stroke: "#fdba74", text: "#c2410c",  tag: "FSA独自" },
+  };
+
+  return (
+    <div className="overflow-x-auto rounded-lg border border-slate-100 bg-slate-50/40">
+      <svg viewBox="0 0 840 510" width="840" height="510" style={{ fontFamily: "'Inter', 'ui-sans-serif', sans-serif", display: "block", margin: "0 auto" }}>
+        <defs>
+          <marker id="dsg-inh"  markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#94a3b8" /></marker>
+          <marker id="dsg-prop" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#3b82f6" /></marker>
+          <marker id="dsg-rel"  markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#8b5cf6" /></marker>
+          <marker id="dsg-viol" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#ef4444" /></marker>
+        </defs>
+
+        {/* Row band backgrounds */}
+        <rect x={0} y={50} width={840} height={40} rx={3} fill="#eff6ff" opacity={0.8} />
+        <rect x={0} y={175} width={840} height={40} rx={3} fill="#f5f3ff" opacity={0.8} />
+        <rect x={0} y={300} width={840} height={40} rx={3} fill="#fff7ed" opacity={0.8} />
+        <rect x={0} y={430} width={840} height={40} rx={3} fill="#fff7ed" opacity={0.8} />
+
+        {/* Row labels */}
+        <text x={6} y={46}  fontSize={9} fill="#93c5fd" fontWeight="700">FIBO基底クラス</text>
+        <text x={6} y={171} fontSize={9} fill="#a78bfa" fontWeight="700">FSA拡張クラス</text>
+        <text x={6} y={296} fontSize={9} fill="#fb923c" fontWeight="700">FSA独自クラス（業務）</text>
+        <text x={6} y={426} fontSize={9} fill="#fb923c" fontWeight="700">FSA独自クラス（違反・記録）</text>
+
+        {/* ── Inheritance edges (dashed gray, arrow at parent) ── */}
+        {/* RC → Party */}
+        <line x1={80}  y1={178} x2={80}  y2={87}  stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5,3" markerEnd="url(#dsg-inh)" />
+        <text x={87}  y={135}  fontSize={8} fill="#94a3b8" fontStyle="italic">subClassOf</text>
+        {/* EC → RC */}
+        <line x1={80}  y1={303} x2={80}  y2={212} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5,3" markerEnd="url(#dsg-inh)" />
+        <text x={87}  y={260}  fontSize={8} fill="#94a3b8" fontStyle="italic">subClassOf</text>
+        {/* DP → FI */}
+        <line x1={268} y1={178} x2={293} y2={87}  stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5,3" markerEnd="url(#dsg-inh)" />
+        <text x={282} y={135}  fontSize={8} fill="#94a3b8" fontStyle="italic">subClassOf</text>
+        {/* HP → FI (bezier) */}
+        <path d="M413,303 Q413,150 381,87" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5,3" fill="none" markerEnd="url(#dsg-inh)" />
+        <text x={420} y={210}  fontSize={8} fill="#94a3b8" fontStyle="italic">subClassOf</text>
+
+        {/* ── Object properties (blue) ── */}
+        {/* Contract → MonetaryAmount */}
+        <line x1={571} y1={70}  x2={641} y2={70}  stroke="#3b82f6" strokeWidth={1.5} markerEnd="url(#dsg-prop)" />
+        <text x={580} y={63}   fontSize={8} fill="#3b82f6">hasAmount</text>
+        {/* RC → RT */}
+        <line x1={147} y1={192} x2={426} y2={192} stroke="#3b82f6" strokeWidth={1.5} markerEnd="url(#dsg-prop)" />
+        <text x={224} y={185}  fontSize={8} fill="#3b82f6">hasRiskTolerance</text>
+
+        {/* ── Cross-entity relations (violet) ── */}
+        {/* SR → RC (involvesParty): go up from SR left, left along top of row3, up to RC */}
+        <polyline points="557,303 557,174 147,174" stroke="#8b5cf6" strokeWidth={1.5} fill="none" markerEnd="url(#dsg-rel)" />
+        <text x={300} y={167} fontSize={8} fill="#8b5cf6">involvesParty</text>
+        {/* SR → FI (involvesInstrument): bezier */}
+        <path d="M618,303 Q478,162 381,87" stroke="#8b5cf6" strokeWidth={1.5} fill="none" markerEnd="url(#dsg-rel)" />
+        <text x={500} y={198} fontSize={8} fill="#8b5cf6">involvesInstrument</text>
+
+        {/* ── Violation edges (red) ── */}
+        {/* SV → SR (triggeredBy): L-shape up then right */}
+        <polyline points="188,433 188,320 557,320" stroke="#ef4444" strokeWidth={1.5} fill="none" markerEnd="url(#dsg-viol)" />
+        <text x={200} y={380} fontSize={8} fill="#ef4444">triggeredBy</text>
+        {/* CF → SR (appliesTo): diagonal */}
+        <line x1={466} y1={433} x2={557} y2={320} stroke="#ef4444" strokeWidth={1.5} markerEnd="url(#dsg-viol)" />
+        <text x={472} y={387} fontSize={8} fill="#ef4444">appliesTo</text>
+        {/* XR → SR (records): near-vertical */}
+        <line x1={714} y1={433} x2={713} y2={337} stroke="#ef4444" strokeWidth={1.5} markerEnd="url(#dsg-viol)" />
+        <text x={718} y={388} fontSize={8} fill="#ef4444">records</text>
+
+        {/* ── Nodes ── */}
+        {nodes.map((n) => {
+          const s = kindStyle[n.kind];
+          return (
+            <g key={n.id}>
+              <rect x={n.cx - n.w / 2} y={n.cy - H / 2} width={n.w} height={H} rx={6}
+                fill={s.fill} stroke={s.stroke} strokeWidth={1.5} />
+              <text x={n.cx} y={n.cy - 3} textAnchor="middle" fontSize={8} fill={s.text}
+                fontStyle="italic" opacity={0.7}>{s.tag}</text>
+              <text x={n.cx} y={n.cy + 9} textAnchor="middle" fontSize={10.5}
+                fontWeight="600" fill={s.text}>{n.label}</text>
+            </g>
+          );
+        })}
+
+        {/* ── Legend ── */}
+        <g transform="translate(8, 482)" fontSize={9} fill="#64748b">
+          <rect x={0}   y={0} width={12} height={12} rx={2} fill="#dbeafe" stroke="#93c5fd" strokeWidth={1} />
+          <text x={16}  y={10}>FIBO基底</text>
+          <rect x={80}  y={0} width={12} height={12} rx={2} fill="#ede9fe" stroke="#c4b5fd" strokeWidth={1} />
+          <text x={96}  y={10}>FSA拡張</text>
+          <rect x={160} y={0} width={12} height={12} rx={2} fill="#ffedd5" stroke="#fdba74" strokeWidth={1} />
+          <text x={176} y={10}>FSA独自</text>
+          <line x1={244} y1={6} x2={264} y2={6} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4,2" />
+          <text x={268} y={10}>subClassOf</text>
+          <line x1={345} y1={6} x2={365} y2={6} stroke="#3b82f6" strokeWidth={1.5} markerEnd="url(#dsg-prop)" />
+          <text x={369} y={10}>hasXxx</text>
+          <line x1={415} y1={6} x2={435} y2={6} stroke="#8b5cf6" strokeWidth={1.5} markerEnd="url(#dsg-rel)" />
+          <text x={439} y={10}>involvesXxx</text>
+          <line x1={520} y1={6} x2={540} y2={6} stroke="#ef4444" strokeWidth={1.5} markerEnd="url(#dsg-viol)" />
+          <text x={544} y={10}>triggeredBy/appliesTo</text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 export default function DesignPage() {
   const [activeTab, setActiveTab] = useState("overview");
 
@@ -383,9 +618,10 @@ export default function DesignPage() {
 
       {/* ── Tab: Data Model ── */}
       {activeTab === "data" && (
-        <div className="space-y-5">
-          {/* Legend */}
-          <div className="flex gap-3 flex-wrap">
+        <div className="space-y-6">
+
+          {/* ── 凡例 ── */}
+          <div className="flex gap-3 flex-wrap items-center">
             {[
               { label: "FIBO直接使用", color: "bg-blue-100 text-blue-700 border-blue-200" },
               { label: "FSA拡張クラス", color: "bg-purple-100 text-purple-700 border-purple-200" },
@@ -395,36 +631,141 @@ export default function DesignPage() {
                 {l.label}
               </span>
             ))}
+            <span className="text-[11px] text-slate-400 ml-2">※ 14クラス / 103ノード / 140+リレーション (Neo4j)</span>
           </div>
 
-          {/* FIBO Classes table */}
+          {/* ── オントロジーグラフ ── */}
+          <Card className="bg-white border-border shadow-sm">
+            <CardHeader className="pb-2 pt-4 px-5">
+              <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <Network className="w-4 h-4 text-indigo-500" />
+                オントロジー クラス階層図（FIBO × FSA拡張）
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <OntologyGraphSVG />
+            </CardContent>
+          </Card>
+
+          {/* ── FIBOクラス詳細 ── */}
           <Card className="bg-white border-border shadow-sm">
             <CardHeader className="pb-2 pt-4 px-5">
               <CardTitle className="text-sm font-semibold text-slate-700">
-                FIBOオントロジークラス一覧（14クラス）
+                FIBOオントロジークラス詳細（14クラス）
               </CardTitle>
             </CardHeader>
             <CardContent className="px-0 pb-0 overflow-hidden">
               <table className="w-full text-[11px]">
                 <thead>
                   <tr className="bg-slate-50 border-y border-slate-100">
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-16">ID</th>
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-40">クラス名</th>
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-28">種別</th>
+                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-14">ID</th>
+                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-40">クラス名</th>
+                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-24">種別</th>
+                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-36">FIBOモジュール</th>
+                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-32">Neo4jラベル</th>
+                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-44">主要プロパティ</th>
+                    <th className="text-left px-3 py-2 font-semibold text-slate-500">説明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {FIBO_CLASSES.map((cls, i) => {
+                    const meta = FIBO_META[cls.id];
+                    return (
+                      <tr key={cls.id} className={i % 2 === 0 ? "bg-white" : "bg-slate-50/40"}>
+                        <td className="px-3 py-2 font-mono text-slate-400">{cls.id}</td>
+                        <td className="px-3 py-2 font-semibold text-slate-700 font-mono text-[10px]">{cls.name}</td>
+                        <td className="px-3 py-2">
+                          <span className={cn("px-1.5 py-0.5 rounded-full border text-[9px] font-semibold", cls.color)}>
+                            {cls.kind}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[10px] text-slate-400">{meta?.module}</td>
+                        <td className="px-3 py-2 font-mono text-[10px] text-indigo-600">{meta?.neo4j}</td>
+                        <td className="px-3 py-2 font-mono text-[10px] text-slate-500">{meta?.props}</td>
+                        <td className="px-3 py-2 text-slate-500">{cls.desc}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+
+          {/* ── エンティティ プロパティ定義 ── */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Database className="w-4 h-4 text-slate-500" />
+              <h3 className="text-sm font-semibold text-slate-700">エンティティ プロパティ定義</h3>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {ENTITY_PROPS.map((ent) => (
+                <Card key={ent.name} className={cn("border shadow-sm overflow-hidden", ent.color)}>
+                  <div className={cn("px-4 py-2.5 flex items-center justify-between", ent.hdr)}>
+                    <span className="text-xs font-bold font-mono">{ent.name}</span>
+                    <span className="text-[10px] opacity-70">Neo4j: <span className="font-mono">{ent.neo4j}</span></span>
+                  </div>
+                  <div className="bg-white">
+                    <table className="w-full text-[10px]">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-100">
+                          <th className="text-left px-3 py-1.5 font-semibold text-slate-500 w-32">プロパティ名</th>
+                          <th className="text-left px-3 py-1.5 font-semibold text-slate-500 w-16">型</th>
+                          <th className="text-left px-3 py-1.5 font-semibold text-slate-500 w-8">必須</th>
+                          <th className="text-left px-3 py-1.5 font-semibold text-slate-500">説明</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ent.props.map((p, j) => (
+                          <tr key={p.name} className={j % 2 === 0 ? "bg-white" : "bg-slate-50/40"}>
+                            <td className="px-3 py-1.5 font-mono font-semibold text-slate-700">{p.name}</td>
+                            <td className="px-3 py-1.5 font-mono text-violet-600">{p.type}</td>
+                            <td className="px-3 py-1.5 text-center">
+                              {p.req
+                                ? <span className="text-emerald-600 font-bold">✓</span>
+                                : <span className="text-slate-300">—</span>}
+                            </td>
+                            <td className="px-3 py-1.5 text-slate-500">{p.desc}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Neo4j リレーション定義 ── */}
+          <Card className="bg-white border-border shadow-sm">
+            <CardHeader className="pb-2 pt-4 px-5">
+              <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <GitBranch className="w-4 h-4 text-emerald-500" />
+                Neo4j リレーション定義（エッジ一覧）
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-0 pb-0 overflow-hidden">
+              <table className="w-full text-[11px]">
+                <thead>
+                  <tr className="bg-slate-50 border-y border-slate-100">
+                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-36">元ノード</th>
+                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-44">リレーション名</th>
+                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-36">先ノード</th>
+                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-16">多重度</th>
                     <th className="text-left px-4 py-2 font-semibold text-slate-500">説明</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {FIBO_CLASSES.map((cls, i) => (
-                    <tr key={cls.id} className={i % 2 === 0 ? "bg-white" : "bg-slate-50/40"}>
-                      <td className="px-4 py-2 font-mono text-slate-400">{cls.id}</td>
-                      <td className="px-4 py-2 font-semibold text-slate-700">{cls.name}</td>
+                  {NEO4J_RELS.map((r, i) => (
+                    <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-slate-50/40"}>
+                      <td className="px-4 py-2 font-semibold text-indigo-700 font-mono text-[10px]">{r.from}</td>
                       <td className="px-4 py-2">
-                        <span className={cn("px-2 py-0.5 rounded-full border text-[10px] font-semibold", cls.color)}>
-                          {cls.kind}
+                        <span className="font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 text-[10px]">
+                          {r.rel}
                         </span>
                       </td>
-                      <td className="px-4 py-2 text-slate-500">{cls.desc}</td>
+                      <td className="px-4 py-2 font-semibold text-indigo-700 font-mono text-[10px]">{r.to}</td>
+                      <td className="px-4 py-2 font-mono text-[10px] text-slate-500">{r.card}</td>
+                      <td className="px-4 py-2 text-slate-500">{r.desc}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -432,34 +773,53 @@ export default function DesignPage() {
             </CardContent>
           </Card>
 
-          {/* Key relationships */}
+          {/* ── Neo4j Cypherスキーマ ── */}
           <Card className="bg-white border-border shadow-sm">
             <CardHeader className="pb-2 pt-4 px-5">
-              <CardTitle className="text-sm font-semibold text-slate-700">主要リレーション（Neo4j エッジ）</CardTitle>
+              <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <Code2 className="w-4 h-4 text-slate-500" />
+                Neo4j スキーマ定義（Cypher）
+              </CardTitle>
             </CardHeader>
-            <CardContent className="px-5 pb-4">
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { from: "RetailCustomer", rel: "hasRiskTolerance", to: "RiskTolerance" },
-                  { from: "RetailCustomer", rel: "hasInvestmentExperience", to: "InvestmentExperience" },
-                  { from: "SolicitationRecord", rel: "involvesParty", to: "RetailCustomer" },
-                  { from: "SolicitationRecord", rel: "involvesInstrument", to: "FinancialInstrument" },
-                  { from: "SuitabilityViolation", rel: "triggeredBy", to: "SolicitationRecord" },
-                  { from: "SuitabilityViolation", rel: "violatesRule", to: "SWRLRule" },
-                  { from: "ComplianceFlag", rel: "appliesTo", to: "SolicitationRecord" },
-                  { from: "ElderlyCustomer", rel: "subClassOf", to: "RetailCustomer" },
-                ].map((r, i) => (
-                  <div key={i} className="flex items-center gap-1.5 text-[10px] bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
-                    <span className="font-semibold text-indigo-700">{r.from}</span>
-                    <span className="text-slate-300">──</span>
-                    <span className="font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">{r.rel}</span>
-                    <span className="text-slate-300">──▶</span>
-                    <span className="font-semibold text-indigo-700">{r.to}</span>
-                  </div>
-                ))}
-              </div>
+            <CardContent className="px-4 pb-4">
+              <pre className="bg-slate-900 text-slate-200 rounded-lg p-4 text-[10.5px] font-mono leading-relaxed overflow-x-auto">
+{`// ── ユニーク制約（ノードインデックス）
+CREATE CONSTRAINT IF NOT EXISTS FOR (c:Customer)
+  REQUIRE c.id IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (i:FinancialInstrument)
+  REQUIRE i.id IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (s:SolicitationRecord)
+  REQUIRE s.id IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (v:SuitabilityViolation)
+  REQUIRE v.id IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (a:ComplianceAlert)
+  REQUIRE a.id IS UNIQUE;
+
+// ── 顧客の適合性違反一覧クエリ
+MATCH (c:Customer)-[:HAS_SOLICITATION]->(s:SolicitationRecord)
+      -[:TRIGGERED_VIOLATION]->(v:SuitabilityViolation)
+WHERE c.id = $customerId
+RETURN c.name, s.id, s.solicitationDate,
+       v.violationType, v.severity, v.status
+ORDER BY v.detectedAt DESC;
+
+// ── ルール別違反件数集計（SWRLルール発火ランキング）
+MATCH (v:SuitabilityViolation)
+RETURN v.swrlRuleId AS ruleId,
+       COUNT(v)      AS violationCount,
+       v.severity    AS maxSeverity
+ORDER BY violationCount DESC;
+
+// ── 高齢顧客×高リスク商品の勧誘記録（V-04対象）
+MATCH (c:Customer {isElderly: true})
+      -[:HAS_SOLICITATION]->(s:SolicitationRecord)
+      -[:INVOLVES_INSTRUMENT]->(i:FinancialInstrument)
+WHERE i.riskGrade >= 4 AND s.explanationProvided = false
+RETURN c.id, c.name, c.age, i.name, i.riskGrade, s.id;`}
+              </pre>
             </CardContent>
           </Card>
+
         </div>
       )}
 
