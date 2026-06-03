@@ -486,16 +486,16 @@ export default function SwrlRules() {
                 )}
                 style={{ gridTemplateColumns: "2fr 3fr" }}
               >
-                <div className="px-4 py-1.5 font-mono text-[10px] text-emerald-800 border-l-2 border-emerald-300 leading-relaxed break-all">
+                <div className="px-3 py-0.5 font-mono text-[10px] text-emerald-800 border-l-2 border-emerald-300 leading-tight break-all">
                   {line.raw}
                 </div>
-                <div className="px-4 py-1.5 text-[10px] text-slate-600 border-l border-slate-200 leading-relaxed">
+                <div className="px-3 py-0.5 text-[10px] text-slate-600 border-l border-slate-200 leading-tight">
                   {line.jp || <span className="text-slate-300 italic">—</span>}
                 </div>
               </div>
             ))}
             {/* arrow separator */}
-            <div className="flex items-center gap-2 px-4 py-1.5 bg-blue-50 border-y border-blue-100">
+            <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 border-y border-blue-100">
               <span className="text-blue-600 font-bold text-xs font-mono">→</span>
               <span className="text-[9px] font-semibold text-blue-400 uppercase tracking-wider">Head — THEN 結論</span>
             </div>
@@ -506,10 +506,10 @@ export default function SwrlRules() {
                 className="grid border-b border-slate-100 last:border-0 bg-blue-50/40"
                 style={{ gridTemplateColumns: "2fr 3fr" }}
               >
-                <div className="px-4 py-1.5 font-mono text-[10px] text-blue-800 border-l-2 border-blue-400 leading-relaxed break-all">
+                <div className="px-3 py-0.5 font-mono text-[10px] text-blue-800 border-l-2 border-blue-400 leading-tight break-all">
                   {line.raw}
                 </div>
-                <div className="px-4 py-1.5 text-[10px] text-blue-700 font-medium border-l border-slate-200 leading-relaxed">
+                <div className="px-3 py-0.5 text-[10px] text-blue-700 font-medium border-l border-slate-200 leading-tight">
                   {line.jp || <span className="text-slate-300 italic">—</span>}
                 </div>
               </div>
