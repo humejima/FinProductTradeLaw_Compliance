@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Network, ZoomIn, ZoomOut, Maximize, Search, X,
-  ChevronRight,
+  ChevronRight, FileText, Copy, Check,
 } from "lucide-react";
 import ForceGraph2D from "react-force-graph-2d";
 import { cn } from "@/lib/utils";
@@ -51,6 +51,219 @@ const PROP_LABEL: Record<string, string> = {
   status:           "ステータス",
 };
 
+// ── Markdownドキュメント生成 ──────────────────────────────────────────────────
+
+const TYPE_LABEL: Record<string, string> = {
+  CustomerAccountHolder: "顧客",
+  FinancialInstrument:   "金融商品",
+  SolicitationRecord:    "勧誘記録",
+  SuitabilityViolation:  "適合性違反",
+  ComplianceAlert:       "コンプライアンスアラート",
+};
+
+function buildMarkdown(nodes: any[], links: any[]): string {
+  const now = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+  const lines: string[] = [];
+
+  lines.push("# Neo4j ナレッジグラフ — FIBOオントロジー");
+  lines.push("");
+  lines.push(`> 出力日時: ${now}  `);
+  lines.push(`> 総ノード数: **${nodes.length}** / 総エッジ数: **${links.length}**`);
+  lines.push("");
+
+  // ── 統計サマリー ──
+  lines.push("## ノード統計");
+  lines.push("");
+  lines.push("| 種別 | クラス名 | 件数 |");
+  lines.push("|---|---|---:|");
+  NODE_TYPES.forEach((t) => {
+    const c = nodes.filter((n) => n.type === t.key).length;
+    if (c > 0) lines.push(`| ${t.label} | ${t.key} | ${c} |`);
+  });
+  lines.push("");
+
+  // ── ノード種別ごとのセクション ──
+  NODE_TYPES.forEach((t) => {
+    const group = nodes.filter((n) => n.type === t.key);
+    if (group.length === 0) return;
+
+    lines.push(`## ${t.label}（${t.key}）`);
+    lines.push("");
+
+    // プロパティキーを収集
+    const propKeys = Array.from(
+      new Set(group.flatMap((n) => Object.keys(n.properties ?? {})))
+    );
+
+    if (propKeys.length > 0) {
+      const headers = ["ID", "名称", ...propKeys.map((k) => PROP_LABEL[k] ?? k)];
+      lines.push("| " + headers.join(" | ") + " |");
+      lines.push("| " + headers.map(() => "---").join(" | ") + " |");
+      group.forEach((n) => {
+        const cells = [
+          n.id,
+          n.name,
+          ...propKeys.map((k) => String(n.properties?.[k] ?? "—")),
+        ];
+        lines.push("| " + cells.join(" | ") + " |");
+      });
+    } else {
+      lines.push("| ID | 名称 |");
+      lines.push("|---|---|");
+      group.forEach((n) => lines.push(`| ${n.id} | ${n.name} |`));
+    }
+    lines.push("");
+  });
+
+  // ── リレーション一覧 ──
+  lines.push("## リレーション一覧");
+  lines.push("");
+  lines.push("| 元ノード | 元種別 | 関係 | 先ノード | 先種別 |");
+  lines.push("|---|---|---|---|---|");
+  links.slice(0, 200).forEach((l: any) => {
+    const srcId = l.source?.id ?? l.source;
+    const tgtId = l.target?.id ?? l.target;
+    const srcNode = nodes.find((n) => n.id === srcId);
+    const tgtNode = nodes.find((n) => n.id === tgtId);
+    const srcLabel = srcNode?.name ?? srcId;
+    const tgtLabel = tgtNode?.name ?? tgtId;
+    const srcType = TYPE_LABEL[srcNode?.type ?? ""] ?? (srcNode?.type ?? "");
+    const tgtType = TYPE_LABEL[tgtNode?.type ?? ""] ?? (tgtNode?.type ?? "");
+    lines.push(`| ${srcLabel} | ${srcType} | \`${l.name}\` | ${tgtLabel} | ${tgtType} |`);
+  });
+  if (links.length > 200) lines.push(`\n> ※ 表示上限 200件（全${links.length}件）`);
+  lines.push("");
+  lines.push("---");
+  lines.push("");
+  lines.push("*このドキュメントは 金商法ナレッジDB GraphDB ビューより自動生成されました。*");
+
+  return lines.join("\n");
+}
+
+// ── 軽量 Markdownレンダラー ────────────────────────────────────────────────────
+
+function MarkdownRenderer({ md }: { md: string }) {
+  const lines = md.split("\n");
+  const elements: React.ReactNode[] = [];
+  let i = 0;
+
+  const inlineRender = (text: string): React.ReactNode[] => {
+    const parts: React.ReactNode[] = [];
+    const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+    let last = 0, m: RegExpExecArray | null;
+    while ((m = re.exec(text))) {
+      if (m.index > last) parts.push(text.slice(last, m.index));
+      const s = m[0];
+      if (s.startsWith("`"))
+        parts.push(<code key={m.index} className="font-mono text-[11px] bg-slate-100 text-slate-700 px-1 rounded">{s.slice(1, -1)}</code>);
+      else if (s.startsWith("**"))
+        parts.push(<strong key={m.index} className="font-bold">{s.slice(2, -2)}</strong>);
+      last = m.index + s.length;
+    }
+    if (last < text.length) parts.push(text.slice(last));
+    return parts;
+  };
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    // headings
+    if (trimmed.startsWith("### ")) {
+      elements.push(<h3 key={i} className="text-sm font-bold text-slate-700 mt-5 mb-1.5 pb-0.5 border-b border-slate-100">{trimmed.slice(4)}</h3>);
+      i++; continue;
+    }
+    if (trimmed.startsWith("## ")) {
+      elements.push(<h2 key={i} className="text-base font-bold text-slate-800 mt-7 mb-2 pb-1 border-b-2 border-slate-200">{trimmed.slice(3)}</h2>);
+      i++; continue;
+    }
+    if (trimmed.startsWith("# ")) {
+      elements.push(<h1 key={i} className="text-xl font-extrabold text-slate-900 mb-1">{trimmed.slice(2)}</h1>);
+      i++; continue;
+    }
+    // blockquote
+    if (trimmed.startsWith("> ")) {
+      elements.push(
+        <div key={i} className="border-l-4 border-blue-300 pl-3 py-0.5 bg-blue-50/60 text-xs text-slate-600 my-1 rounded-r">
+          {inlineRender(trimmed.slice(2).replace(/\s*$/, ""))}
+        </div>
+      );
+      i++; continue;
+    }
+    // hr
+    if (trimmed === "---") {
+      elements.push(<hr key={i} className="my-4 border-slate-200" />);
+      i++; continue;
+    }
+    // list
+    if (trimmed.startsWith("- ")) {
+      elements.push(
+        <li key={i} className="text-xs text-slate-700 ml-3 list-disc">{inlineRender(trimmed.slice(2))}</li>
+      );
+      i++; continue;
+    }
+    // table: collect contiguous | lines
+    if (trimmed.startsWith("|")) {
+      const tableLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        tableLines.push(lines[i]);
+        i++;
+      }
+      const [headerLine, sepLine, ...bodyLines] = tableLines;
+      if (!sepLine?.trim().match(/^\|[\s\-:|]+\|/)) {
+        elements.push(<p key={`t${i}`} className="text-xs text-slate-700">{headerLine}</p>);
+        continue;
+      }
+      const parseRow = (row: string) =>
+        row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const headers = parseRow(headerLine);
+      const isNum = (v: string) => /^\d+$/.test(v);
+      elements.push(
+        <div key={`t${i}`} className="overflow-x-auto my-3">
+          <table className="w-full text-[11px] border-collapse">
+            <thead>
+              <tr className="bg-slate-100 border-b border-slate-200">
+                {headers.map((h, j) => (
+                  <th key={j} className="text-left px-3 py-1.5 font-semibold text-slate-600 whitespace-nowrap">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {bodyLines.map((row, ri) => (
+                <tr key={ri} className={ri % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
+                  {parseRow(row).map((cell, j) => (
+                    <td key={j} className={cn("px-3 py-1 border-b border-slate-100 whitespace-nowrap", isNum(cell) ? "text-right font-mono" : "")}>
+                      {inlineRender(cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+    // italic footer
+    if (trimmed.startsWith("*") && trimmed.endsWith("*") && !trimmed.startsWith("**")) {
+      elements.push(<p key={i} className="text-[10px] text-slate-400 italic mt-2">{trimmed.slice(1, -1)}</p>);
+      i++; continue;
+    }
+    // blank
+    if (!trimmed) {
+      elements.push(<div key={i} className="h-1" />);
+      i++; continue;
+    }
+    // paragraph
+    elements.push(
+      <p key={i} className="text-xs text-slate-700 leading-relaxed">{inlineRender(trimmed)}</p>
+    );
+    i++;
+  }
+
+  return <div className="py-4 px-6">{elements}</div>;
+}
+
 // ── メインコンポーネント ───────────────────────────────────────────────────────
 export default function GraphVis() {
   const { data: graphData, isLoading } = useGetGraphOverview();
@@ -58,10 +271,12 @@ export default function GraphVis() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
+  const [viewMode, setViewMode]         = useState<"graph" | "markdown">("graph");
   const [showLabels, setShowLabels]     = useState(true);
   const [searchQuery, setSearchQuery]   = useState("");
   const [filterType, setFilterType]     = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState<any | null>(null);
+  const [copied, setCopied]             = useState(false);
 
   // ResizeObserver（差分チェックで無限ループ防止）
   useEffect(() => {
@@ -192,6 +407,18 @@ export default function GraphVis() {
     setSelectedNode(null);
   };
 
+  const markdownText = useMemo(
+    () => buildMarkdown(formattedData.nodes, formattedData.links),
+    [formattedData.nodes, formattedData.links]
+  );
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(markdownText).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-6 h-[calc(100vh-8rem)]">
@@ -214,21 +441,95 @@ export default function GraphVis() {
             顧客・金融商品・違反間のオントロジー関係の可視化
           </p>
         </div>
-        <button
-          onClick={() => setShowLabels((v) => !v)}
-          className={cn(
-            "px-3 py-1.5 rounded border text-xs font-medium transition-colors self-start",
-            showLabels
-              ? "bg-blue-600 text-white border-blue-600"
-              : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"
+        <div className="flex items-center gap-2 self-start">
+          {/* view toggle */}
+          <div className="flex rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm">
+            <button
+              onClick={() => setViewMode("graph")}
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors",
+                viewMode === "graph"
+                  ? "bg-blue-600 text-white"
+                  : "text-slate-600 hover:bg-slate-50"
+              )}
+            >
+              <Network className="w-3.5 h-3.5" /> グラフ図
+            </button>
+            <button
+              onClick={() => setViewMode("markdown")}
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors border-l border-slate-200",
+                viewMode === "markdown"
+                  ? "bg-blue-600 text-white"
+                  : "text-slate-600 hover:bg-slate-50"
+              )}
+            >
+              <FileText className="w-3.5 h-3.5" /> Markdown
+            </button>
+          </div>
+          {viewMode === "graph" && (
+            <button
+              onClick={() => setShowLabels((v) => !v)}
+              className={cn(
+                "px-3 py-1.5 rounded border text-xs font-medium transition-colors",
+                showLabels
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"
+              )}
+            >
+              {showLabels ? "ラベル非表示" : "ラベル表示"}
+            </button>
           )}
-        >
-          {showLabels ? "ラベル非表示" : "ラベル表示"}
-        </button>
+        </div>
       </div>
 
-      {/* ── 検索バー + フィルタ ── */}
-      <div className="shrink-0 flex flex-wrap items-center gap-2">
+      {/* ── Markdown ビュー ── */}
+      {viewMode === "markdown" && (
+        <div className="flex-1 flex flex-col min-h-0 gap-2">
+          {/* toolbar */}
+          <div className="shrink-0 flex items-center justify-between bg-white border border-slate-200 rounded-lg px-4 py-2 shadow-sm">
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <FileText className="w-3.5 h-3.5 text-blue-500" />
+              <span className="font-semibold text-slate-700">Markdownドキュメント</span>
+              <span className="text-slate-300">|</span>
+              <span>{formattedData.nodes.length} ノード / {formattedData.links.length} エッジ</span>
+              <span className="text-slate-300">|</span>
+              <span>{markdownText.split("\n").length} 行</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {/* raw / rendered toggle */}
+              <button
+                onClick={handleCopy}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs font-medium bg-white border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+              >
+                {copied
+                  ? <><Check className="w-3.5 h-3.5 text-emerald-500" /> コピー済</>
+                  : <><Copy className="w-3.5 h-3.5" /> Markdownをコピー</>
+                }
+              </button>
+            </div>
+          </div>
+          {/* two-pane: rendered left, raw right */}
+          <div className="flex-1 min-h-0 flex gap-3">
+            {/* rendered */}
+            <Card className="flex-1 bg-white border-border shadow-sm overflow-y-auto">
+              <MarkdownRenderer md={markdownText} />
+            </Card>
+            {/* raw */}
+            <Card className="w-80 shrink-0 bg-slate-900 border-border shadow-sm overflow-hidden flex flex-col">
+              <div className="px-3 py-2 border-b border-slate-700 flex items-center gap-2">
+                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">RAW Markdown</span>
+              </div>
+              <pre className="flex-1 overflow-y-auto p-3 text-[10px] font-mono text-slate-300 leading-relaxed whitespace-pre-wrap break-all">
+                {markdownText}
+              </pre>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* ── 検索バー + フィルタ（グラフ図のみ） ── */}
+      {viewMode === "graph" && <div className="shrink-0 flex flex-wrap items-center gap-2">
         {/* テキスト検索 */}
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
@@ -293,10 +594,10 @@ export default function GraphVis() {
             <span className="font-bold text-blue-600">{matchingIds.size}</span> / {formattedData.nodes.length} ノードにマッチ
           </span>
         )}
-      </div>
+      </div>}
 
       {/* ── グラフ本体 ── */}
-      <div className="flex flex-1 gap-3 min-h-0">
+      {viewMode === "graph" && <div className="flex flex-1 gap-3 min-h-0">
         <Card className="flex-1 bg-white border-border shadow-sm overflow-hidden relative" ref={containerRef}>
 
           {/* 統計オーバーレイ */}
@@ -491,7 +792,7 @@ export default function GraphVis() {
             </Card>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
