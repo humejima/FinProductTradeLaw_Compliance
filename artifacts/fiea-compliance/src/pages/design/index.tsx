@@ -393,6 +393,282 @@ function OntologyGraphSVG() {
   );
 }
 
+/* ── Nanobanana screen cards: colour map, illustration type map, mini SVG ── */
+const CAT_HEX: Record<string, string> = {
+  "メイン":       "#06b6d4",
+  "M2":           "#6366f1",
+  "データ取込":   "#0ea5e9",
+  "推論実行":     "#8b5cf6",
+  "対応是正":     "#f43f5e",
+  "法令要件":     "#f59e0b",
+  "オント":       "#6366f1",
+  "監査影響":     "#10b981",
+  "業務オペ":     "#64748b",
+  "ドキュメント": "#3b82f6",
+};
+
+const ILLUST_MAP: Record<string, string> = {
+  P01:"kpi",      P02:"flow",      P03:"kpi",
+  P04:"table",    P05:"form",      P06:"form",     P07:"flow",
+  P08:"rule",     P09:"table",     P10:"alert",    P11:"tree",
+  P12:"alert",    P13:"alert",     P14:"timeline", P15:"form",  P16:"form", P17:"table",
+  P18:"kpi",      P19:"doc",       P20:"matrix",   P21:"rule",  P22:"workbench", P23:"flow", P24:"matrix",
+  P25:"graph",    P26:"graph",     P27:"graph",    P28:"matrix",P29:"doc",
+  P30:"timeline", P31:"doc",       P32:"matrix",
+  P33:"table",    P34:"form",      P35:"profile",  P36:"flow",
+  P37:"doc",      P38:"doc",
+};
+
+const MATRIX_FILL = [
+  [0,1,0,1,1],
+  [1,1,0,0,1],
+  [0,0,1,1,0],
+  [1,1,0,0,1],
+];
+
+function MiniScreenSVG({ kind, c }: { kind: string; c: string }) {
+  return (
+    <svg viewBox="0 0 200 110" width="100%" style={{ display: "block" }}>
+      <rect width={200} height={110} fill={c} opacity={0.07} />
+      <rect width={200} height={16} fill={c} opacity={0.2} />
+      <circle cx={12} cy={8} r={3.5} fill="white" opacity={0.5} />
+      <circle cx={23} cy={8} r={3.5} fill="white" opacity={0.4} />
+      <circle cx={34} cy={8} r={3.5} fill="white" opacity={0.3} />
+      <rect x={44} y={3} width={100} height={10} rx={5} fill="white" opacity={0.22} />
+
+      {kind === "kpi" && <>
+        {[0,1,2].map(i => (
+          <g key={i}>
+            <rect x={8+i*64} y={20} width={56} height={32} rx={5} fill={c} opacity={0.12+i*0.04} />
+            <text x={36+i*64} y={35} textAnchor="middle" fontSize={13} fontWeight="700" fill={c}>{["12","87%","4"][i]}</text>
+            <text x={36+i*64} y={46} textAnchor="middle" fontSize={6.5} fill={c} opacity={0.7}>{["勧誘件数","適合率","違反数"][i]}</text>
+          </g>
+        ))}
+        <rect x={8} y={58} width={88} height={44} rx={4} fill="white" opacity={0.5} />
+        {[14,22,18,28,20,26].map((h,i) => (
+          <rect key={i} x={14+i*12} y={98-h} width={8} height={h} rx={2} fill={c} opacity={0.4+i*0.09} />
+        ))}
+        <rect x={104} y={58} width={88} height={44} rx={4} fill="white" opacity={0.5} />
+        <polyline points="110,96 120,82 134,88 148,68 162,76 176,60 186,66" stroke={c} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx={186} cy={66} r={3} fill={c} />
+      </>}
+
+      {kind === "table" && <>
+        <rect x={8} y={20} width={184} height={14} rx={3} fill={c} opacity={0.5} />
+        <text x={16} y={30} fontSize={7} fill="white" fontWeight="600">ID　    名称　　　　   ステータス</text>
+        {[0,1,2,3].map(i => (
+          <g key={i}>
+            <rect x={8} y={36+i*17} width={184} height={14} rx={2} fill={i%2===0?"white":"#f8fafc"} opacity={0.7} />
+            <rect x={10} y={38+i*17} width={3} height={10} rx={1.5} fill={c} opacity={0.7} />
+            <rect x={148} y={38+i*17} width={40} height={10} rx={5} fill={c} opacity={0.18+i*0.06} />
+          </g>
+        ))}
+        <rect x={78} y={105} width={44} height={3} rx={1.5} fill={c} opacity={0.2} />
+      </>}
+
+      {kind === "form" && <>
+        {["顧客名","商品ID","勧誘日","リスク許容度"].map((label, i) => (
+          <g key={label}>
+            <text x={12} y={23+i*22} fontSize={7} fill={c} fontWeight="600">{label}</text>
+            <rect x={12} y={25+i*22} width={176} height={12} rx={3} fill="white" stroke={c} strokeWidth={0.8} opacity={0.8} />
+          </g>
+        ))}
+        <rect x={118} y={99} width={74} height={9} rx={4.5} fill={c} />
+        <text x={155} y={106} textAnchor="middle" fontSize={6.5} fill="white" fontWeight="700">登録する</text>
+      </>}
+
+      {kind === "alert" && <>
+        <rect x={8} y={18} width={184} height={26} rx={5} fill={c} opacity={0.1} />
+        <polygon points="32,18 46,40 18,40" fill={c} opacity={0.85} />
+        <text x={32} y={36} textAnchor="middle" fontSize={11} fill="white" fontWeight="900">!</text>
+        <text x={56} y={28} fontSize={8} fontWeight="700" fill={c}>適合性違反を検知</text>
+        <text x={56} y={38} fontSize={7} fill={c} opacity={0.6}>SWRL推論エンジンによる自動検出</text>
+        {[
+          {sev:"critical", col:"#ef4444"},
+          {sev:"high",     col:"#f97316"},
+          {sev:"medium",   col:"#eab308"},
+        ].map((item, i) => (
+          <g key={item.sev}>
+            <rect x={8} y={48+i*18} width={184} height={14} rx={3} fill="white" opacity={0.7} />
+            <rect x={10} y={50+i*18} width={4} height={10} rx={2} fill={item.col} />
+            <rect x={150} y={50+i*18} width={38} height={10} rx={5} fill={item.col} opacity={0.18} />
+            <text x={169} y={57+i*18} textAnchor="middle" fontSize={6.5} fill={item.col} fontWeight="600">{item.sev}</text>
+          </g>
+        ))}
+      </>}
+
+      {kind === "flow" && <>
+        {["取込","変換","推論","検知"].map((label, i) => (
+          <g key={label}>
+            <rect x={10+i*46} y={26} width={36} height={26} rx={5} fill={c} opacity={0.18+i*0.1} />
+            <text x={28+i*46} y={42} textAnchor="middle" fontSize={8} fontWeight="700" fill={c}>{label}</text>
+            {i < 3 && <polygon points={`${48+i*46},38 ${52+i*46},35 ${52+i*46},41`} fill={c} opacity={0.6} />}
+          </g>
+        ))}
+        <rect x={8} y={60} width={184} height={42} rx={5} fill="white" opacity={0.5} />
+        <rect x={14} y={66} width={60} height={12} rx={3} fill={c} opacity={0.15} />
+        <rect x={14} y={82} width={100} height={8} rx={2} fill={c} opacity={0.1} />
+        <rect x={14} y={93} width={80} height={8} rx={2} fill={c} opacity={0.1} />
+      </>}
+
+      {kind === "rule" && <>
+        <rect x={8} y={18} width={184} height={84} rx={5} fill="#1e293b" />
+        <rect x={8} y={18} width={28} height={84} rx={5} fill="#0f172a" />
+        {[0,1,2,3,4].map(i => (
+          <text key={i} x={22} y={31+i*14} textAnchor="middle" fontSize={7.5} fill="#475569">{i+1}</text>
+        ))}
+        <text x={42} y={31} fontSize={7.5} fill="#7dd3fc">IF</text>
+        <text x={55} y={31} fontSize={7.5} fill="#e2e8f0">riskTolerance &lt; riskGrade</text>
+        <text x={42} y={45} fontSize={7.5} fill="#86efac">THEN</text>
+        <text x={68} y={45} fontSize={7.5} fill="#fde68a">SuitabilityViolation()</text>
+        <text x={42} y={59} fontSize={7.5} fill="#7dd3fc">IF</text>
+        <text x={55} y={59} fontSize={7.5} fill="#e2e8f0">age ≥ 75 ∧ isHighRisk</text>
+        <text x={42} y={73} fontSize={7.5} fill="#86efac">THEN</text>
+        <text x={68} y={73} fontSize={7.5} fill="#fde68a">ElderlyViolation()</text>
+        <rect x={42} y={84} width={6} height={9} rx={1} fill={c} opacity={0.85} />
+      </>}
+
+      {kind === "tree" && <>
+        <rect x={74} y={18} width={52} height={16} rx={4} fill={c} opacity={0.75} />
+        <text x={100} y={29} textAnchor="middle" fontSize={7.5} fontWeight="700" fill="white">V-04 違反</text>
+        <line x1={100} y1={34} x2={36} y2={50} stroke={c} strokeWidth={1.5} opacity={0.5} />
+        <line x1={100} y1={34} x2={100} y2={50} stroke={c} strokeWidth={1.5} opacity={0.5} />
+        <line x1={100} y1={34} x2={164} y2={50} stroke={c} strokeWidth={1.5} opacity={0.5} />
+        {[
+          {x:12,  label:"高齢顧客",   val:"TRUE",  col:"#22c55e"},
+          {x:74,  label:"高リスク商品",val:"TRUE", col:"#22c55e"},
+          {x:136, label:"説明未実施", val:"FALSE", col:"#ef4444"},
+        ].map(n => (
+          <g key={n.x}>
+            <rect x={n.x} y={50} width={52} height={16} rx={4} stroke={n.col} strokeWidth={1} fill={n.col} fillOpacity={0.1} />
+            <text x={n.x+26} y={61} textAnchor="middle" fontSize={6} fill={n.col} fontWeight="700">{n.label}</text>
+            <rect x={n.x+10} y={72} width={32} height={12} rx={3} fill={n.col} />
+            <text x={n.x+26} y={80} textAnchor="middle" fontSize={7.5} fill="white" fontWeight="700">{n.val}</text>
+          </g>
+        ))}
+        <rect x={58} y={92} width={84} height={14} rx={4} fill="#ef4444" opacity={0.9} />
+        <text x={100} y={102} textAnchor="middle" fontSize={8} fill="white" fontWeight="700">違反確定</text>
+      </>}
+
+      {kind === "timeline" && <>
+        <line x1={36} y1={22} x2={36} y2={102} stroke={c} strokeWidth={2} opacity={0.25} />
+        {[
+          {y:25, label:"勧誘記録取込"},
+          {y:46, label:"SWRL推論実行"},
+          {y:67, label:"違反検知"},
+          {y:88, label:"是正措置完了"},
+        ].map((item, i) => (
+          <g key={item.label}>
+            <circle cx={36} cy={item.y+4} r={6} fill={c} opacity={0.65+i*0.07} />
+            <text x={36} y={item.y+7} textAnchor="middle" fontSize={6.5} fill="white" fontWeight="700">{i+1}</text>
+            <text x={50} y={item.y+6} fontSize={7.5} fontWeight="600" fill={c}>{item.label}</text>
+            <text x={50} y={item.y+16} fontSize={6} fill="#94a3b8">2026-01-{15+i*2}</text>
+          </g>
+        ))}
+      </>}
+
+      {kind === "doc" && <>
+        <rect x={46} y={14} width={108} height={88} rx={5} fill="white" opacity={0.85} stroke={c} strokeWidth={0.8} />
+        <rect x={54} y={22} width={92} height={8} rx={3} fill={c} opacity={0.4} />
+        {[0,1,2,3,4,5].map(i => (
+          <rect key={i} x={54} y={36+i*11} width={i===2||i===5 ? 52 : 92} height={5} rx={2} fill={c} opacity={0.1+i*0.015} />
+        ))}
+        <polygon points="136,14 154,14 154,32" fill={c} opacity={0.18} />
+        <polygon points="136,14 154,32 136,32" fill={c} opacity={0.09} />
+        <rect x={54} y={97} width={38} height={8} rx={4} fill={c} opacity={0.25} />
+        <text x={73} y={103} textAnchor="middle" fontSize={6} fill={c} fontWeight="700">PDF/HTML</text>
+      </>}
+
+      {kind === "matrix" && <>
+        {[0,1,2,3,4].map(col => (
+          <rect key={col} x={10+col*36} y={18} width={32} height={14} rx={2}
+            fill={col===0 ? "#e2e8f0" : c} opacity={col===0 ? 0.4 : 0.45} />
+        ))}
+        {["","V-01","V-02","V-03","V-04"].map((v, i) => (
+          <text key={i} x={26+i*36} y={28} textAnchor="middle" fontSize={6.5}
+            fill={i===0?"#94a3b8":"white"} fontWeight="600">{v}</text>
+        ))}
+        {[0,1,2,3].flatMap(row =>
+          [0,1,2,3,4].map(col => {
+            const filled = MATRIX_FILL[row]?.[col] === 1;
+            const isHdr  = col === 0;
+            return (
+              <g key={`${row}-${col}`}>
+                <rect x={10+col*36} y={36+row*18} width={32} height={14} rx={2}
+                  fill={isHdr ? "#e2e8f0" : (filled ? c : "#f1f5f9")}
+                  opacity={isHdr ? 0.4 : (filled ? 0.3 : 0.5)} />
+                {!isHdr && filled && (
+                  <text x={26+col*36} y={46+row*18} textAnchor="middle" fontSize={9} fill={c} fontWeight="700">✓</text>
+                )}
+                {isHdr && (
+                  <text x={26} y={46+row*18} textAnchor="middle" fontSize={6} fill="#64748b" fontWeight="600">M{row+1}</text>
+                )}
+              </g>
+            );
+          })
+        )}
+      </>}
+
+      {kind === "graph" && <>
+        <circle cx={100} cy={58} r={16} fill={c} opacity={0.82} />
+        <text x={100} y={62} textAnchor="middle" fontSize={7.5} fill="white" fontWeight="700">顧客</text>
+        {[
+          {cx:38,  cy:30, label:"金融商品"},
+          {cx:162, cy:30, label:"勧誘記録"},
+          {cx:38,  cy:82, label:"違反"},
+          {cx:162, cy:82, label:"アラート"},
+        ].map((n, i) => (
+          <g key={i}>
+            <line x1={100} y1={58} x2={n.cx} y2={n.cy} stroke={c} strokeWidth={1.5} opacity={0.35} />
+            <circle cx={n.cx} cy={n.cy} r={13} fill={c} opacity={0.28+i*0.04} />
+            <text x={n.cx} y={n.cy+3} textAnchor="middle" fontSize={5.5} fill={c} fontWeight="600">{n.label}</text>
+          </g>
+        ))}
+        <circle cx={100} cy={100} r={5} fill={c} opacity={0.18} />
+        <circle cx={18}  cy={58}  r={4} fill={c} opacity={0.18} />
+        <circle cx={182} cy={58}  r={4} fill={c} opacity={0.18} />
+      </>}
+
+      {kind === "workbench" && <>
+        <rect x={8}   y={18} width={90} height={84} rx={4} fill="#1e293b" />
+        <rect x={102} y={18} width={90} height={84} rx={4} fill="#f8fafc" />
+        <line x1={100} y1={18} x2={100} y2={102} stroke={c} strokeWidth={2} opacity={0.4} />
+        <text x={53}  y={30} textAnchor="middle" fontSize={7}   fill="#60a5fa" fontWeight="600">入力ルール</text>
+        <text x={147} y={30} textAnchor="middle" fontSize={7}   fill={c}       fontWeight="600">SWRL出力</text>
+        <text x={14}  y={43} fontSize={6.5} fill="#7dd3fc">IF</text>
+        <text x={27}  y={43} fontSize={6}   fill="#e2e8f0">age ≥ 75</text>
+        <text x={14}  y={55} fontSize={6}   fill="#e2e8f0"> ∧ isHighRisk</text>
+        <text x={14}  y={67} fontSize={6.5} fill="#86efac">THEN</text>
+        <text x={14}  y={79} fontSize={6}   fill="#fde68a">ElderlyViol()</text>
+        <rect x={106} y={36} width={82} height={12} rx={3}
+          fill="#22c55e" fillOpacity={0.15} stroke="#22c55e" strokeWidth={0.8} />
+        <text x={147} y={45} textAnchor="middle" fontSize={6.5} fill="#16a34a" fontWeight="600">V-04 確定</text>
+        {[0,1,2].map(i => (
+          <rect key={i} x={106} y={52+i*13} width={i===1?48:82} height={8} rx={2} fill={c} opacity={0.08} />
+        ))}
+        <rect x={34} y={90} width={32} height={10} rx={5} fill={c} />
+        <text x={50} y={97} textAnchor="middle" fontSize={7} fill="white" fontWeight="700">実行</text>
+      </>}
+
+      {kind === "profile" && <>
+        <circle cx={42} cy={45} r={20} fill={c} opacity={0.18} />
+        <circle cx={42} cy={38} r={9}  fill={c} opacity={0.5}  />
+        <ellipse cx={42} cy={58} rx={13} ry={6} fill={c} opacity={0.28} />
+        <text x={72} y={28} fontSize={10} fontWeight="700" fill={c}>田中 義雄</text>
+        <text x={72} y={39} fontSize={6.5} fill="#94a3b8">顧客ID: C-00004</text>
+        {["年齢: 68歳","リスク許容度: 2","投資経験: 基本"].map((p, i) => (
+          <g key={p}>
+            <rect x={72} y={44+i*15} width={106} height={12} rx={3} fill="white" opacity={0.75} />
+            <text x={76} y={53+i*15} fontSize={7} fill="#475569">{p}</text>
+          </g>
+        ))}
+        <rect x={8} y={90} width={184} height={14} rx={5} fill={c} opacity={0.1} />
+        <text x={100} y={100} textAnchor="middle" fontSize={7} fill={c} fontWeight="600">適合性スコア: ✓ 適格</text>
+      </>}
+    </svg>
+  );
+}
+
 export default function DesignPage() {
   const [activeTab, setActiveTab] = useState("overview");
 
@@ -988,47 +1264,63 @@ RETURN c.id, c.name, c.age, i.name, i.riskGrade, s.id;`}
 
       {/* ── Tab: Screens ── */}
       {activeTab === "screens" && (
-        <div className="space-y-5">
-          <div className="flex gap-2 flex-wrap">
+        <div className="space-y-8">
+          {/* header badges */}
+          <div className="flex gap-2 flex-wrap items-center">
+            <span className="text-sm font-bold text-slate-700">全 38 画面</span>
             {Object.keys(CAT_COLORS).map((cat) => (
               <span key={cat} className={cn("text-[10px] font-semibold px-2.5 py-1 rounded-full border", CAT_COLORS[cat])}>
                 {cat}
               </span>
             ))}
           </div>
-          <Card className="bg-white border-border shadow-sm">
-            <CardHeader className="pb-2 pt-4 px-5">
-              <CardTitle className="text-sm font-semibold text-slate-700">画面一覧（38画面）</CardTitle>
-            </CardHeader>
-            <CardContent className="px-0 pb-0 overflow-hidden">
-              <table className="w-full text-[11px]">
-                <thead>
-                  <tr className="bg-slate-50 border-y border-slate-100">
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-12">No.</th>
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-20">カテゴリ</th>
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-36">画面名</th>
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500 w-40">パス</th>
-                    <th className="text-left px-4 py-2 font-semibold text-slate-500">概要</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SCREENS.map((sc, i) => (
-                    <tr key={sc.no} className={i % 2 === 0 ? "bg-white" : "bg-slate-50/40"}>
-                      <td className="px-4 py-2 font-mono text-slate-400">{sc.no}</td>
-                      <td className="px-4 py-2">
-                        <span className={cn("px-1.5 py-0.5 rounded border text-[9px] font-semibold", CAT_COLORS[sc.cat] ?? "bg-slate-100 text-slate-500 border-slate-200")}>
-                          {sc.cat}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2 font-semibold text-slate-700">{sc.title}</td>
-                      <td className="px-4 py-2 font-mono text-slate-400">{sc.path}</td>
-                      <td className="px-4 py-2 text-slate-500">{sc.desc}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
+
+          {/* category sections */}
+          {Object.keys(CAT_HEX)
+            .filter(cat => SCREENS.some(s => s.cat === cat))
+            .map(cat => {
+              const catScreens = SCREENS.filter(s => s.cat === cat);
+              const hex = CAT_HEX[cat] ?? "#64748b";
+              return (
+                <div key={cat}>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: hex }} />
+                    <h3 className="text-sm font-bold text-slate-700">{cat}</h3>
+                    <span className="text-[11px] text-slate-400">{catScreens.length}画面</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    {catScreens.map(sc => {
+                      const illustKind = ILLUST_MAP[sc.no] ?? "doc";
+                      return (
+                        <div key={sc.no} className="rounded-2xl border border-slate-200 overflow-hidden shadow-sm bg-white hover:shadow-md transition-shadow">
+                          {/* top accent band */}
+                          <div style={{ height: 4, backgroundColor: hex }} />
+                          {/* mini illustration */}
+                          <div style={{ backgroundColor: `${hex}12` }}>
+                            <MiniScreenSVG kind={illustKind} c={hex} />
+                          </div>
+                          {/* card info */}
+                          <div className="p-3">
+                            <div className="flex items-start gap-2 mb-1.5">
+                              <span
+                                className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md text-white flex-shrink-0"
+                                style={{ backgroundColor: hex }}
+                              >
+                                {sc.no}
+                              </span>
+                              <span className="text-xs font-bold text-slate-800 leading-tight">{sc.title}</span>
+                            </div>
+                            <div className="font-mono text-[10px] text-slate-400 mb-1 truncate">{sc.path}</div>
+                            <p className="text-[10px] text-slate-500 leading-tight line-clamp-2">{sc.desc}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          }
         </div>
       )}
 
