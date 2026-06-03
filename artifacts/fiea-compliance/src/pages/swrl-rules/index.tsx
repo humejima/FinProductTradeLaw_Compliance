@@ -7,6 +7,103 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Activity, Code, Shield, FileDown, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+// ── 対訳テーブル ──────────────────────────────────────────────────────────────
+
+const VALUE_JP: Record<string, string> = {
+  ":Age75Plus":       "75歳以上",
+  ":AssetLt3M":       "300万円未満",
+  ":Asset3to10M":     "300〜1,000万円",
+  ":Asset10to30M":    "1,000〜3,000万円",
+  ":AssetGe30M":      "3,000万円以上",
+  ":ExpNone":         "経験なし",
+  ":ExpLow":          "経験少",
+  ":CatDerivative":   "デリバティブ系",
+  ":CatStructured":   "仕組み商品系",
+  ":CatCrypto":       "暗号資産系",
+  ":RiskTolNone":     "リスク許容度ゼロ",
+  ":RiskTolLow":      "リスク許容度低",
+  ":RiskTolMedium":   "リスク許容度中",
+  ":ObjPreserve":     "元本確保目的",
+  ":ObjStable":       "安定運用目的",
+  ":Grade1":          "G1（最低リスク）",
+  ":Grade2":          "G2（低リスク）",
+  ":Grade3":          "G3（中リスク）",
+  ":Grade4":          "G4（高リスク）",
+  ":Grade5":          "G5（最高リスク）",
+  ":Complex":         "高複雑性",
+  ":LiqNeedHigh":     "流動性ニーズ高",
+  ":LiqNeedLow":      "流動性ニーズ低",
+  ":LiqLow":          "流動性低",
+  ":LiqHigh":         "流動性高",
+  ":SeverityCritical":"Critical（最重大）",
+  ":SeverityHigh":    "High（高）",
+  ":SeverityMedium":  "Medium（中）",
+  ":SeverityLow":     "Low（低）",
+  ":ActionBlockSolicitation":          "勧誘即時中止",
+  ":ActionRequireManagerApproval":     "管理職承認必須",
+  ":ActionRequireReConfirmation":      "顧客再確認必須",
+  ":ActionRequireElderlyProtocolCheck":"高齢顧客プロトコル確認",
+  ":ActionImmediateEscalation":        "即時エスカレーション",
+};
+
+type PFn = (a: string[]) => string;
+const PRED_JP: Record<string, PFn> = {
+  CustomerAccountHolder:                  ([v]) => `${v} が顧客口座保有者（FIBO）`,
+  FinancialInstrument:                    ([v]) => `${v} が金融商品（FIBO）`,
+  SolicitationRecord:                     ([v]) => `${v} が勧誘記録インスタンス`,
+  ageBand:                                ([c, v]) => `${c} の年齢帯 ＝「${VALUE_JP[v] ?? v}」`,
+  financialAssetBand:                     ([c, v]) => `${c} の金融資産額帯 ＝「${VALUE_JP[v] ?? v}」`,
+  experienceBand:                         ([c, v]) => `${c} の投資経験帯 ＝「${VALUE_JP[v] ?? v}」`,
+  experienceCategory:                     ([c, v]) => `${c} の経験カテゴリ ＝「${VALUE_JP[v] ?? v}」`,
+  riskToleranceBand:                      ([c, v]) => `${c} のリスク許容度 ＝「${VALUE_JP[v] ?? v}」`,
+  investmentObjective:                    ([c, v]) => `${c} の投資目的 ＝「${VALUE_JP[v] ?? v}」`,
+  hasRiskGrade:                           ([p, v]) => `${p} のリスクグレード ＝「${VALUE_JP[v] ?? v}」`,
+  hasComplexityLevel:                     ([p, v]) => `${p} の複雑性水準 ＝「${VALUE_JP[v] ?? v}」`,
+  hasLiquidityNeed:                       ([c, v]) => `${c} の流動性ニーズ ＝「${VALUE_JP[v] ?? v}」`,
+  hasLiquidityLevel:                      ([p, v]) => `${p} の流動性水準 ＝「${VALUE_JP[v] ?? v}」`,
+  hasSolicitationRecord:                  ([c, s]) => `${c} が勧誘記録 ${s} を保有`,
+  solicitsInstrument:                     ([s, p]) => `勧誘記録 ${s} の対象商品 ＝ ${p}`,
+  violationCode:                          ([v, c]) => `違反コード ＝ ${c}（${v} に設定）`,
+  violationSeverity:                      ([v, s]) => `深刻度 ＝「${VALUE_JP[s] ?? s}」（${v} に設定）`,
+  requiredAction:                         ([v, a]) => `対応アクション ＝「${VALUE_JP[a] ?? a}」（${v} に設定）`,
+  ElderlyCustomerAccountHolder:           ([v]) => `${v} が高齢口座保有者（75歳以上・I-01推論済）`,
+  LowAssetAccountHolder:                  ([v]) => `${v} が低資産口座保有者（300万円未満・I-02推論済）`,
+  LowDerivativeExperienceAccountHolder:   ([v]) => `${v} がデリバティブ未経験者（I-03推論済）`,
+  LowStructuredExpAccountHolder:          ([v]) => `${v} が仕組商品未経験者（I-03推論済）`,
+  CapitalPreservationAccountHolder:       ([v]) => `${v} が元本保全重視者（I-04推論済）`,
+  HighRiskInstrument:                     ([v]) => `${v} が高リスク商品（G4以上・I-05推論済）`,
+  UltraHighRiskInstrument:                ([v]) => `${v} が最高リスク商品（G5・I-05推論済）`,
+  ComplexFinancialInstrument:             ([v]) => `${v} が高複雑性商品（I-06推論済）`,
+  SuitabilityViolation:                   ([v]) => `▶ 適合性違反オブジェクト ${v} を生成`,
+  ComplianceAlert:                        ([v]) => `▶ コンプライアンスアラート ${v} を同時生成`,
+  greaterThan:                            ([a, b]) => `${a} ＞ ${b}（数値比較）`,
+  lessThan:                               ([a, b]) => `${a} ＜ ${b}（数値比較）`,
+  equal:                                  ([a, b]) => `${a} ＝ ${b}（等値比較）`,
+};
+
+/** 1行のSWRL述語を日本語に変換する */
+function translateLine(raw: string, isHead = false): string {
+  const t = raw.trim().replace(/\s*\^\s*$/, "").replace(/^→\s*/, "").replace(/^->\s*/, "");
+  if (!t || t.startsWith("#") || t.startsWith("//")) return "";
+  const m = t.match(/^(?:[a-zA-Z][a-zA-Z0-9\-]*:)?([A-Za-z]\w*)\(([^)]*)\)/);
+  if (!m) return t;
+  const [, pred, argsRaw] = m;
+  const args = argsRaw.split(",").map((a) => a.trim());
+  const fn = PRED_JP[pred];
+  return fn ? fn(args) : `[${pred}](${args.join(", ")})`;
+}
+
+/** ruleBody / ruleHead を行リストに変換 */
+function parseCodeLines(body: string, head: string) {
+  const bodyLines = (body ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const headLines = (head ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  return {
+    body: bodyLines.map((raw) => ({ raw, jp: translateLine(raw, false) })),
+    head: headLines.map((raw) => ({ raw, jp: translateLine(raw, true) })),
+  };
+}
 
 // ── PDF出力用HTML生成 ────────────────────────────────────────────────────────
 function buildPdfHtml(rules: any[]): string {
@@ -365,26 +462,58 @@ export default function SwrlRules() {
             </div>
           </div>
 
-          {/* Right: SWRL code */}
-          <div className="p-6 lg:w-2/3 bg-slate-50 relative rounded-b-lg lg:rounded-b-none lg:rounded-r-lg">
-            <div className="absolute top-3 right-3 text-xs text-slate-400 flex items-center gap-1">
-              <Code className="w-3 h-3" /> SWRL
-            </div>
-            <div className="font-mono text-xs space-y-3 overflow-x-auto text-slate-700">
-              <div>
-                <div className="text-slate-400 mb-1"># Body (IF)</div>
-                <div className="pl-3 border-l-2 border-emerald-400 whitespace-pre-wrap text-slate-700">
-                  {rule.ruleBody}
-                </div>
+          {/* Right: SWRL code + 対訳 */}
+          <div className="lg:w-2/3 bg-slate-50 relative rounded-b-lg lg:rounded-b-none lg:rounded-r-lg overflow-hidden">
+            {/* column header */}
+            <div className="grid border-b border-slate-200 bg-slate-100" style={{ gridTemplateColumns: "2fr 3fr" }}>
+              <div className="flex items-center gap-1.5 px-4 py-2 text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                <Code className="w-3 h-3" /> SWRLコード
               </div>
-              <div className="text-blue-500 font-bold ml-1">{"->"}</div>
-              <div>
-                <div className="text-slate-400 mb-1"># Head (THEN)</div>
-                <div className="pl-3 border-l-2 border-blue-400 whitespace-pre-wrap text-slate-700">
-                  {rule.ruleHead}
-                </div>
+              <div className="px-4 py-2 text-[9px] font-semibold text-slate-400 uppercase tracking-wider border-l border-slate-200">
+                日本語対訳
               </div>
             </div>
+            {/* section: Body */}
+            <div className="px-4 pt-2 pb-0.5 text-[9px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+              # Body — IF 条件
+            </div>
+            {parseCodeLines(rule.ruleBody ?? "", rule.ruleHead ?? "").body.map((line, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "grid border-b border-slate-100 last:border-0",
+                  i % 2 === 0 ? "bg-slate-50" : "bg-white",
+                )}
+                style={{ gridTemplateColumns: "2fr 3fr" }}
+              >
+                <div className="px-4 py-1.5 font-mono text-[10px] text-emerald-800 border-l-2 border-emerald-300 leading-relaxed break-all">
+                  {line.raw}
+                </div>
+                <div className="px-4 py-1.5 text-[10px] text-slate-600 border-l border-slate-200 leading-relaxed">
+                  {line.jp || <span className="text-slate-300 italic">—</span>}
+                </div>
+              </div>
+            ))}
+            {/* arrow separator */}
+            <div className="flex items-center gap-2 px-4 py-1.5 bg-blue-50 border-y border-blue-100">
+              <span className="text-blue-600 font-bold text-xs font-mono">→</span>
+              <span className="text-[9px] font-semibold text-blue-400 uppercase tracking-wider">Head — THEN 結論</span>
+            </div>
+            {/* section: Head */}
+            {parseCodeLines(rule.ruleBody ?? "", rule.ruleHead ?? "").head.map((line, i) => (
+              <div
+                key={i}
+                className="grid border-b border-slate-100 last:border-0 bg-blue-50/40"
+                style={{ gridTemplateColumns: "2fr 3fr" }}
+              >
+                <div className="px-4 py-1.5 font-mono text-[10px] text-blue-800 border-l-2 border-blue-400 leading-relaxed break-all">
+                  {line.raw}
+                </div>
+                <div className="px-4 py-1.5 text-[10px] text-blue-700 font-medium border-l border-slate-200 leading-relaxed">
+                  {line.jp || <span className="text-slate-300 italic">—</span>}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </CardContent>
