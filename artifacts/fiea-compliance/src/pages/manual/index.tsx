@@ -207,6 +207,165 @@ const SECTIONS: Section[] = [
   },
 ];
 
+/* ── Slide 1: BR 要件サマリーテーブル ── */
+const BR_REQS = [
+  { id:"BR-01", name:"要件分解・構造化",  detail:"金商法要件の分解と構造化",           funcs:"条文分解 / RDF化 / 構造化",           flows:["法令改正対応","新商品審査","新規顧客審査"], data:"条文、業務要件、証跡データ",           output:"構造化RDFモデル / コンプライアンス判定基準" },
+  { id:"BR-02", name:"FIBOマッピング",     detail:"FIBOのJP-FIEA概念マッピング",        funcs:"概念マッピング / 語彙統合",            flows:["新商品審査","新規顧客審査"],           data:"FIBO概念、JP-FIEA概念",               output:"統合概念 / 推論可能グラフ" },
+  { id:"BR-03", name:"RDF化・格納",        detail:"データソースのRDF化とNeo4j格納",      funcs:"RDF化 / Neo4j格納 / データ統合",      flows:["新商品審査","新規顧客審査"],           data:"商品、顧客、取引システム",             output:"統合RDFグラフ / SPARQL" },
+  { id:"BR-03B",name:"SWRL変換",           detail:"金商法からルールを抽出しSWRLに変換", funcs:"ルール抽出 / SWRL変換 / ルール検証",  flows:["法令改正対応","新商品審査"],           data:"金商法条文、SWRLルール",               output:"SWRLルールセット / 検証結果" },
+  { id:"BR-04", name:"自動推論",           detail:"金商法義務・要レビュー候補の自動推論", funcs:"SWRL推論 / 適合性評価 / 自動検知",    flows:["法令改正対応","新商品審査","新規顧客審査"], data:"SWRLルール、推論エンジン",          output:"適合性評価 / 要レビュー候補" },
+  { id:"BR-05", name:"トレーサビリティ",   detail:"推論根拠のトレーサビリティ確保",      funcs:"トレーサビリティ / 追跡管理",         flows:["法令改正対応","新商品審査"],           data:"条文ID、ルールID、証跡URI",           output:"推論経路 / 証跡リンク" },
+  { id:"BR-06", name:"レビュー保存",       detail:"人間レビューの結果を保存",            funcs:"レビュー保存 / 永続化",               flows:["新商品審査","新規顧客審査"],           data:"レビューコメント、判断理由",           output:"監査証跡 / レビュー履歴" },
+  { id:"BR-07", name:"影響分析",           detail:"法令改正時の影響分析と回帰テスト",    funcs:"影響分析 / 回帰テスト",               flows:["法令改正対応"],                        data:"法令改正内容、影響範囲",              output:"影響範囲レポート / テスト結果" },
+  { id:"BR-08", name:"監査再現",           detail:"監査向けに過去のrun IDで推論を再現", funcs:"推論再現 / 監査対応",                 flows:["新規顧客審査"],                        data:"run ID、スナップショット",             output:"監査レポート / 整合性確認" },
+];
+
+function BRTableSlide() {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+        <span className="w-5 h-5 rounded bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
+        業務要件全体サマリー（BR-01〜BR-09）— 7列構成の詳細テーブル
+        <span className="ml-1 font-normal text-slate-400 text-[10px]">9要件 / 3フロー</span>
+      </div>
+      <div className="overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+        <table className="w-full text-[11px] border-collapse">
+          <thead>
+            <tr className="bg-slate-800 text-white">
+              {["BR-ID","①要件名称","②要件詳細説明","③主要機能","④対象業務フロー","⑤関連システム・データ","⑥主要アウトプット"].map(h => (
+                <th key={h} className="px-2.5 py-2 text-left font-semibold whitespace-nowrap border-r border-slate-600 last:border-0">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {BR_REQS.map((r, i) => (
+              <tr key={r.id} className={cn("hover:bg-blue-50/40 transition-colors", i % 2 === 0 ? "bg-white" : "bg-slate-50/70")}>
+                <td className="px-2.5 py-2 border-r border-b border-slate-100 font-mono font-bold text-blue-700 whitespace-nowrap">{r.id}</td>
+                <td className="px-2.5 py-2 border-r border-b border-slate-100 font-semibold text-slate-800 whitespace-nowrap">{r.name}</td>
+                <td className="px-2.5 py-2 border-r border-b border-slate-100 text-slate-600 min-w-[140px]">{r.detail}</td>
+                <td className="px-2.5 py-2 border-r border-b border-slate-100 text-slate-600 min-w-[130px]">{r.funcs}</td>
+                <td className="px-2.5 py-2 border-r border-b border-slate-100">
+                  <div className="flex flex-col gap-0.5">
+                    {r.flows.map(f => (
+                      <span key={f} className={cn("text-[9px] px-1.5 py-0.5 rounded-full font-semibold whitespace-nowrap w-fit",
+                        f === "法令改正対応" ? "bg-amber-100 text-amber-700" :
+                        f === "新商品審査"   ? "bg-blue-100 text-blue-700" :
+                                              "bg-emerald-100 text-emerald-700"
+                      )}>{f}</span>
+                    ))}
+                  </div>
+                </td>
+                <td className="px-2.5 py-2 border-r border-b border-slate-100 text-slate-500 min-w-[130px]">{r.data}</td>
+                <td className="px-2.5 py-2 border-b border-slate-100 text-slate-700 font-medium min-w-[150px]">{r.output}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* ── Slide 2: BR プロセスフロー全体図（スイムレーン） ── */
+function BRFlowSlide() {
+  const BRS   = ["BR-01","BR-02","BR-03","BR-03B","BR-04","BR-05","BR-06","BR-07","BR-08"];
+  const LBLS  = ["要件分解\n構造化","FIBO\nマッピング","RDF化\n格納","SWRL\n変換","自動\n推論","トレーサ\nビリティ","レビュー\n保存","影響\n分析","監査\n再現"];
+  const FLOWS = ["法令改正対応","新商品審査","新規顧客審査"];
+  const FC    = ["#f59e0b","#3b82f6","#10b981"];
+  const APPLIES = [
+    [1,0,0,1,1,1,0,1,0],
+    [1,1,1,1,1,1,1,0,0],
+    [1,1,1,0,1,0,1,0,1],
+  ];
+  const PHASES = [
+    { label:"構造化フェーズ", col:0, span:2, fill:"#dbeafe" },
+    { label:"統合フェーズ",   col:2, span:2, fill:"#e0f2fe" },
+    { label:"推論フェーズ",   col:4, span:2, fill:"#ede9fe" },
+    { label:"管理フェーズ",   col:6, span:3, fill:"#dcfce7" },
+  ];
+  const BOX_COLORS = ["#2563eb","#2563eb","#0ea5e9","#0ea5e9","#7c3aed","#7c3aed","#059669","#059669","#059669"];
+
+  const W = 880, LBL = 88, COL = (W - LBL) / BRS.length; // ≈ 88
+  const HDR = 54, ROW = 54, SVG_H = HDR + FLOWS.length * ROW + 12;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+        <span className="w-5 h-5 rounded bg-violet-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
+        業務要件処理プロセス全体図（BR-01〜BR-09）— 業務フロー別スイムレーン
+      </div>
+      <svg viewBox={`0 0 ${W} ${SVG_H}`} width="100%" style={{ display:"block" }}>
+        {/* bg */}
+        <rect width={W} height={SVG_H} fill="#f8fafc" rx={10} />
+        <rect width={W} height={SVG_H} fill="none" stroke="#e2e8f0" strokeWidth={1} rx={10} />
+
+        {/* phase bands */}
+        {PHASES.map(p => (
+          <g key={p.label}>
+            <rect x={LBL + p.col * COL} y={0} width={p.span * COL} height={SVG_H} fill={p.fill} opacity={0.45} />
+            <text x={LBL + p.col * COL + p.span * COL / 2} y={12} textAnchor="middle" fontSize={8.5} fill="#64748b" fontWeight="700">{p.label}</text>
+          </g>
+        ))}
+
+        {/* BR header boxes */}
+        {BRS.map((br, i) => {
+          const cx = LBL + i * COL + COL / 2;
+          const lines = LBLS[i].split("\n");
+          return (
+            <g key={br}>
+              <rect x={LBL + i * COL + 3} y={16} width={COL - 6} height={HDR - 20} rx={5} fill={BOX_COLORS[i]} />
+              <text x={cx} y={28} textAnchor="middle" fontSize={7.5} fill="white" fontWeight="800">{br}</text>
+              <text x={cx} y={38} textAnchor="middle" fontSize={7} fill="white" opacity={0.88}>{lines[0]}</text>
+              <text x={cx} y={47} textAnchor="middle" fontSize={7} fill="white" opacity={0.88}>{lines[1]}</text>
+            </g>
+          );
+        })}
+
+        {/* swimlane rows */}
+        {FLOWS.map((flow, fi) => {
+          const ry = HDR + fi * ROW;
+          const c = FC[fi];
+          return (
+            <g key={flow}>
+              <line x1={0} y1={ry} x2={W} y2={ry} stroke="#e2e8f0" strokeWidth={1} />
+              {/* label */}
+              <rect x={4} y={ry + 6} width={LBL - 10} height={ROW - 12} rx={6} fill={c} opacity={0.12} />
+              <rect x={4} y={ry + 6} width={LBL - 10} height={ROW - 12} rx={6} fill="none" stroke={c} strokeWidth={1.2} />
+              <text x={LBL / 2 - 3} y={ry + ROW / 2 + 3} textAnchor="middle" fontSize={8.5} fontWeight="800" fill={c}>{flow}</text>
+              {/* cells */}
+              {BRS.map((_, bi) => {
+                const on = APPLIES[fi][bi] === 1;
+                const cx2 = LBL + bi * COL + COL / 2;
+                const cy2 = ry + ROW / 2;
+                if (!on) return <circle key={bi} cx={cx2} cy={cy2} r={3} fill="#e2e8f0" />;
+                return (
+                  <g key={bi}>
+                    <rect x={LBL + bi * COL + 5} y={ry + 8} width={COL - 10} height={ROW - 16} rx={6} fill={c} opacity={0.15} />
+                    <circle cx={cx2} cy={cy2} r={9} fill={c} opacity={0.88} />
+                    <text x={cx2} y={cy2 + 3.5} textAnchor="middle" fontSize={10} fill="white" fontWeight="700">✓</text>
+                  </g>
+                );
+              })}
+              {/* dashed connector between consecutive ✓ */}
+              {BRS.map((_, bi) => {
+                if (!APPLIES[fi][bi]) return null;
+                let ni = -1;
+                for (let k = bi + 1; k < BRS.length; k++) { if (APPLIES[fi][k]) { ni = k; break; } }
+                if (ni < 0) return null;
+                const y0 = HDR + fi * ROW + ROW / 2;
+                return <line key={`l${bi}`} x1={LBL + bi * COL + COL / 2 + 10} y1={y0} x2={LBL + ni * COL + COL / 2 - 10} y2={y0} stroke={c} strokeWidth={1.2} strokeDasharray="4,3" opacity={0.45} />;
+              })}
+            </g>
+          );
+        })}
+
+        {/* bottom row line */}
+        <line x1={0} y1={HDR + FLOWS.length * ROW} x2={W} y2={HDR + FLOWS.length * ROW} stroke="#e2e8f0" strokeWidth={1} />
+      </svg>
+    </div>
+  );
+}
+
 const QUICK_LINKS = [
   { label: "ダッシュボード", href: "/", icon: TrendingUp, desc: "KPI確認" },
   { label: "推論コンソール", href: "/inference", icon: BrainCircuit, desc: "SWRL推論実行" },
@@ -352,6 +511,17 @@ export default function ManualPage() {
                           <span>{tip}</span>
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {/* ── 要件定義スライド（システム概要のみ） ── */}
+                  {sec.id === "overview" && (
+                    <div className="space-y-5 pt-2">
+                      <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide border-t border-slate-100 pt-3">
+                        要件定義スライド
+                      </div>
+                      <BRTableSlide />
+                      <BRFlowSlide />
                     </div>
                   )}
 
