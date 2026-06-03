@@ -848,7 +848,7 @@ components:
           type: string
         instrumentCategory:
           type: string
-          enum: [Equity, Bond, Derivative, Structured, Crypto, Fund]
+          enum: [Equity, Bond, Derivative, Structured, Crypto, Fund, Deposit]
         riskGrade:
           type: integer
           minimum: 1
@@ -888,7 +888,7 @@ components:
           type: string
         instrumentCategory:
           type: string
-          enum: [Equity, Bond, Derivative, Structured, Crypto, Fund]
+          enum: [Equity, Bond, Derivative, Structured, Crypto, Fund, Deposit]
         riskGrade:
           type: integer
           minimum: 1

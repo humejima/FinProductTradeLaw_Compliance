@@ -16,4 +16,5 @@ export const FinancialInstrumentInstrumentCategory = {
   Structured: 'Structured',
   Crypto: 'Crypto',
   Fund: 'Fund',
+  Deposit: 'Deposit',
 } as const;

@@ -16,4 +16,5 @@ export const InstrumentInputInstrumentCategory = {
   Structured: 'Structured',
   Crypto: 'Crypto',
   Fund: 'Fund',
+  Deposit: 'Deposit',
 } as const;
