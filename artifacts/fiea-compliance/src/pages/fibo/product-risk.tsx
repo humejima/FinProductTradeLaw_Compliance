@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
   ShieldCheck, AlertTriangle, Save, ChevronDown, ChevronUp,
-  Layers, X,
+  Layers, X, Upload, Download, Loader2,
 } from "lucide-react";
 import { Fragment } from "react";
 
@@ -127,6 +127,130 @@ function ScoreSlider({ label, value, onChange }: { label: string; value: number;
   );
 }
 
+// ── CSV helpers ───────────────────────────────────────────────────────────────
+const CSV_HEADERS = [
+  "instrumentId",
+  "instrumentName",
+  "listingType",
+  "marketType",
+  "jurisdiction",
+  "marketVolatilityScore",
+  "creditScore",
+  "liquidityScore",
+  "fxScore",
+  "complexityScore",
+  "capitalLossScore",
+  "rawRiskScore",
+  "manufacturerTargetInvestorCategory",
+  "minRiskTolerance",
+  "minExperienceLevel",
+  "principalLossRisk",
+  "marginCallRisk",
+  "warningRequired",
+  "warningText",
+  "explanationRequiredLevel",
+  "lockupDays",
+  "suitabilityCriteria",
+] as const;
+
+function escCsv(v: unknown): string {
+  const s = v == null ? "" : String(v);
+  return s.includes(",") || s.includes('"') || s.includes("\n")
+    ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function rowsToCsv(rows: Row[]): string {
+  const lines: string[] = [CSV_HEADERS.join(",")];
+  for (const { instrument: ins, profile: p } of rows) {
+    lines.push([
+      escCsv(ins.instrumentId),
+      escCsv(ins.instrumentName),
+      escCsv(p?.listingType ?? "Listed"),
+      escCsv(p?.marketType ?? "Domestic"),
+      escCsv(p?.jurisdiction ?? "JP"),
+      escCsv(p?.marketVolatilityScore ?? 0),
+      escCsv(p?.creditScore ?? 0),
+      escCsv(p?.liquidityScore ?? 0),
+      escCsv(p?.fxScore ?? 0),
+      escCsv(p?.complexityScore ?? 0),
+      escCsv(p?.capitalLossScore ?? 0),
+      escCsv(p?.rawRiskScore ?? 0),
+      escCsv(p?.manufacturerTargetInvestorCategory ?? ""),
+      escCsv(p?.minRiskTolerance ?? "RiskTolNone"),
+      escCsv(p?.minExperienceLevel ?? 0),
+      escCsv(p?.principalLossRisk ?? false),
+      escCsv(p?.marginCallRisk ?? false),
+      escCsv(p?.warningRequired ?? false),
+      escCsv(p?.warningText ?? ""),
+      escCsv(p?.explanationRequiredLevel ?? "Standard"),
+      escCsv(p?.lockupDays ?? ""),
+      escCsv(p?.suitabilityCriteria ?? ""),
+    ].join(","));
+  }
+  return lines.join("\n");
+}
+
+function parseCsvToPayload(text: string): Array<Partial<ProductRiskProfile> & { instrumentId: string }> {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) throw new Error("データ行がありません");
+  const headers = lines[0].split(",").map((h) => h.trim().replace(/^"|"$/g, ""));
+
+  const idx = (col: string) => headers.indexOf(col);
+
+  function cell(cols: string[], col: string): string {
+    const i = idx(col);
+    if (i < 0 || i >= cols.length) return "";
+    return cols[i].trim().replace(/^"|"$/g, "").replace(/""/g, '"');
+  }
+
+  return lines.slice(1).filter((l) => l.trim()).map((line) => {
+    // naive CSV split (handles quoted fields)
+    const cols: string[] = [];
+    let cur = "";
+    let inQ = false;
+    for (let ci = 0; ci < line.length; ci++) {
+      const ch = line[ci];
+      if (ch === '"') {
+        if (inQ && line[ci + 1] === '"') { cur += '"'; ci++; }
+        else inQ = !inQ;
+      } else if (ch === "," && !inQ) {
+        cols.push(cur); cur = "";
+      } else cur += ch;
+    }
+    cols.push(cur);
+
+    const c = (col: string) => cell(cols, col);
+    const num = (col: string, fallback = 0) => { const n = Number(c(col)); return isNaN(n) ? fallback : n; };
+    const bool = (col: string) => c(col).toLowerCase() === "true";
+
+    const instrumentId = c("instrumentId");
+    if (!instrumentId) throw new Error("instrumentId が空の行があります");
+
+    return {
+      instrumentId,
+      listingType: (c("listingType") || "Listed") as ProductRiskProfile["listingType"],
+      marketType: (c("marketType") || "Domestic") as ProductRiskProfile["marketType"],
+      jurisdiction: (c("jurisdiction") || "JP") as ProductRiskProfile["jurisdiction"],
+      marketVolatilityScore: num("marketVolatilityScore"),
+      creditScore: num("creditScore"),
+      liquidityScore: num("liquidityScore"),
+      fxScore: num("fxScore"),
+      complexityScore: num("complexityScore"),
+      capitalLossScore: num("capitalLossScore"),
+      manufacturerTargetInvestorCategory: c("manufacturerTargetInvestorCategory"),
+      minRiskTolerance: (c("minRiskTolerance") || "RiskTolNone") as ProductRiskProfile["minRiskTolerance"],
+      minExperienceLevel: num("minExperienceLevel", 0) as 0 | 1 | 2 | 3,
+      principalLossRisk: bool("principalLossRisk"),
+      marginCallRisk: bool("marginCallRisk"),
+      warningRequired: bool("warningRequired"),
+      warningText: c("warningText") || null,
+      explanationRequiredLevel: (c("explanationRequiredLevel") || "Standard") as ProductRiskProfile["explanationRequiredLevel"],
+      lockupDays: c("lockupDays") ? num("lockupDays") : null,
+      suitabilityCriteria: c("suitabilityCriteria"),
+    };
+  });
+}
+
 // ── API ───────────────────────────────────────────────────────────────────────
 async function fetchAll(): Promise<Row[]> {
   const r = await fetch("/api/m1/instruments-risk-profiles");
@@ -144,6 +268,18 @@ async function saveProfile(instrumentId: string, profile: Partial<ProductRiskPro
   return r.json();
 }
 
+async function bulkUpdate(
+  payload: Array<Partial<ProductRiskProfile> & { instrumentId: string }>
+): Promise<{ total: number; ok: number; results: { instrumentId: string; status: string }[] }> {
+  const r = await fetch("/api/m1/instruments-risk-profiles/bulk", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) throw new Error("bulk update failed");
+  return r.json();
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function ProductRiskSettings() {
   const qc = useQueryClient();
@@ -151,6 +287,8 @@ export default function ProductRiskSettings() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<ProductRiskProfile>>({});
   const [dirty, setDirty] = useState(false);
+  const [csvUploading, setCsvUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data, isLoading } = useQuery<Row[]>({
     queryKey: ["instruments-risk-profiles"],
@@ -166,6 +304,51 @@ export default function ProductRiskSettings() {
     },
     onError: () => toast({ title: "保存エラー", variant: "destructive" }),
   });
+
+  // ── CSV download ────────────────────────────────────────────────────────────
+  function handleDownload() {
+    if (!data) return;
+    const csv = rowsToCsv(data);
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `product-risk-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ── CSV upload ──────────────────────────────────────────────────────────────
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = "";
+    setCsvUploading(true);
+    try {
+      const text = await file.text();
+      const payload = parseCsvToPayload(text);
+      const result = await bulkUpdate(payload);
+      qc.invalidateQueries({ queryKey: ["instruments-risk-profiles"] });
+      const ng = result.results.filter((r) => r.status !== "ok");
+      if (ng.length === 0) {
+        toast({ title: `CSV一括更新完了 — ${result.ok}件すべて更新しました` });
+      } else {
+        toast({
+          title: `CSV一括更新 — ${result.ok}/${result.total}件成功`,
+          description: `不一致: ${ng.map((r) => r.instrumentId).join(", ")}`,
+          variant: "destructive",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "CSVアップロードエラー",
+        description: err instanceof Error ? err.message : "不明なエラー",
+        variant: "destructive",
+      });
+    } finally {
+      setCsvUploading(false);
+    }
+  }
 
   function toggle(row: Row) {
     if (openId === row.instrument.id) {
@@ -196,10 +379,60 @@ export default function ProductRiskSettings() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Layers className="w-5 h-5 text-primary" />
-        <h1 className="text-xl font-bold tracking-tight text-foreground">商品リスクレベル設定</h1>
-        <span className="text-xs text-muted-foreground ml-1">金商法第40条・内閣府令117条</span>
+      {/* hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv,text/csv"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Layers className="w-5 h-5 text-primary" />
+          <h1 className="text-xl font-bold tracking-tight text-foreground">商品リスクレベル設定</h1>
+          <span className="text-xs text-muted-foreground ml-1">金商法第40条・内閣府令117条</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs gap-1.5"
+            disabled={!data || isLoading}
+            onClick={handleDownload}
+          >
+            <Download className="w-3.5 h-3.5" />
+            CSVダウンロード
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs gap-1.5 border-primary/40 text-primary hover:bg-primary/5"
+            disabled={csvUploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {csvUploading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Upload className="w-3.5 h-3.5" />
+            )}
+            {csvUploading ? "更新中..." : "CSV一括更新"}
+          </Button>
+        </div>
+      </div>
+
+      {/* CSV format hint */}
+      <div className="flex items-start gap-2 bg-muted/30 border border-border/50 rounded-lg px-3 py-2 text-[10px] text-muted-foreground">
+        <span className="font-semibold text-foreground whitespace-nowrap mt-0.5">CSV形式：</span>
+        <span className="leading-relaxed">
+          ダウンロードしたCSVをExcel等で編集し「CSV一括更新」でアップロード。全14件が一括更新されます。
+          列：<code className="font-mono bg-background rounded px-0.5">instrumentId</code>（キー）・
+          <code className="font-mono bg-background rounded px-0.5">6軸スコア</code>（M/C/L/FX/Comp/Lev）・
+          <code className="font-mono bg-background rounded px-0.5">manufacturerTargetInvestorCategory</code>・
+          <code className="font-mono bg-background rounded px-0.5">制約フラグ</code>（principalLossRisk等 true/false）・他。
+          <code className="font-mono bg-background rounded px-0.5">rawRiskScore</code>は自動計算のため編集不要。
+        </span>
       </div>
 
       {/* ── Table ── */}
