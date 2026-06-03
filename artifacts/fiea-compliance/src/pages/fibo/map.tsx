@@ -646,6 +646,15 @@ function OntologyGraph({
     return { nodes, links };
   }, [rawGraphData, filter]);
 
+  // ノード反発力・リンク距離設定（graphData変更ごとに再適用）
+  useEffect(() => {
+    if (!fgRef.current || graphData.nodes.length === 0) return;
+    fgRef.current.d3Force("charge")?.strength(-600).distanceMax(700);
+    fgRef.current.d3Force("link")?.distance(180).strength(0.3);
+    fgRef.current.d3Force("center")?.strength(0.04);
+    fgRef.current.d3ReheatSimulation?.();
+  }, [graphData]);
+
   const nodeTypeLabel = (t: string) => {
     if (t === "fiboClass") return "FIBOクラス";
     if (t === "swrlRule") return "SWRLルール";
@@ -793,9 +802,10 @@ function OntologyGraph({
             ctx.fillStyle = "#1e293b";
             ctx.fillText(label, node.x as number, (node.y as number) + 7);
           }}
-          cooldownTicks={120}
-          d3AlphaDecay={0.02}
-          d3VelocityDecay={0.3}
+          cooldownTicks={200}
+          d3AlphaDecay={0.015}
+          d3VelocityDecay={0.25}
+          onEngineStop={() => fgRef.current?.zoomToFit(400, 40)}
         />
       </div>
     </Card>
