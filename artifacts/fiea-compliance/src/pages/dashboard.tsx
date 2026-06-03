@@ -36,21 +36,21 @@ function FlowNode({ icon, label, sub, count, countLabel, color, href, dim }: Nod
   const c = COLOR_MAP[color];
   const inner = (
     <div className={cn(
-      "flex flex-col items-center gap-1.5 px-3 py-3 rounded-xl border shadow-sm min-w-[88px] w-[88px] transition-all",
+      "flex flex-col items-center gap-1 px-2 py-2 rounded-lg border shadow-sm min-w-[68px] w-[68px] transition-all",
       c.border, c.bg,
       href && "cursor-pointer hover:shadow-md hover:scale-105",
       dim && "opacity-40",
     )}>
-      <div className={cn("w-8 h-8 flex items-center justify-center rounded-lg", c.icon)}>
+      <div className={cn("w-6 h-6 flex items-center justify-center rounded-md", c.icon)}>
         {icon}
       </div>
       {count !== undefined && (
-        <div className={cn("text-2xl font-bold leading-none", c.count)}>{count}</div>
+        <div className={cn("text-xl font-bold leading-none", c.count)}>{count}</div>
       )}
       <div className="text-center">
-        <div className="text-[11px] font-semibold text-slate-700 leading-tight">{label}</div>
-        {sub && <div className="text-[9px] text-slate-400 leading-tight mt-0.5">{sub}</div>}
-        {countLabel && <div className={cn("text-[9px] font-medium leading-tight mt-0.5", c.count)}>{countLabel}</div>}
+        <div className="text-[10px] font-semibold text-slate-700 leading-tight">{label}</div>
+        {sub && <div className="text-[9px] text-slate-400 leading-tight">{sub}</div>}
+        {countLabel && <div className={cn("text-[9px] font-medium leading-tight", c.count)}>{countLabel}</div>}
       </div>
     </div>
   );
