@@ -92,6 +92,7 @@ const MAIN_MENU: NavItem[] = [
       { name: "推論実行管理", href: "/inference/management", page: "P30" },
       { name: "検知一覧", href: "/inference/detections", page: "P32" },
       { name: "XAI推論パス", href: "/inference/xai", page: "P34", star: true },
+      { name: "推論パス可視化", href: "/inference/path-vis", page: "P34B" },
     ],
   },
   {
@@ -202,6 +203,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/customers/pre-screening": "事前審査",
   "/customers/ops": "業務オペ",
   "/instruments": "商品登録",
+  "/inference/path-vis": "推論パス可視化",
   "/manual": "操作マニュアル",
   "/design": "基本設計書",
   "/screen-flow": "画面遷移図",

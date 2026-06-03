@@ -19,6 +19,7 @@ import Inference from "@/pages/inference";
 import InferenceManagement from "@/pages/inference/management";
 import InferenceDetections from "@/pages/inference/detections";
 import XaiView from "@/pages/inference/xai";
+import PathVisPage from "@/pages/inference/path-vis";
 
 import Violations from "@/pages/violations";
 import ViolationDetail from "@/pages/violations/[id]";
@@ -93,6 +94,7 @@ function Router() {
         <Route path="/inference/management" component={InferenceManagement} />
         <Route path="/inference/detections" component={InferenceDetections} />
         <Route path="/inference/xai" component={XaiView} />
+        <Route path="/inference/path-vis" component={PathVisPage} />
 
         {/* L1-D Response */}
         <Route path="/violations" component={Violations} />
