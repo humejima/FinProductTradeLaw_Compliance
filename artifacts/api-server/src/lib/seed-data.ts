@@ -771,7 +771,7 @@ export type ProductRiskProfile = {
 
 export const productRiskProfileStore = new Map<string, ProductRiskProfile>();
 
-const initRiskProfiles: ProductRiskProfile[] = [
+export const initRiskProfiles: ProductRiskProfile[] = [
   {
     instrumentId: "inst-001",
     listingType: "Listed", marketType: "Domestic", jurisdiction: "JP",
