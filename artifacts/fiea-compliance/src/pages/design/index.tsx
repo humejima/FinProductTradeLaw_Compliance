@@ -287,6 +287,8 @@ const NEO4J_RELS = [
   { from: "SuitabilityViolation",rel: "VIOLATES_RULE",       to: "SwrlRule",             card: "1..1", desc: "発火したSWRLルール参照" },
   { from: "RetailCustomer",      rel: "subClassOf",          to: "Party",                card: "1..1", desc: "FIBOサブクラス継承（OWL）" },
   { from: "ElderlyCustomer",     rel: "subClassOf",          to: "RetailCustomer",       card: "1..1", desc: "高齢顧客サブクラス（age≥75）" },
+  { from: "FinancialInstrument", rel: "HAS_RISK_PROFILE",    to: "ProductRiskProfile",   card: "1..1", desc: "6軸リスクスコア・適合性制約ノードへのリンク（v1.1追加）" },
+  { from: "ProductRiskProfile",  rel: "GOVERNS_SUITABILITY_FOR", to: "FiboClass",        card: "1..1", desc: "FiboClass(FinancialInstrument) に対する適合性支配関係（v1.1追加）" },
 ];
 
 /* ─────────────────────────── Ontology Graph SVG ─────────────────────────── */
@@ -1614,6 +1616,9 @@ RETURN c.id, c.name, c.age, i.name, i.riskGrade, s.id;`}
                       { tag: "CHANGE", tagColor: "bg-amber-100 text-amber-700", target: "画面 P29", desc: "旧：OWL差分（/fibo/diff）→ 新：商品リスクレベル設定（/fibo/product-risk）に変更" },
                       { tag: "CHANGE", tagColor: "bg-amber-100 text-amber-700", target: "UI", desc: "インライン行展開編集パネル（4カラムグリッド）、6軸スライダー入力、リスクゲージバー表示に刷新" },
                       { tag: "CODEGEN", tagColor: "bg-sky-100 text-sky-700", target: "OpenAPI / Orval", desc: "instrumentCategory enum に Deposit 追加後 codegen 再実行（Zod スキーマ・React Query フック再生成）" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "CSV一括更新", desc: "POST /api/m1/instruments-risk-profiles/bulk 追加。フロント側に CSVダウンロード / CSV一括更新ボタンを実装（BOM付きUTF-8、Excel対応）" },
+                      { tag: "NEW", tagColor: "bg-emerald-100 text-emerald-700", target: "Neo4j ノード", desc: ":ProductRiskProfile ノード × 14件を Neo4j に登録。FinancialInstrument -[:HAS_RISK_PROFILE]-> ProductRiskProfile、ProductRiskProfile -[:GOVERNS_SUITABILITY_FOR]-> FiboClass の2リレーション追加。スキーマ制約（prp_id）・インデックス（prp_risk）も追加" },
+                      { tag: "NOTE", tagColor: "bg-slate-100 text-slate-600", target: "SWRL ルール 変更なし", desc: "ProductRiskProfile は既存の FinancialInstrument プロパティ（riskGrade / complexityLevel / liquidityLevel）を置き換えない追加ノードのため、I-01〜I-06・V-01〜V-10 の全16ルールへの変更は不要。2層構造：riskGrade（粗粒度・SWRL推論入力）と 6軸スコア（細粒度・適合性設定用）は用途が異なる" },
                     ].map((row, i) => (
                       <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-slate-50/40"}>
                         <td className="px-3 py-2">
@@ -1634,9 +1639,10 @@ RETURN c.id, c.name, c.age, i.name, i.riskGrade, s.id;`}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { file: "artifacts/api-server/src/lib/seed-data.ts", role: "14商品・14リスクプロファイル初期データ" },
-                    { file: "artifacts/api-server/src/routes/m1/instruments.ts", role: "リスクプロファイルAPIルート・合成スコア自動計算" },
-                    { file: "artifacts/fiea-compliance/src/pages/fibo/product-risk.tsx", role: "商品リスクレベル設定ページUI刷新" },
+                    { file: "artifacts/api-server/src/lib/seed-data.ts", role: "14商品・14リスクプロファイル初期データ（initRiskProfiles export追加）" },
+                    { file: "artifacts/api-server/src/routes/m1/instruments.ts", role: "リスクプロファイルAPIルート・合成スコア自動計算・bulkエンドポイント追加" },
+                    { file: "artifacts/api-server/src/lib/neo4j-seed.ts", role: ":ProductRiskProfile ノードシード・HAS_RISK_PROFILE リレーション・スキーマ制約追加" },
+                    { file: "artifacts/fiea-compliance/src/pages/fibo/product-risk.tsx", role: "商品リスクレベル設定ページUI刷新・CSVダウンロード/一括更新機能追加" },
                     { file: "lib/api-spec/openapi.yaml", role: "Deposit enum追加・instrumentCategory更新" },
                   ].map((f) => (
                     <div key={f.file} className="flex flex-col bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 gap-1">
