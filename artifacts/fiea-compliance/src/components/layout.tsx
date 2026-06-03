@@ -15,6 +15,7 @@ import {
   ChevronRight,
   ChevronDown,
   Database as DbIcon,
+  BookOpen,
 } from "lucide-react";
 
 interface LayoutProps {
@@ -201,6 +202,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/customers/pre-screening": "事前審査",
   "/customers/ops": "業務オペ",
   "/instruments": "商品登録",
+  "/manual": "操作マニュアル",
 };
 
 function isChildActive(href: string, location: string): boolean {
@@ -456,6 +458,36 @@ export default function Layout({ children }: LayoutProps) {
                 <SectionItem key={item.id} item={item} />
               ))}
             </div>
+          </div>
+
+          {/* Manual */}
+          <div className="pt-1">
+            <Link href="/manual">
+              <div
+                className={cn(
+                  "flex items-center gap-2.5 px-2.5 py-2 rounded-lg border transition-all",
+                  location === "/manual"
+                    ? "bg-blue-50 border-blue-200"
+                    : "border-transparent hover:bg-slate-50"
+                )}
+              >
+                <BookOpen
+                  className={cn(
+                    "flex-shrink-0 h-4 w-4",
+                    location === "/manual" ? "text-blue-600" : "text-slate-400"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "text-[12.5px] font-medium leading-tight",
+                    location === "/manual" ? "text-blue-700" : "text-slate-600"
+                  )}
+                >
+                  操作マニュアル
+                </span>
+                <span className="ml-auto text-[9px] font-mono text-slate-300">v1.0</span>
+              </div>
+            </Link>
           </div>
         </div>
 

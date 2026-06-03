@@ -60,6 +60,7 @@ import Instruments from "@/pages/instruments";
 import InstrumentNew from "@/pages/instruments/new";
 import InstrumentDetail from "@/pages/instruments/[id]";
 import M2Dashboard from "@/pages/m2";
+import ManualPage from "@/pages/manual";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -127,6 +128,9 @@ function Router() {
 
         {/* M2 */}
         <Route path="/m2" component={M2Dashboard} />
+
+        {/* Manual */}
+        <Route path="/manual" component={ManualPage} />
 
         {/* L1-H Biz Ops */}
         <Route path="/customers" component={Customers} />
