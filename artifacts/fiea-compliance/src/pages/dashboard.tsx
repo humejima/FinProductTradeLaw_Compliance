@@ -153,10 +153,11 @@ export default function Dashboard() {
             コンプライアンス処理フロー
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-5 pb-6 px-6">
+        <CardContent className="pt-5 pb-6 px-6 overflow-x-auto">
 
-          {/* ── メインライン（上段） ── */}
-          <div className="flex items-stretch gap-0">
+          {/* ── メインライン ── */}
+          <div className="flex items-center gap-0 min-w-max">
+
             {/* 1. データ取込 */}
             <FlowNode
               icon={<Database className="w-5 h-5" />}
@@ -194,7 +195,7 @@ export default function Dashboard() {
             <Arrow />
 
             {/* 4. 違反・アラート */}
-            <div className="flex flex-col gap-1.5 self-center">
+            <div className="flex flex-col gap-1.5">
               <FlowNode
                 icon={<ShieldAlert className="w-5 h-5" />}
                 label="違反"
@@ -215,119 +216,98 @@ export default function Dashboard() {
               />
             </div>
 
-            {/* メインラインの右側：分岐 */}
-            <div className="flex items-center self-center">
-              <div className="w-3 h-px bg-slate-300" />
-              {/* 縦分岐線 */}
-              <div className="flex flex-col items-center">
-                {/* 上ライン → 是正済み */}
-                <div className="flex items-center">
-                  <div className="w-px h-6 bg-slate-300 ml-px" />
-                </div>
-                <div className="flex items-center">
-                  <div className="w-px h-6 bg-slate-300 ml-px" />
-                </div>
+            {/* 分岐コネクター（縦線） */}
+            <div className="flex items-center mx-1 self-stretch">
+              <div className="relative w-4 self-stretch flex items-center">
+                {/* 横線 */}
+                <div className="w-full h-px bg-slate-300" />
+                {/* 縦線（上半分・下半分） */}
+                <div className="absolute right-0 top-0 bottom-0 w-px bg-slate-300" />
               </div>
             </div>
 
             {/* 分岐コンテナ */}
-            <div className="flex flex-col gap-4 ml-1">
+            <div className="flex flex-col gap-5">
 
-              {/* 上分岐: ①是正済み */}
+              {/* ①是正済み */}
+              <div className="flex items-center gap-1">
+                <ArrowRight className="w-3 h-3 text-slate-400 flex-shrink-0" />
+                <span className="text-[10px] font-bold text-slate-400">①</span>
+                <FlowNode
+                  icon={<CheckCircle2 className="w-5 h-5" />}
+                  label="是正済み"
+                  sub="Resolved"
+                  count={d.resolvedViolations ?? 1}
+                  countLabel="件完了"
+                  color="green"
+                  href="/violations"
+                />
+              </div>
+
+              {/* ②是正要 → 是正済み/待ち → 例外申請 → 承認/却下 */}
               <div className="flex items-center gap-0">
-                <div className="flex items-center">
-                  <div className="w-4 h-px bg-slate-300" />
-                  <ArrowRight className="w-3 h-3 text-slate-400 -ml-0.5" />
-                </div>
-                <div className="flex items-center gap-1 ml-1">
-                  <div className="text-[10px] font-bold text-slate-400 mr-1">①</div>
+                <ArrowRight className="w-3 h-3 text-slate-400 flex-shrink-0" />
+                <span className="text-[10px] font-bold text-slate-400 ml-0.5 mr-1">②</span>
+                <FlowNode
+                  icon={<FileWarning className="w-5 h-5" />}
+                  label="是正要"
+                  sub="違反＋アラート"
+                  count={(d.totalDetections ?? 0) + d.openAlerts}
+                  countLabel="件"
+                  color="amber"
+                  href="/violations"
+                />
+                <Arrow />
+                <div className="flex flex-col gap-1.5">
                   <FlowNode
-                    icon={<CheckCircle2 className="w-5 h-5" />}
+                    icon={<CheckCircle2 className="w-4 h-4" />}
                     label="是正済み"
                     sub="Resolved"
-                    count={d.resolvedViolations ?? 1}
-                    countLabel="件完了"
+                    count={d.resolvedViolations}
+                    countLabel="件"
                     color="green"
                     href="/violations"
                   />
-                </div>
-              </div>
-
-              {/* 下分岐: ②是正要 → 例外申請 → 承認 */}
-              <div className="flex items-center gap-0">
-                <div className="flex items-center">
-                  <div className="w-4 h-px bg-slate-300" />
-                  <ArrowRight className="w-3 h-3 text-slate-400 -ml-0.5" />
-                </div>
-                <div className="flex items-center gap-0 ml-1">
-                  <div className="text-[10px] font-bold text-slate-400 mr-1">②</div>
-                  {/* 是正要 */}
                   <FlowNode
-                    icon={<FileWarning className="w-5 h-5" />}
-                    label="是正要"
-                    sub="違反＋アラート"
-                    count={(d.totalDetections ?? 0) + d.openAlerts}
+                    icon={<Clock className="w-4 h-4" />}
+                    label="是正待ち"
+                    sub="未対応"
+                    count={d.openViolations}
                     countLabel="件"
-                    color="amber"
+                    color="orange"
                     href="/violations"
                   />
-                  <Arrow />
-                  {/* 是正済み / 是正待ち */}
-                  <div className="flex flex-col gap-1.5">
-                    <FlowNode
-                      icon={<CheckCircle2 className="w-4 h-4" />}
-                      label="是正済み"
-                      sub="Resolved"
-                      count={d.resolvedViolations}
-                      countLabel="件"
-                      color="green"
-                      href="/violations"
-                    />
-                    <FlowNode
-                      icon={<Clock className="w-4 h-4" />}
-                      label="是正待ち"
-                      sub="未対応"
-                      count={d.openViolations}
-                      countLabel="件"
-                      color="orange"
-                      href="/violations"
-                    />
-                  </div>
-                  <Arrow />
-                  {/* 例外申請・審査 */}
-                  <div className="flex flex-col items-center gap-0.5">
-                    <FlowNode
-                      icon={<Clock className="w-4 h-4" />}
-                      label="例外申請"
-                      sub="審査中"
-                      count={d.exceptionPending ?? 1}
-                      countLabel="件"
-                      color="amber"
-                      href="/violations/exceptions"
-                    />
-                  </div>
-                  <Arrow />
-                  {/* 承認済み完了 / 却下 */}
-                  <div className="flex flex-col gap-1.5">
-                    <FlowNode
-                      icon={<BadgeCheck className="w-5 h-5" />}
-                      label="承認済み"
-                      sub="完了"
-                      count={d.exceptionApproved ?? 2}
-                      countLabel="件"
-                      color="green"
-                      href="/violations/exceptions"
-                    />
-                    <FlowNode
-                      icon={<XCircle className="w-4 h-4" />}
-                      label="却下"
-                      sub="再是正要"
-                      count={d.exceptionRejected ?? 1}
-                      countLabel="件"
-                      color="slate"
-                      href="/violations/exceptions"
-                    />
-                  </div>
+                </div>
+                <Arrow />
+                <FlowNode
+                  icon={<Clock className="w-4 h-4" />}
+                  label="例外申請"
+                  sub="審査中"
+                  count={d.exceptionPending ?? 1}
+                  countLabel="件"
+                  color="amber"
+                  href="/violations/exceptions"
+                />
+                <Arrow />
+                <div className="flex flex-col gap-1.5">
+                  <FlowNode
+                    icon={<BadgeCheck className="w-5 h-5" />}
+                    label="承認済み"
+                    sub="完了"
+                    count={d.exceptionApproved ?? 2}
+                    countLabel="件"
+                    color="green"
+                    href="/violations/exceptions"
+                  />
+                  <FlowNode
+                    icon={<XCircle className="w-4 h-4" />}
+                    label="却下"
+                    sub="再是正要"
+                    count={d.exceptionRejected ?? 1}
+                    countLabel="件"
+                    color="slate"
+                    href="/violations/exceptions"
+                  />
                 </div>
               </div>
 
