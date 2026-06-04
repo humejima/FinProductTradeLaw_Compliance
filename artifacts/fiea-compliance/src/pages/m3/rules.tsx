@@ -88,8 +88,16 @@ const PRED_JP: Record<string, PFn> = {
 };
 
 function translateLine(raw: string): string {
-  const t = raw.trim().replace(/\s*\^\s*$/, "").replace(/^→\s*/, "").replace(/^->\s*/, "").replace(/^not\(/, "NOT ").replace(/\)$/, "");
+  const t = raw.trim().replace(/\s*\^\s*$/, "").replace(/^→\s*/, "").replace(/^->\s*/, "");
   if (!t || t.startsWith("#") || t.startsWith("//")) return "";
+
+  // not(...) → NOT（内側を再帰翻訳）
+  const notMatch = t.match(/^not\((.+)\)$/);
+  if (notMatch) {
+    const inner = translateLine(notMatch[1]);
+    return `NOT（${inner || notMatch[1]}）`;
+  }
+
   const m = t.match(/^(?:[a-zA-Z][a-zA-Z0-9\-]*:)?([A-Za-z]\w*)\(([^)]*)\)/);
   if (!m) return t;
   const [, pred, argsRaw] = m;
