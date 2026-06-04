@@ -249,7 +249,7 @@ function ColHeader({ icon: Icon, label, count, color }: { icon: React.ElementTyp
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function M2Pipeline() {
-  const [selectedArticleId, setSelectedArticleId] = useState<string>("art-40-2");
+  const [selectedArticleId, setSelectedArticleId] = useState<string>("all");
   const [zoom, setZoom] = useState(1);
 
   const containerRef  = useRef<HTMLDivElement>(null);
@@ -262,8 +262,9 @@ export default function M2Pipeline() {
   }, []);
 
   // ── Filter ────────────────────────────────────────────────────────────────────
+  const isAll          = selectedArticleId === "all";
   const article        = M2_ARTICLES.find((a) => a.id === selectedArticleId);
-  const filteredReqs   = M2_REQUIREMENTS.filter((r) => r.articleId === selectedArticleId);
+  const filteredReqs   = isAll ? M2_REQUIREMENTS : M2_REQUIREMENTS.filter((r) => r.articleId === selectedArticleId);
   const allIRuleIds    = new Set(filteredReqs.flatMap((r) => r.iRuleIds));
   const allVRuleIds    = new Set(filteredReqs.flatMap((r) => r.ruleIds));
   const filteredIRules = M2_IRULES.filter((r) => allIRuleIds.has(r.ruleId));
@@ -273,7 +274,9 @@ export default function M2Pipeline() {
   const edges = useMemo<ConnEdge[]>(() => {
     const list: ConnEdge[] = [];
     filteredReqs.forEach((req) => {
-      list.push({ fromId: selectedArticleId, toId: req.id, color: COL.req.dot });
+      // In "all" mode each req connects from its own articleId node
+      const artFromId = isAll ? req.articleId : selectedArticleId;
+      list.push({ fromId: artFromId, toId: req.id, color: COL.req.dot });
       req.iRuleIds.forEach((iRuleId) => {
         const ir = M2_IRULES.find((r) => r.ruleId === iRuleId);
         if (ir) list.push({ fromId: req.id, toId: ir.id, color: COL.irule.dot });
@@ -294,8 +297,15 @@ export default function M2Pipeline() {
         list.push({ fromId: vr.id, toId: `swrl-${vr.id}`, color: COL.swrl.dot });
       });
     });
-    return list;
-  }, [selectedArticleId, filteredReqs]);
+    // Deduplicate edges by key to avoid duplicate React keys in SVG
+    const seen = new Set<string>();
+    return list.filter((e) => {
+      const k = `${e.fromId}→${e.toId}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, [selectedArticleId, filteredReqs, isAll]);
 
   const paths = useSvgLines(nodeRefsStore, edges, containerRef, zoom);
 
@@ -352,6 +362,17 @@ export default function M2Pipeline() {
       {/* Article selector */}
       <div className="flex items-center gap-2 mb-4 flex-shrink-0 flex-wrap">
         <span className="text-[11px] font-semibold text-slate-500">対象条文：</span>
+        <button
+          onClick={() => { setSelectedArticleId("all"); nodeRefsStore.current = []; }}
+          className={cn(
+            "px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-all",
+            isAll
+              ? "bg-slate-800 text-white border-slate-800 shadow-sm"
+              : "bg-white text-slate-600 border-slate-200 hover:border-slate-400",
+          )}
+        >
+          全条文
+        </button>
         {M2_ARTICLES.map((art) => (
           <button
             key={art.id}
@@ -366,13 +387,13 @@ export default function M2Pipeline() {
             {art.code}
           </button>
         ))}
-        {article && <span className="text-[11px] text-slate-400 ml-1">— {article.title}</span>}
+        {!isAll && article && <span className="text-[11px] text-slate-400 ml-1">— {article.title}</span>}
       </div>
 
       {/* Stats strip */}
       <div className="flex items-center gap-2 mb-4 flex-shrink-0 flex-wrap">
         {[
-          { label: "対象条文",     value: 1,                       color: "text-blue-700 bg-blue-50 border-blue-200" },
+          { label: "対象条文",     value: isAll ? M2_ARTICLES.length : 1, color: "text-blue-700 bg-blue-50 border-blue-200" },
           { label: "法令要件",     value: filteredReqs.length,     color: "text-violet-700 bg-violet-50 border-violet-200" },
           { label: "I-Rules（分類推論）", value: filteredIRules.length, color: "text-teal-700 bg-teal-50 border-teal-200" },
           { label: "V-Rules",      value: filteredVRules.length,   color: "text-red-700 bg-red-50 border-red-200" },
@@ -420,18 +441,18 @@ export default function M2Pipeline() {
               }}
             >
               {/* Col 1: 条文 */}
-              <div>
-                <ColHeader icon={FileText} label="条文" count={1} color="bg-blue-500" />
-                {article && (
-                  <NodeCard
-                    id={article.id}
-                    colorKey="article"
-                    title={article.code}
-                    sub={article.title}
-                    badge="対象"
-                    onRef={registerRef}
-                  />
-                )}
+              <div className="space-y-2">
+                <ColHeader icon={FileText} label="条文" count={isAll ? M2_ARTICLES.length : 1} color="bg-blue-500" />
+                {isAll
+                  ? M2_ARTICLES.map((art) => (
+                      <NodeCard key={art.id} id={art.id} colorKey="article"
+                        title={art.code} sub={art.title} onRef={registerRef} />
+                    ))
+                  : article && (
+                      <NodeCard id={article.id} colorKey="article"
+                        title={article.code} sub={article.title} badge="対象" onRef={registerRef} />
+                    )
+                }
               </div>
               <div />
 
@@ -519,7 +540,7 @@ export default function M2Pipeline() {
           </div>
         ))}
         <ArrowRight className="w-3 h-3 text-slate-300 mx-1" />
-        <span className="text-[10px] text-slate-400">条文を切り替えると対応する要件・ルールが絞り込まれます</span>
+        <span className="text-[10px] text-slate-400">{isAll ? "条文タブをクリックすると対応する要件・ルールを絞り込めます" : "条文を切り替えると対応する要件・ルールが絞り込まれます"}</span>
       </div>
     </div>
   );
