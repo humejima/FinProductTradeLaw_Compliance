@@ -76,6 +76,10 @@ import M2InferenceManagement from "@/pages/m2/inference/management";
 import M2InferenceDetections from "@/pages/m2/inference/detections";
 import M2XaiView from "@/pages/m2/inference/xai";
 import M2PathVisPage from "@/pages/m2/inference/path-vis";
+import M2OntologyMap from "@/pages/m2/ontology/map";
+import M2OntologyManagement from "@/pages/m2/ontology/management";
+import M2FiboView from "@/pages/m2/ontology/fibo";
+import M2GraphDB from "@/pages/m2/ontology/graph";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -162,6 +166,10 @@ function Router() {
         <Route path="/m2/inference/detections" component={M2InferenceDetections} />
         <Route path="/m2/inference/xai" component={M2XaiView} />
         <Route path="/m2/inference/path-vis" component={M2PathVisPage} />
+        <Route path="/m2/ontology/map" component={M2OntologyMap} />
+        <Route path="/m2/ontology/management" component={M2OntologyManagement} />
+        <Route path="/m2/ontology/fibo" component={M2FiboView} />
+        <Route path="/m2/ontology/graph" component={M2GraphDB} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />
