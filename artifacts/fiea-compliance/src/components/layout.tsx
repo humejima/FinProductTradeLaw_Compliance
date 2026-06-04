@@ -99,6 +99,8 @@ const M2_ADMIN_MENU: NavItem[] = [
       { name: "条文取込", href: "/m2/articles" },
       { name: "法令要件とSWRLルールマッピング", href: "/m2/requirements", star: true },
       { name: "SWRLルール生成", href: "/m2/swrl-workbench", star: true },
+      { name: "パイプライン構造図", href: "/m2/pipeline" },
+      { name: "要件×ルール マトリクス", href: "/m2/matrix" },
     ],
   },
   {
@@ -281,6 +283,8 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/articles": "条文取込（M2）",
   "/m2/requirements": "法令要件とSWRLルールマッピング（M2）",
   "/m2/swrl-workbench": "SWRLルール生成（M2）",
+  "/m2/pipeline": "パイプライン構造図（M2）",
+  "/m2/matrix": "要件×ルール マトリクス（M2）",
 };
 
 function isChildActive(href: string, location: string): boolean {
