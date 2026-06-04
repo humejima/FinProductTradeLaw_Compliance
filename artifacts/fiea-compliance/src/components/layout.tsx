@@ -1,4 +1,4 @@
-import { ReactNode, useState, useEffect } from "react";
+import { ReactNode, useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useGetDashboard } from "@workspace/api-client-react";
@@ -354,6 +354,28 @@ export default function Layout({ children }: LayoutProps) {
     getInitialExpanded(location)
   );
 
+  // ── サイドバーのスクロール位置を保持 ──────────────────────────────────────
+  const navRef = useRef<HTMLDivElement>(null);
+  const savedScrollTop = useRef<number>(0);
+
+  // スクロールのたびに位置を記録
+  const handleNavScroll = () => {
+    if (navRef.current) {
+      savedScrollTop.current = navRef.current.scrollTop;
+    }
+  };
+
+  // ルート変更後、記録済みの位置を復元（レンダリング完了後に実行）
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    // requestAnimationFrame で DOM 描画完了後に復元
+    const raf = requestAnimationFrame(() => {
+      el.scrollTop = savedScrollTop.current;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [location]);
+
   useEffect(() => {
     setExpandedSections((prev) => {
       const next = new Set(prev);
@@ -548,7 +570,7 @@ export default function Layout({ children }: LayoutProps) {
         </div>
 
         {/* Navigation */}
-        <div className="flex-1 overflow-y-auto py-2 px-2 space-y-3">
+        <div ref={navRef} onScroll={handleNavScroll} className="flex-1 overflow-y-auto py-2 px-2 space-y-3">
           {/* Main menu */}
           <div>
             <div className="px-2 mb-1.5">
