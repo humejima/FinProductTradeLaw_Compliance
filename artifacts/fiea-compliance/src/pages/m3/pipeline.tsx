@@ -1,52 +1,556 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Network, ArrowRight, BookOpen, Zap, FileText, CheckCircle2 } from "lucide-react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { Link } from "wouter";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import {
+  FileText, Code2, Layers, Shield, ArrowRight,
+  ZoomIn, ZoomOut, RotateCcw, ExternalLink, FileDown, Loader2,
+} from "lucide-react";
+import { m3SwrlRules, type M3SwrlRule } from "@/data/m3-swrl-rules";
 
-const STAGES = [
-  { id: "S1", label: "法令取込",     desc: "第37条・第38条・内閣府令70〜73条をテキスト取込・構造化",           icon: BookOpen, color: "bg-blue-50 border-blue-200 text-blue-700",   badge: "完了" },
-  { id: "S2", label: "要件分解",     desc: "広告審査要件・禁止表現・手数料表示・リスク表示・過去実績表示を分解", icon: FileText, color: "bg-indigo-50 border-indigo-200 text-indigo-700", badge: "完了" },
-  { id: "S3", label: "FIBOマッピング", desc: "fsa:Advertisement / fsa:AdvertisementRecord 等FIBOクラスに対応付け", icon: Network, color: "bg-violet-50 border-violet-200 text-violet-700",  badge: "完了" },
-  { id: "S4", label: "SWRL生成",     desc: "I-A01〜I-A05（中間推論）/ V-A01〜V-A12（違反検出）を自動生成",      icon: Zap,     color: "bg-amber-50 border-amber-200 text-amber-700",    badge: "完了" },
-  { id: "S5", label: "推論実行",     desc: "広告データに対してSWRL推論を実行、違反を自動検出",                   icon: CheckCircle2, color: "bg-green-50 border-green-200 text-green-700", badge: "実行中" },
+// ── 静的データ ─────────────────────────────────────────────────────────────────
+
+const M3_ARTICLES = [
+  { id: "ART-37",   articleNumber: "第37条",      title: "広告等の規制" },
+  { id: "ART-37-2", articleNumber: "第37条の2",    title: "断定的判断の提供の禁止" },
+  { id: "ART-38",   articleNumber: "第38条",      title: "禁止行為" },
+  { id: "CAB-70",   articleNumber: "内閣府令70条", title: "広告等の表示の方法" },
+  { id: "CAB-71",   articleNumber: "内閣府令71条", title: "リスク表示の基準" },
+  { id: "CAB-72",   articleNumber: "内閣府令72条", title: "費用・手数料の表示" },
+  { id: "CAB-73",   articleNumber: "内閣府令73条", title: "過去実績表示の基準" },
 ];
 
-export default function M3Pipeline() {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Network className="w-6 h-6 text-violet-500" />
-          パイプライン構造図（M3）
-        </h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          法令取込 → 要件分解 → FIBOマッピング → SWRL自動生成 → 推論実行 パイプライン
-        </p>
-      </div>
-      <Card className="bg-white border-border shadow-sm">
-        <CardHeader className="pb-3 border-b border-border/60">
-          <CardTitle className="text-sm font-semibold text-slate-600">M3 処理パイプライン</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-5 pb-6">
-          <div className="flex flex-col gap-3">
-            {STAGES.map((s, i) => (
-              <div key={s.id} className="flex items-center gap-3">
-                <div className={`flex items-start gap-3 p-4 rounded-xl border flex-1 ${s.color}`}>
-                  <s.icon className="w-5 h-5 mt-0.5 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-bold text-sm">{s.id}. {s.label}</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/70 border font-semibold">{s.badge}</span>
-                    </div>
-                    <p className="text-xs opacity-80">{s.desc}</p>
-                  </div>
+const M3_REQUIREMENTS = [
+  { id: "req-a01", requirementId: "REQ-A01", articleId: "ART-37",   title: "広告審査承認義務",              ruleIds: ["I-A01", "V-A01"] },
+  { id: "req-a02", requirementId: "REQ-A02", articleId: "ART-37-2", title: "禁止表現の使用禁止",             ruleIds: ["V-A02", "V-A11"] },
+  { id: "req-a03", requirementId: "REQ-A03", articleId: "CAB-72",   title: "費用・手数料の表示義務",          ruleIds: ["I-A01", "V-A03", "V-A08"] },
+  { id: "req-a04", requirementId: "REQ-A04", articleId: "CAB-71",   title: "リスク表示義務",                 ruleIds: ["I-A04", "V-A04", "V-A07"] },
+  { id: "req-a05", requirementId: "REQ-A05", articleId: "CAB-73",   title: "過去実績表示の基準",             ruleIds: ["I-A02", "V-A05", "V-A12"] },
+  { id: "req-a06", requirementId: "REQ-A06", articleId: "CAB-70",   title: "SNS広告の審査証跡保存義務",       ruleIds: ["I-A03", "V-A06"] },
+  { id: "req-a07", requirementId: "REQ-A07", articleId: "CAB-70",   title: "電子広告の表示形式要件",          ruleIds: ["I-A05", "V-A10"] },
+  { id: "req-a08", requirementId: "REQ-A08", articleId: "ART-38",   title: "審査前広告の配信禁止",           ruleIds: ["V-A01"] },
+  { id: "req-a09", requirementId: "REQ-A09", articleId: "CAB-73",   title: "収益保証表現の禁止",             ruleIds: ["V-A11"] },
+];
+
+// ── PDF出力 ────────────────────────────────────────────────────────────────────
+
+function buildPipelinePdfHtml(): string {
+  const now = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+  const escHtml = (s: string) =>
+    String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const SEV_COLOR: Record<string, string> = {
+    Critical: "#dc2626", High: "#ea580c", Medium: "#ca8a04", None: "#94a3b8",
+  };
+  const SEV_JP: Record<string, string> = {
+    Critical: "重大", High: "高", Medium: "中", None: "—",
+  };
+
+  const renderArticle = (article: typeof M3_ARTICLES[number]) => {
+    const artReqs = M3_REQUIREMENTS.filter((r) => r.articleId === article.id);
+    const reqRuleIds = new Set(artReqs.flatMap((r) => r.ruleIds));
+    const artRules = m3SwrlRules.filter((r) => reqRuleIds.has(r.ruleId));
+    const iRules = artRules.filter((r) => r.ruleType === "I-Rule");
+    const vRules = artRules.filter((r) => r.ruleType === "V-Rule");
+
+    const renderReqRow = (req: typeof M3_REQUIREMENTS[number]) => {
+      const reqRules = m3SwrlRules.filter((r) => req.ruleIds.includes(r.ruleId));
+      const reqI = reqRules.filter((r) => r.ruleType === "I-Rule");
+      const reqV = reqRules.filter((r) => r.ruleType === "V-Rule");
+
+      return `
+        <tr class="req-row">
+          <td class="cell-req">
+            <div class="cell-id req-id">${escHtml(req.requirementId)}</div>
+            <div class="cell-name">${escHtml(req.title)}</div>
+          </td>
+          <td class="cell-irule">
+            ${reqI.length === 0 ? '<span class="empty">なし</span>' : reqI.map((r) => `
+              <div class="rule-chip irule-chip">
+                <div class="chip-id">${escHtml(r.ruleId)}</div>
+                <div class="chip-name">${escHtml(r.ruleName)}</div>
+              </div>`).join("")}
+          </td>
+          <td class="cell-vrule">
+            ${reqV.length === 0 ? '<span class="empty">なし</span>' : reqV.map((r) => `
+              <div class="rule-chip vrule-chip">
+                <div class="chip-id">${escHtml(r.ruleId)}
+                  ${r.severity !== "None" ? `<span class="sev-badge" style="color:${SEV_COLOR[r.severity] ?? "#64748b"}">${SEV_JP[r.severity] ?? r.severity}</span>` : ""}
                 </div>
-                {i < STAGES.length - 1 && (
-                  <ArrowRight className="w-5 h-5 text-slate-300 shrink-0 rotate-90 my-[-0.5rem]" />
+                <div class="chip-name">${escHtml(r.ruleName)}</div>
+              </div>`).join("")}
+          </td>
+          <td class="cell-swrl">
+            ${reqRules.length === 0 ? '<span class="empty">なし</span>' : reqRules.map((r) => `
+              <div class="swrl-block">
+                <div class="swrl-id ${r.ruleType === 'I-Rule' ? 'irule-id' : 'vrule-id'}">${escHtml(r.ruleId)}</div>
+                <pre class="swrl-pre body-pre">${escHtml((r.ruleBody ?? "").slice(0, 220))}${(r.ruleBody ?? "").length > 220 ? "…" : ""}</pre>
+                <div class="swrl-arrow">→</div>
+                <pre class="swrl-pre head-pre">${escHtml((r.ruleHead ?? "").slice(0, 180))}${(r.ruleHead ?? "").length > 180 ? "…" : ""}</pre>
+              </div>`).join("")}
+          </td>
+        </tr>`;
+    };
+
+    return `
+      <div class="article-section">
+        <div class="article-header">
+          <span class="article-num">${escHtml(article.articleNumber)}</span>
+          <span class="article-title">${escHtml(article.title)}</span>
+          <div class="article-stats">
+            <span>要件 ${artReqs.length}件</span>
+            <span>I-Rules ${iRules.length}件</span>
+            <span>V-Rules ${vRules.length}件</span>
+          </div>
+        </div>
+        ${artReqs.length === 0
+          ? '<p class="no-data">この条文に紐づく法令要件はありません。</p>'
+          : `<table class="pipeline-table">
+              <thead><tr>
+                <th class="th-req">法令要件</th>
+                <th class="th-irule">I-Rules（分類推論）</th>
+                <th class="th-vrule">V-Rules（違反検知）</th>
+                <th class="th-swrl">SWRLコード</th>
+              </tr></thead>
+              <tbody>${artReqs.map(renderReqRow).join("")}</tbody>
+            </table>`
+        }
+      </div>`;
+  };
+
+  return `<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"/>
+<title>パイプライン構造図 — 金商法M3広告規制</title>
+<style>
+  * { box-sizing:border-box;margin:0;padding:0; }
+  body { font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;font-size:9pt;color:#1e293b;background:#fff; }
+  .cover { padding:50px 40px 30px;border-bottom:3px solid #ea580c;margin-bottom:24px; }
+  .cover-badge { display:inline-block;background:#ffedd5;color:#ea580c;font-size:7.5pt;font-weight:700;padding:2px 10px;border-radius:20px;letter-spacing:.05em;margin-bottom:12px; }
+  .cover-title { font-size:20pt;font-weight:900;color:#1e293b;margin-bottom:6px; }
+  .cover-sub { font-size:10pt;color:#475569;margin-bottom:20px; }
+  .cover-meta { font-size:8pt;color:#64748b;display:flex;gap:20px;flex-wrap:wrap; }
+  .cover-meta b { color:#334155; }
+  .article-section { margin-bottom:32px;page-break-inside:avoid; }
+  .article-header { background:linear-gradient(135deg,#ffedd5,#fed7aa);border-left:5px solid #ea580c;padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+  .article-num { font-size:12pt;font-weight:900;color:#7c2d12; }
+  .article-title { font-size:10pt;color:#9a3412;font-weight:600;flex:1; }
+  .article-stats { display:flex;gap:8px;flex-wrap:wrap; }
+  .article-stats span { font-size:7.5pt;background:#fff7ed;color:#9a3412;padding:2px 7px;border-radius:10px;border:1px solid #fed7aa; }
+  .pipeline-table { width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt; }
+  .pipeline-table th { padding:6px 8px;font-size:7.5pt;font-weight:700;text-align:left;border-bottom:2px solid #e2e8f0; }
+  .th-req { width:14%;background:#eff6ff;color:#1d4ed8; }
+  .th-irule { width:18%;background:#f0fdf4;color:#0d9488; }
+  .th-vrule { width:18%;background:#fff7f7;color:#dc2626; }
+  .th-swrl { width:50%;background:#1e293b;color:#cbd5e1; }
+  .pipeline-table td { padding:8px;vertical-align:top;border-bottom:1px solid #f1f5f9; }
+  .req-row td { border-bottom:1px solid #e2e8f0; }
+  .cell-req { background:#eff6ff22; } .cell-irule { background:#f0fdf422; } .cell-vrule { background:#fff7f722; } .cell-swrl { background:#0f172a08; }
+  .cell-id { font-family:monospace;font-size:8pt;font-weight:800;margin-bottom:2px; }
+  .req-id { color:#1d4ed8; } .cell-name { font-size:7.5pt;color:#475569;line-height:1.4; }
+  .rule-chip { border-radius:4px;padding:4px 6px;margin-bottom:4px;border:1px solid transparent; }
+  .irule-chip { background:#f0fdf4;border-color:#bbf7d0; } .vrule-chip { background:#fff1f2;border-color:#fecdd3; }
+  .chip-id { font-family:monospace;font-size:7.5pt;font-weight:800;color:#1e293b; }
+  .chip-name { font-size:7pt;color:#64748b;line-height:1.3;margin-top:1px; }
+  .sev-badge { font-size:6.5pt;font-weight:700;margin-left:5px; }
+  .swrl-block { border:1px solid #334155;border-radius:4px;padding:5px 6px;background:#0f172a;margin-bottom:5px; }
+  .swrl-id { font-family:monospace;font-size:7.5pt;font-weight:800;margin-bottom:3px; }
+  .irule-id { color:#5eead4; } .vrule-id { color:#fca5a5; }
+  .swrl-pre { font-family:"Courier New","Consolas",monospace;font-size:6.5pt;color:#94a3b8;white-space:pre-wrap;word-break:break-all;line-height:1.5; }
+  .body-pre { color:#6ee7b7;border-left:2px solid #34d399;padding-left:5px; }
+  .head-pre { color:#93c5fd;border-left:2px solid #60a5fa;padding-left:5px; }
+  .swrl-arrow { font-size:9pt;font-weight:900;color:#475569;margin:3px 0;text-align:center; }
+  .empty { font-size:7pt;color:#94a3b8;font-style:italic; }
+  .no-data { font-size:8pt;color:#94a3b8;font-style:italic;padding:8px 0; }
+  @page { size:A4 landscape;margin:10mm 8mm; }
+  @media print { .article-section { page-break-inside:avoid; } .article-header { page-break-after:avoid; } }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="cover-badge">金融商品取引法 M3 広告規制</div>
+  <div class="cover-title">SWRL変換 パイプライン構造図</div>
+  <div class="cover-sub">条文 → 法令要件 → I-Rules / V-Rules → SWRLコード 全件出力</div>
+  <div class="cover-meta">
+    <span><b>出力日時：</b>${escHtml(now)}</span>
+    <span><b>条文数：</b>${M3_ARTICLES.length} 件</span>
+    <span><b>法令要件：</b>${M3_REQUIREMENTS.length} 件</span>
+    <span><b>SWRLルール：</b>${m3SwrlRules.length} 件（I-Rules: ${m3SwrlRules.filter((r) => r.ruleType === "I-Rule").length} / V-Rules: ${m3SwrlRules.filter((r) => r.ruleType === "V-Rule").length}）</span>
+  </div>
+</div>
+${M3_ARTICLES.map((a) => renderArticle(a)).join("")}
+</body></html>`;
+}
+
+function exportPipelinePdf(setExporting: (v: boolean) => void) {
+  setExporting(true);
+  const html = buildPipelinePdfHtml();
+  const win = window.open("", "_blank", "width=1100,height=750");
+  if (!win) {
+    alert("ポップアップがブロックされています。ブラウザのポップアップ許可を確認してください。");
+    setExporting(false);
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.addEventListener("load", () => {
+    setTimeout(() => { win.print(); setExporting(false); }, 400);
+  });
+  setTimeout(() => setExporting(false), 5000);
+}
+
+// ── Colour tokens ──────────────────────────────────────────────────────────────
+
+const COL = {
+  article: { bg: "bg-orange-50", border: "border-orange-300", text: "text-orange-800", badge: "bg-orange-100 text-orange-700 border-orange-300", dot: "#ea580c" },
+  req:     { bg: "bg-blue-50",   border: "border-blue-300",   text: "text-blue-800",   badge: "bg-blue-100 text-blue-700 border-blue-300",       dot: "#3b82f6" },
+  irule:   { bg: "bg-teal-50",   border: "border-teal-300",   text: "text-teal-800",   badge: "bg-teal-100 text-teal-700 border-teal-200",       dot: "#14b8a6" },
+  vrule:   { bg: "bg-red-50",    border: "border-red-300",    text: "text-red-800",    badge: "bg-red-100 text-red-700 border-red-200",          dot: "#ef4444" },
+  swrl:    { bg: "bg-slate-900", border: "border-slate-700",  text: "text-slate-200",  badge: "bg-slate-700 text-slate-300 border-slate-600",    dot: "#94a3b8" },
+} as const;
+
+interface NodeRef { id: string; el: HTMLDivElement | null; }
+type ConnEdge = { fromId: string; toId: string; color: string };
+
+// ── SVG connector ──────────────────────────────────────────────────────────────
+
+function useSvgLines(
+  nodeRefs: React.MutableRefObject<NodeRef[]>,
+  edges: ConnEdge[],
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  zoom: number,
+) {
+  const [paths, setPaths] = useState<{ d: string; color: string; key: string }[]>([]);
+  const edgesRef = useRef(edges);
+  const zoomRef  = useRef(zoom);
+  useEffect(() => { edgesRef.current = edges; }, [edges]);
+  useEffect(() => { zoomRef.current  = zoom;  }, [zoom]);
+
+  const recalc = useCallback(() => {
+    if (!containerRef.current) return;
+    const cRect = containerRef.current.getBoundingClientRect();
+    const z = zoomRef.current;
+    const newPaths: { d: string; color: string; key: string }[] = [];
+
+    for (const edge of edgesRef.current) {
+      const fromNode = nodeRefs.current.find((n) => n.id === edge.fromId);
+      const toNode   = nodeRefs.current.find((n) => n.id === edge.toId);
+      if (!fromNode?.el || !toNode?.el) continue;
+      const fRect = fromNode.el.getBoundingClientRect();
+      const tRect = toNode.el.getBoundingClientRect();
+      const x1 = (fRect.right  - cRect.left) / z;
+      const y1 = (fRect.top    - cRect.top  + fRect.height / 2) / z;
+      const x2 = (tRect.left   - cRect.left) / z;
+      const y2 = (tRect.top    - cRect.top  + tRect.height / 2) / z;
+      const cx1 = x1 + (x2 - x1) * 0.45;
+      const cx2 = x2 - (x2 - x1) * 0.45;
+      newPaths.push({ d: `M${x1},${y1} C${cx1},${y1} ${cx2},${y2} ${x2},${y2}`, color: edge.color, key: `${edge.fromId}-${edge.toId}` });
+    }
+
+    setPaths((prev) => {
+      if (prev.length === newPaths.length && prev.every((p, i) => p.d === newPaths[i].d && p.key === newPaths[i].key)) return prev;
+      return newPaths;
+    });
+  }, [nodeRefs, containerRef]);
+
+  useEffect(() => {
+    edgesRef.current = edges;
+    zoomRef.current  = zoom;
+    const id = requestAnimationFrame(recalc);
+    return () => cancelAnimationFrame(id);
+  }, [edges, zoom, recalc]);
+
+  useEffect(() => {
+    const ro = new ResizeObserver(() => requestAnimationFrame(recalc));
+    if (containerRef.current) ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, [recalc, containerRef]);
+
+  return paths;
+}
+
+// ── Node card ──────────────────────────────────────────────────────────────────
+
+interface NodeCardProps {
+  id: string; colorKey: keyof typeof COL; title: string;
+  sub?: string; badge?: string; code?: string; href?: string;
+  onRef: (id: string, el: HTMLDivElement | null) => void;
+}
+
+function NodeCard({ id, colorKey, title, sub, badge, code, href, onRef }: NodeCardProps) {
+  const c = COL[colorKey];
+  return (
+    <div
+      ref={(el) => onRef(id, el)}
+      className={cn("rounded-xl border-2 p-3 shadow-sm transition-shadow hover:shadow-md w-full", c.bg, c.border)}
+    >
+      <div className="flex items-start justify-between gap-2 mb-1">
+        <div className="font-mono font-bold text-[10px] text-slate-400">{id}</div>
+        {badge && (
+          <Badge variant="outline" className={cn("text-[9px] flex-shrink-0", c.badge)}>{badge}</Badge>
+        )}
+      </div>
+      <p className={cn("text-[11px] font-semibold leading-tight mb-1", c.text)}>{title}</p>
+      {sub && <p className="text-[9px] text-slate-400 truncate">{sub}</p>}
+      {code && (
+        <pre className="mt-2 text-[8.5px] font-mono text-slate-300 bg-slate-800 rounded p-1.5 leading-relaxed overflow-hidden line-clamp-3 whitespace-pre-wrap">
+          {code}
+        </pre>
+      )}
+      {href && (
+        <Link href={href}>
+          <div className="mt-2 flex items-center gap-1 text-[9px] text-blue-500 hover:text-blue-700 cursor-pointer">
+            <ExternalLink className="w-2.5 h-2.5" /> 詳細
+          </div>
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// ── Col header ────────────────────────────────────────────────────────────────
+
+function ColHeader({ icon: Icon, label, count, color }: {
+  icon: React.ElementType; label: string; count?: number; color: string;
+}) {
+  return (
+    <div className="flex items-center gap-2 mb-3 px-1">
+      <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0", color)}>
+        <Icon className="w-3.5 h-3.5 text-white" />
+      </div>
+      <div>
+        <div className="text-xs font-bold text-slate-700">{label}</div>
+        {count !== undefined && <div className="text-[9px] text-slate-400">{count}件</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── Main ──────────────────────────────────────────────────────────────────────
+
+export default function M3Pipeline() {
+  const [selectedArticleId, setSelectedArticleId] = useState("ART-37");
+  const [zoom, setZoom] = useState(1);
+  const [exporting, setExporting] = useState(false);
+
+  const containerRef  = useRef<HTMLDivElement>(null);
+  const nodeRefsStore = useRef<NodeRef[]>([]);
+
+  const registerRef = useCallback((id: string, el: HTMLDivElement | null) => {
+    const existing = nodeRefsStore.current.find((n) => n.id === id);
+    if (existing) existing.el = el;
+    else nodeRefsStore.current.push({ id, el });
+  }, []);
+
+  const article      = M3_ARTICLES.find((a) => a.id === selectedArticleId);
+  const filteredReqs = M3_REQUIREMENTS.filter((r) => r.articleId === selectedArticleId);
+  const reqRuleIds   = new Set(filteredReqs.flatMap((r) => r.ruleIds));
+  const filteredRules = m3SwrlRules.filter((r) => reqRuleIds.has(r.ruleId));
+  const iRules = filteredRules.filter((r) => r.ruleType === "I-Rule");
+  const vRules = filteredRules.filter((r) => r.ruleType === "V-Rule");
+
+  const SEV_JP: Record<string, string> = { Critical: "重大", High: "高", Medium: "中", None: "—" };
+
+  const edges = useMemo<ConnEdge[]>(() => {
+    const list: ConnEdge[] = [];
+    filteredReqs.forEach((req) => {
+      list.push({ fromId: selectedArticleId, toId: req.id, color: COL.req.dot });
+      req.ruleIds.forEach((ruleId) => {
+        const rule = m3SwrlRules.find((r) => r.ruleId === ruleId);
+        if (!rule) return;
+        const isI = rule.ruleType === "I-Rule";
+        list.push({ fromId: req.id,      toId: rule.ruleId,            color: isI ? COL.irule.dot : COL.vrule.dot });
+        list.push({ fromId: rule.ruleId, toId: `swrl-${rule.ruleId}`,  color: COL.swrl.dot });
+      });
+    });
+    return list;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedArticleId, filteredReqs]);
+
+  const paths = useSvgLines(nodeRefsStore, edges, containerRef, zoom);
+  const zoomIn  = () => setZoom((z) => Math.min(z + 0.15, 1.6));
+  const zoomOut = () => setZoom((z) => Math.max(z - 0.15, 0.45));
+  const reset   = () => setZoom(1);
+
+  const COL_W = 220;
+  const GAP   = 52;
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      {/* Top bar */}
+      <div className="flex items-center justify-between gap-4 mb-4 flex-shrink-0 flex-wrap">
+        <div>
+          <h1 className="text-lg font-bold text-slate-800">
+            SWRL変換 パイプライン（M3 広告規制）— 条文 → ルール → SWRL
+          </h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            選択条文配下のすべての法令要件・推論ルール・SWRLコードの構造を可視化
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 bg-white border border-border rounded-lg shadow-sm px-1">
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={zoomOut}><ZoomOut className="w-3.5 h-3.5" /></Button>
+            <span className="text-[11px] font-mono text-slate-500 w-10 text-center">{Math.round(zoom * 100)}%</span>
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={zoomIn}><ZoomIn className="w-3.5 h-3.5" /></Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={reset}><RotateCcw className="w-3.5 h-3.5" /></Button>
+          </div>
+          <Button
+            variant="outline" size="sm"
+            className="text-xs gap-1.5 border-slate-300 hover:bg-slate-50"
+            disabled={exporting}
+            onClick={() => exportPipelinePdf(setExporting)}
+          >
+            {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
+            PDF出力（全条文）
+          </Button>
+        </div>
+      </div>
+
+      {/* Article selector */}
+      <div className="flex gap-1.5 flex-wrap mb-4 flex-shrink-0">
+        {M3_ARTICLES.map((art) => {
+          const reqCount  = M3_REQUIREMENTS.filter((r) => r.articleId === art.id).length;
+          const isSelected = art.id === selectedArticleId;
+          return (
+            <button
+              key={art.id}
+              onClick={() => setSelectedArticleId(art.id)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-all",
+                isSelected
+                  ? "bg-orange-600 border-orange-700 text-white shadow-sm"
+                  : "bg-white border-border text-slate-600 hover:border-orange-300 hover:text-orange-700",
+              )}
+            >
+              <span className="font-mono">{art.articleNumber}</span>
+              {reqCount > 0 && (
+                <span className={cn("ml-1.5 text-[9px] rounded-full px-1.5 py-0.5", isSelected ? "bg-white/20" : "bg-slate-100")}>
+                  {reqCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Summary bar */}
+      {article && (
+        <div className="mb-3 flex-shrink-0">
+          <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-2 flex items-center gap-3">
+            <span className="font-mono font-bold text-orange-700">{article.articleNumber}</span>
+            <span className="text-sm font-semibold text-orange-800">{article.title}</span>
+            <div className="ml-auto flex gap-3 text-[11px]">
+              <span className="font-semibold text-blue-600">{filteredReqs.length} 要件</span>
+              <span className="font-semibold text-teal-600">{iRules.length} I-Rules</span>
+              <span className="font-semibold text-red-600">{vRules.length} V-Rules</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pipeline canvas */}
+      <div className="flex-1 min-h-0 overflow-auto border border-border rounded-xl bg-gradient-to-b from-slate-50 to-white shadow-inner">
+        <div
+          className="origin-top-left transition-transform duration-200 ease-out"
+          style={{ transform: `scale(${zoom})`, minWidth: `${(COL_W + GAP) * 5}px` }}
+        >
+          {/* Col headers */}
+          <div
+            className="grid px-4 pt-4 pb-2"
+            style={{ gridTemplateColumns: `${COL_W}px ${GAP}px ${COL_W}px ${GAP}px ${COL_W}px ${GAP}px ${COL_W}px ${GAP}px ${COL_W}px` }}
+          >
+            <ColHeader icon={FileText} label="条文"       count={1}                   color="bg-orange-500" />
+            <div />
+            <ColHeader icon={Layers}   label="法令要件"   count={filteredReqs.length} color="bg-blue-500" />
+            <div />
+            <ColHeader icon={Shield}   label="I-Rules"   count={iRules.length}       color="bg-teal-500" />
+            <div />
+            <ColHeader icon={Shield}   label="V-Rules"   count={vRules.length}       color="bg-red-500" />
+            <div />
+            <ColHeader icon={Code2}    label="SWRLコード" count={filteredRules.length} color="bg-slate-700" />
+          </div>
+
+          {/* Nodes + SVG overlay */}
+          <div className="relative px-4 pb-6" ref={containerRef}>
+            <svg
+              className="absolute inset-0 pointer-events-none"
+              style={{ width: "100%", height: "100%", overflow: "visible" }}
+            >
+              {paths.map((p) => (
+                <path key={p.key} d={p.d} fill="none" stroke={p.color} strokeWidth={1.5} strokeOpacity={0.55} />
+              ))}
+            </svg>
+
+            <div
+              className="grid"
+              style={{ gridTemplateColumns: `${COL_W}px ${GAP}px ${COL_W}px ${GAP}px ${COL_W}px ${GAP}px ${COL_W}px ${GAP}px ${COL_W}px` }}
+            >
+              {/* Col 0: Article */}
+              <div className="flex flex-col gap-2 pr-2">
+                {article && (
+                  <NodeCard
+                    id={article.id} colorKey="article"
+                    title={article.articleNumber} sub={article.title} badge="条文"
+                    onRef={registerRef}
+                  />
                 )}
               </div>
-            ))}
+              <div className="flex items-center justify-center"><ArrowRight className="w-4 h-4 text-slate-300" /></div>
+
+              {/* Col 2: Requirements */}
+              <div className="flex flex-col gap-2 pr-2">
+                {filteredReqs.length === 0
+                  ? <div className="text-[11px] text-slate-400 italic p-3">要件なし</div>
+                  : filteredReqs.map((req) => (
+                      <NodeCard key={req.id} id={req.id} colorKey="req"
+                        title={req.requirementId} sub={req.title} badge="要件"
+                        onRef={registerRef}
+                      />
+                    ))}
+              </div>
+              <div className="flex items-center justify-center"><ArrowRight className="w-4 h-4 text-slate-300" /></div>
+
+              {/* Col 4: I-Rules */}
+              <div className="flex flex-col gap-2 pr-2">
+                {iRules.length === 0
+                  ? <div className="text-[11px] text-slate-400 italic p-3">I-Rulesなし</div>
+                  : iRules.map((rule) => (
+                      <NodeCard key={rule.ruleId} id={rule.ruleId} colorKey="irule"
+                        title={rule.ruleId} sub={rule.ruleName} badge="I-Rule"
+                        href="/m3/rules" onRef={registerRef}
+                      />
+                    ))}
+              </div>
+              <div />
+
+              {/* Col 6: V-Rules */}
+              <div className="flex flex-col gap-2 pr-2">
+                {vRules.length === 0
+                  ? <div className="text-[11px] text-slate-400 italic p-3">V-Rulesなし</div>
+                  : vRules.map((rule) => (
+                      <NodeCard key={rule.ruleId} id={rule.ruleId} colorKey="vrule"
+                        title={rule.ruleId} sub={rule.ruleName} badge={SEV_JP[rule.severity] ?? "—"}
+                        href="/m3/rules" onRef={registerRef}
+                      />
+                    ))}
+              </div>
+              <div className="flex items-center justify-center"><ArrowRight className="w-4 h-4 text-slate-300" /></div>
+
+              {/* Col 8: SWRL */}
+              <div className="flex flex-col gap-2">
+                {filteredRules.length === 0
+                  ? <div className="text-[11px] text-slate-400 italic p-3">SWRLなし</div>
+                  : filteredRules.map((rule) => (
+                      <NodeCard key={`swrl-${rule.ruleId}`} id={`swrl-${rule.ruleId}`} colorKey="swrl"
+                        title={rule.ruleId} sub={rule.ruleName} code={rule.ruleBody}
+                        onRef={registerRef}
+                      />
+                    ))}
+              </div>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
