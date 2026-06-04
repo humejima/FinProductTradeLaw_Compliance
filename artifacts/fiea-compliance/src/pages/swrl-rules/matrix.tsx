@@ -36,12 +36,11 @@ const RULE_SHORT: Record<string, string> = {
   "V-M1-01": "未経験×最高リスク", "V-M1-02": "未経験×仕組み商品",
   "V-M1-03": "元本保全×高リスク","V-M1-04": "高齢者×高リスク",
   "V-M1-05": "高齢者×複雑商品", "V-M1-06": "低資産×高リスク",
-  "V-M1-07": "低資産×複雑商品", "V-M2-01": "流動性不一致",
-  "V-M2-02": "複雑性不適合",   "V-M1-10": "総合違反",
+  "V-M1-07": "低資産×複雑商品", "V-M1-10": "総合違反",
 };
 
 const I_RULE_IDS = ["I-M1-01", "I-M1-02", "I-M1-03", "I-M1-04", "I-M1-05", "I-M1-06"] as const;
-const V_RULE_IDS = ["V-M1-01","V-M1-02","V-M1-03","V-M1-04","V-M1-05","V-M1-06","V-M1-07","V-M2-01","V-M2-02","V-M1-10"] as const;
+const V_RULE_IDS = ["V-M1-01","V-M1-02","V-M1-03","V-M1-04","V-M1-05","V-M1-06","V-M1-07","V-M1-10"] as const;
 const ALL_RULE_IDS = [...I_RULE_IDS, ...V_RULE_IDS] as string[];
 
 // ── Component ──────────────────────────────────────────────────────────────────
@@ -164,7 +163,7 @@ export default function SwrlMatrix() {
         <CardHeader className="px-4 py-2.5 border-b border-border bg-slate-50 flex-row items-center gap-2">
           <BookOpen className="w-3.5 h-3.5 text-slate-500" />
           <span className="text-xs font-semibold text-slate-700">
-            法令要件（6件）× SWRLルール（I×6 + V×10 = 16列）
+            法令要件（6件）× SWRLルール（I×6 + V×8 = 14列）
           </span>
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
@@ -188,7 +187,7 @@ export default function SwrlMatrix() {
                     colSpan={V_RULE_IDS.length}
                     className="px-3 py-1.5 text-center text-[10px] font-bold tracking-wider text-red-300 bg-red-950"
                   >
-                    V-Rules — 違反検知ルール（10件）
+                    V-Rules — 違反検知ルール（8件）
                   </th>
                 </tr>
                 {/* Individual rule column headers */}
