@@ -526,6 +526,13 @@ export default function Layout({ children }: LayoutProps) {
                 <SectionItem key={item.id} item={item} />
               ))}
             </div>
+            {activeM === "M2" && (
+              <div className="mx-2 mt-2 px-2.5 py-1.5 rounded-md bg-blue-50 border border-blue-200 flex items-center gap-1.5">
+                <span className="text-[9px] leading-tight text-blue-600 font-semibold">
+                  オントロジーはM1共通
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Docs: Manual + Design + Screen Flow */}
