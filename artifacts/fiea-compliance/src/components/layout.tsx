@@ -90,6 +90,18 @@ const M2_MAIN_MENU: NavItem[] = [
 
 const M2_ADMIN_MENU: NavItem[] = [
   {
+    id: "m2-law",
+    name: "法令要件\u2192SWRL生成（M2）",
+    href: "/m2/law",
+    icon: FileText,
+    children: [
+      { name: "法令ダッシュ", href: "/m2/law", star: true },
+      { name: "条文取込", href: "/m2/articles" },
+      { name: "法令要件とSWRLルールマッピング", href: "/m2/requirements", star: true },
+      { name: "SWRLルール生成", href: "/m2/swrl-workbench", star: true },
+    ],
+  },
+  {
     id: "m2-rules",
     name: "SWRLルール（M2）",
     href: "/m2/rules",
@@ -265,6 +277,10 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/violations": "説明義務違反一覧（V-08/V-09）",
   "/m2/rules": "SWRLルール詳細（V-08/V-09）",
   "/m2/audit": "第40条の2 監査レポート",
+  "/m2/law": "法令ダッシュボード（M2）",
+  "/m2/articles": "条文取込（M2）",
+  "/m2/requirements": "法令要件とSWRLルールマッピング（M2）",
+  "/m2/swrl-workbench": "SWRLルール生成（M2）",
 };
 
 function isChildActive(href: string, location: string): boolean {
