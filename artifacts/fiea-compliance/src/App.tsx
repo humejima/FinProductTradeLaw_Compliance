@@ -80,6 +80,11 @@ import M2OntologyMap from "@/pages/m2/ontology/map";
 import M2OntologyManagement from "@/pages/m2/ontology/management";
 import M2FiboView from "@/pages/m2/ontology/fibo";
 import M2GraphDB from "@/pages/m2/ontology/graph";
+import M2Alerts from "@/pages/m2/alerts";
+import M2AuditTrail from "@/pages/m2/audit-trail";
+import M2Exceptions from "@/pages/m2/exceptions";
+import M2Corrections from "@/pages/m2/corrections";
+import M2Cases from "@/pages/m2/cases";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -170,6 +175,11 @@ function Router() {
         <Route path="/m2/ontology/management" component={M2OntologyManagement} />
         <Route path="/m2/ontology/fibo" component={M2FiboView} />
         <Route path="/m2/ontology/graph" component={M2GraphDB} />
+        <Route path="/m2/alerts" component={M2Alerts} />
+        <Route path="/m2/audit-trail" component={M2AuditTrail} />
+        <Route path="/m2/exceptions" component={M2Exceptions} />
+        <Route path="/m2/corrections" component={M2Corrections} />
+        <Route path="/m2/cases" component={M2Cases} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />
