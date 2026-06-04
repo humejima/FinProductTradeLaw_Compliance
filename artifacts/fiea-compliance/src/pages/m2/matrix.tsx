@@ -10,14 +10,15 @@ const REQUIREMENTS = [
   { reqId: "Req-M2-01", short: "説明記録の作成・保存",          article: "第40条の2",    articleColor: "border-violet-300 bg-violet-50 text-violet-800", ruleIds: ["V-M2-01"] },
   { reqId: "Req-M2-02", short: "契約締結前書面の交付",          article: "第37条の3",    articleColor: "border-blue-300 bg-blue-50 text-blue-800",        ruleIds: ["V-M2-01"] },
   { reqId: "Req-M2-03", short: "知識レベルに応じた適切な説明",  article: "第40条の2",    articleColor: "border-violet-300 bg-violet-50 text-violet-800", ruleIds: ["V-M2-02"] },
-  { reqId: "Req-M2-04", short: "高齢顧客理解度確認",            article: "内閣府令117条", articleColor: "border-amber-300 bg-amber-50 text-amber-800",    ruleIds: ["V-M2-02"] },
+  { reqId: "Req-M2-04", short: "高齢顧客理解度確認",            article: "内閣府令117条", articleColor: "border-amber-300 bg-amber-50 text-amber-800",    ruleIds: ["V-M2-04"] },
   { reqId: "Req-M2-05", short: "家族同席推奨",                  article: "内閣府令117条", articleColor: "border-amber-300 bg-amber-50 text-amber-800",    ruleIds: ["V-M2-03"] },
 ];
 
 const V_RULES = [
-  { ruleId: "V-M2-01", short: "説明記録なし→ExplanationDeficiency", severity: "High",   status: "確定済",   severityCls: "bg-orange-100 text-orange-700 border-orange-200" },
-  { ruleId: "V-M2-02", short: "低知識×複雑商品→Enhanced説明必要",    severity: "Medium", status: "確定済",   severityCls: "bg-amber-100 text-amber-700 border-amber-200" },
-  { ruleId: "V-M2-03", short: "高齢者×家族同席なし→FamilyPresence", severity: "Low",    status: "ドラフト", severityCls: "bg-slate-100 text-slate-600 border-slate-200" },
+  { ruleId: "V-M2-01", short: "説明記録なし→ExplanationDeficiency",       severity: "High",   status: "確定済",   severityCls: "bg-orange-100 text-orange-700 border-orange-200" },
+  { ruleId: "V-M2-02", short: "低知識×複雑商品→Enhanced説明必要",           severity: "Medium", status: "確定済",   severityCls: "bg-amber-100 text-amber-700 border-amber-200" },
+  { ruleId: "V-M2-03", short: "高齢者×家族同席なし→FamilyPresence",        severity: "Low",    status: "ドラフト", severityCls: "bg-slate-100 text-slate-600 border-slate-200" },
+  { ruleId: "V-M2-04", short: "高齢顧客×複雑商品×理解度確認未実施→Check", severity: "High",   status: "確定済",   severityCls: "bg-orange-100 text-orange-700 border-orange-200" },
 ];
 
 // ── Coverage stats ─────────────────────────────────────────────────────────────
@@ -59,7 +60,7 @@ export default function M2Matrix() {
             <h1 className="text-xl font-bold text-foreground">法令要件 × SWRLルール 対応マトリクス（M2）</h1>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Req-M2-01〜005（縦軸）× V-M2-01/V-M2-02/V-10（横軸）の対応関係を可視化
+            Req-M2-01〜05（縦軸）× V-M2-01/V-M2-02/V-M2-03/V-M2-04（横軸）の対応関係を可視化
           </p>
         </div>
         <Link href="/m2/pipeline" className="inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-800 border border-indigo-200 bg-indigo-50 rounded-full px-3 py-1.5 whitespace-nowrap flex-shrink-0">
@@ -103,7 +104,7 @@ export default function M2Matrix() {
         </div>
         <div className="flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-          <span>V-10はドラフト（未確定）</span>
+          <span>V-M2-03はドラフト（未確定）</span>
         </div>
       </div>
 
