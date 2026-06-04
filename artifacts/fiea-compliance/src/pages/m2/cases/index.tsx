@@ -10,7 +10,7 @@ const MOCK_CASES = [
     title: "V-08 連続違反（説明記録未作成 3件）",
     violations: ["VIO-M2-001", "VIO-M2-002", "VIO-M2-003"],
     customer: "田中 太郎",
-    rules: ["V-08"],
+    rules: ["V-M2-01"],
     openedAt: "2026-05-15",
     status: "対応中",
     priority: "高",
@@ -22,7 +22,7 @@ const MOCK_CASES = [
     title: "V-09 高齢顧客・複雑商品説明不十分",
     violations: ["VIO-M2-006", "VIO-M2-009"],
     customer: "鈴木 花子",
-    rules: ["V-09"],
+    rules: ["V-M2-02"],
     openedAt: "2026-05-20",
     status: "審査中",
     priority: "中",
@@ -34,7 +34,7 @@ const MOCK_CASES = [
     title: "V-08/V-09 複合違反案件",
     violations: ["VIO-M2-004", "VIO-M2-007"],
     customer: "小林 三郎",
-    rules: ["V-08", "V-09"],
+    rules: ["V-M2-01", "V-M2-02"],
     openedAt: "2026-06-01",
     status: "完了",
     priority: "低",
@@ -132,7 +132,7 @@ export default function M2Cases() {
                     <span>顧客: {c.customer}</span>
                     <span>担当: {c.assignee}</span>
                     <span className="flex items-center gap-1">
-                      {c.rules.includes("V-08")
+                      {c.rules.includes("V-M2-01")
                         ? <FileX className="w-3 h-3 text-red-400" />
                         : <AlertTriangle className="w-3 h-3 text-amber-400" />}
                       関連違反: {c.violations.join(", ")}

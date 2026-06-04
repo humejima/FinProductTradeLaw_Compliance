@@ -175,14 +175,14 @@ const PRED_JP: Record<string, PFn> = {
   violationSeverity:                 ([, v])  => `深刻度を「${VALUE_JP[v] ?? v}」に設定`,
   requiredAction:                    ([, v])  => `対応アクションを「${VALUE_JP[v] ?? v}」に設定`,
   // I-Rule 推論済みクラス（body で参照）
-  ElderlyCustomerAccountHolder:      ([v]) => `${v} が高齢口座保有者クラスに属する（→ I-01で推論済、75歳以上）`,
-  LowAssetAccountHolder:             ([v]) => `${v} が低資産口座保有者クラスに属する（→ I-02で推論済、300万円未満）`,
-  LowDerivativeExperienceAccountHolder:([v]) => `${v} がデリバティブ系未経験者クラスに属する（→ I-03で推論済）`,
-  LowStructuredExpAccountHolder:     ([v]) => `${v} が仕組み商品系未経験者クラスに属する（→ I-03で推論済）`,
-  CapitalPreservationAccountHolder:  ([v]) => `${v} が元本保全重視口座保有者クラスに属する（→ I-04で推論済）`,
-  HighRiskInstrument:                ([v]) => `${v} が高リスク商品クラスに属する（→ I-05で推論済、G4以上）`,
-  UltraHighRiskInstrument:           ([v]) => `${v} が最高リスク商品クラスに属する（→ I-05で推論済、G5）`,
-  ComplexFinancialInstrument:        ([v]) => `${v} が複雑性高商品クラスに属する（→ I-06で推論済）`,
+  ElderlyCustomerAccountHolder:      ([v]) => `${v} が高齢口座保有者クラスに属する（→ I-M1-01で推論済、75歳以上）`,
+  LowAssetAccountHolder:             ([v]) => `${v} が低資産口座保有者クラスに属する（→ I-M1-02で推論済、300万円未満）`,
+  LowDerivativeExperienceAccountHolder:([v]) => `${v} がデリバティブ系未経験者クラスに属する（→ I-M1-03で推論済）`,
+  LowStructuredExpAccountHolder:     ([v]) => `${v} が仕組み商品系未経験者クラスに属する（→ I-M1-03で推論済）`,
+  CapitalPreservationAccountHolder:  ([v]) => `${v} が元本保全重視口座保有者クラスに属する（→ I-M1-04で推論済）`,
+  HighRiskInstrument:                ([v]) => `${v} が高リスク商品クラスに属する（→ I-M1-05で推論済、G4以上）`,
+  UltraHighRiskInstrument:           ([v]) => `${v} が最高リスク商品クラスに属する（→ I-M1-05で推論済、G5）`,
+  ComplexFinancialInstrument:        ([v]) => `${v} が複雑性高商品クラスに属する（→ I-M1-06で推論済）`,
   // Head クラス（結論）
   SuitabilityViolation:              ([v]) => `適合性違反オブジェクト ${v} を生成する`,
   ComplianceAlert:                   ([v]) => `コンプライアンスアラートオブジェクト ${v} を同時生成する`,
@@ -290,7 +290,7 @@ const RULE_LINEAGE: Record<string, {
   approvedAt: string;
   changeLog: { date: string; author: string; change: string }[];
 }> = {
-  "V-01": {
+  "V-M1-01": {
     articles: [
       { id: "art-40",  number: "第40条 第1号", title: "適合性原則（知識・経験・財産状況）" },
     ],

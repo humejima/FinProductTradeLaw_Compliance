@@ -43,23 +43,23 @@ const FIBO_CLASSES = [
 
 /* ─────────────────────────── SWRL Rules ─────────────────────────── */
 const INFERENCE_RULES = [
-  { id: "I-01", kind: "I", title: "高齢顧客フラグ生成", severity: "", cond: "顧客年齢 ≥ 75 → ElderlyCustomer フラグ", article: "内閣府令117条" },
-  { id: "I-02", kind: "I", title: "デリバティブ未経験フラグ", severity: "", cond: "経験なし ∧ 商品種別=Derivative → NoDerivativeExp フラグ", article: "金商法第40条" },
-  { id: "I-03", kind: "I", title: "資産不足フラグ", severity: "", cond: "年収/資産 < 商品リスクしきい値 → AssetInsufficient フラグ", article: "金商法第40条" },
-  { id: "I-04", kind: "I", title: "説明未実施フラグ", severity: "", cond: "explanationProvided = false → NoExplanation フラグ", article: "金商法第37条" },
-  { id: "I-05", kind: "I", title: "短期重複勧誘フラグ", severity: "", cond: "同一顧客 30日以内 2件以上 → FrequentSolicitation フラグ", article: "金商法第38条" },
-  { id: "I-06", kind: "I", title: "高リスク商品フラグ", severity: "", cond: "riskGrade ≥ 4 → HighRisk フラグ", article: "金商法第40条" },
+  { id: "I-M1-01", kind: "I", title: "高齢顧客フラグ生成", severity: "", cond: "顧客年齢 ≥ 75 → ElderlyCustomer フラグ", article: "内閣府令117条" },
+  { id: "I-M1-02", kind: "I", title: "デリバティブ未経験フラグ", severity: "", cond: "経験なし ∧ 商品種別=Derivative → NoDerivativeExp フラグ", article: "金商法第40条" },
+  { id: "I-M1-03", kind: "I", title: "資産不足フラグ", severity: "", cond: "年収/資産 < 商品リスクしきい値 → AssetInsufficient フラグ", article: "金商法第40条" },
+  { id: "I-M1-04", kind: "I", title: "説明未実施フラグ", severity: "", cond: "explanationProvided = false → NoExplanation フラグ", article: "金商法第37条" },
+  { id: "I-M1-05", kind: "I", title: "短期重複勧誘フラグ", severity: "", cond: "同一顧客 30日以内 2件以上 → FrequentSolicitation フラグ", article: "金商法第38条" },
+  { id: "I-M1-06", kind: "I", title: "高リスク商品フラグ", severity: "", cond: "riskGrade ≥ 4 → HighRisk フラグ", article: "金商法第40条" },
   { id: "I-07", kind: "I", title: "暗号資産関連フラグ", severity: "", cond: "商品カテゴリ = CryptoAsset → CryptoFlag フラグ", article: "金商法第40条の2" },
-  { id: "V-01", kind: "V", title: "適合性欠如（基本）", severity: "high", cond: "リスク許容度 < 商品リスクグレード", article: "金商法第40条" },
-  { id: "V-02", kind: "V", title: "投資経験不足", severity: "medium", cond: "NoDerivativeExp ∧ 商品=Derivative", article: "金商法第40条" },
-  { id: "V-03", kind: "V", title: "資産基準未達", severity: "high", cond: "AssetInsufficient ∧ HighRisk", article: "金商法第40条" },
-  { id: "V-04", kind: "V", title: "高齢顧客特則違反", severity: "critical", cond: "ElderlyCustomer ∧ HighRisk ∧ NoExplanation", article: "内閣府令117条" },
-  { id: "V-05", kind: "V", title: "重大適合性違反", severity: "critical", cond: "V-01 ∧ V-02 ∧ V-03 複合", article: "金商法第40条" },
-  { id: "V-06", kind: "V", title: "説明義務違反", severity: "medium", cond: "NoExplanation ∧ 交付文書未実施", article: "金商法第37条" },
-  { id: "V-07", kind: "V", title: "書面交付義務違反", severity: "medium", cond: "documentProvided = false ∧ Contract確定", article: "金商法第37条の3" },
-  { id: "V-08", kind: "V", title: "不招請勧誘", severity: "high", cond: "solicitationRequested = false ∧ 商品=Derivative", article: "金商法第38条" },
-  { id: "V-09", kind: "V", title: "再勧誘禁止違反", severity: "high", cond: "FrequentSolicitation ∧ 断り記録あり", article: "金商法第38条" },
-  { id: "V-10", kind: "V", title: "暗号資産適合性違反", severity: "critical", cond: "CryptoFlag ∧ 特別なリスク説明未実施", article: "金商法第40条の2" },
+  { id: "V-M1-01", kind: "V", title: "適合性欠如（基本）", severity: "high", cond: "リスク許容度 < 商品リスクグレード", article: "金商法第40条" },
+  { id: "V-M1-02", kind: "V", title: "投資経験不足", severity: "medium", cond: "NoDerivativeExp ∧ 商品=Derivative", article: "金商法第40条" },
+  { id: "V-M1-03", kind: "V", title: "資産基準未達", severity: "high", cond: "AssetInsufficient ∧ HighRisk", article: "金商法第40条" },
+  { id: "V-M1-04", kind: "V", title: "高齢顧客特則違反", severity: "critical", cond: "ElderlyCustomer ∧ HighRisk ∧ NoExplanation", article: "内閣府令117条" },
+  { id: "V-M1-05", kind: "V", title: "重大適合性違反", severity: "critical", cond: "V-M1-01 ∧ V-M1-02 ∧ V-M1-03 複合", article: "金商法第40条" },
+  { id: "V-M1-06", kind: "V", title: "説明義務違反", severity: "medium", cond: "NoExplanation ∧ 交付文書未実施", article: "金商法第37条" },
+  { id: "V-M1-07", kind: "V", title: "書面交付義務違反", severity: "medium", cond: "documentProvided = false ∧ Contract確定", article: "金商法第37条の3" },
+  { id: "V-M2-01", kind: "V", title: "不招請勧誘", severity: "high", cond: "solicitationRequested = false ∧ 商品=Derivative", article: "金商法第38条" },
+  { id: "V-M2-02", kind: "V", title: "再勧誘禁止違反", severity: "high", cond: "FrequentSolicitation ∧ 断り記録あり", article: "金商法第38条" },
+  { id: "V-M1-10", kind: "V", title: "暗号資産適合性違反", severity: "critical", cond: "CryptoFlag ∧ 特別なリスク説明未実施", article: "金商法第40条の2" },
 ];
 
 /* ─────────────────────────── API Endpoints ─────────────────────────── */
@@ -613,7 +613,7 @@ function MiniScreenSVG({ kind, c }: { kind: string; c: string }) {
           <rect key={col} x={10+col*36} y={18} width={32} height={14} rx={2}
             fill={col===0 ? "#e2e8f0" : c} opacity={col===0 ? 0.4 : 0.45} />
         ))}
-        {["","V-01","V-02","V-03","V-04"].map((v, i) => (
+        {["","V-M1-01","V-M1-02","V-M1-03","V-M1-04"].map((v, i) => (
           <text key={i} x={26+i*36} y={28} textAnchor="middle" fontSize={6.5}
             fill={i===0?"#94a3b8":"white"} fontWeight="600">{v}</text>
         ))}

@@ -43,8 +43,8 @@ export default function M2Audit() {
   const withRecord = expList.filter((r) => r.hasExplanationRecord).length;
   const docDelivered = expList.filter((r) => r.documentDelivered === true).length;
   const comprehension = expList.filter((r) => r.comprehensionConfirmed === true).length;
-  const v08Open = vioList.filter((v) => v.ruleId === "V-08" && v.status !== "Resolved").length;
-  const v09Open = vioList.filter((v) => v.ruleId === "V-09" && v.status !== "Resolved").length;
+  const v08Open = vioList.filter((v) => v.ruleId === "V-M2-01" && v.status !== "Resolved").length;
+  const v09Open = vioList.filter((v) => v.ruleId === "V-M2-02" && v.status !== "Resolved").length;
 
   const ARTICLES = [
     {
@@ -139,7 +139,7 @@ export default function M2Audit() {
           <table className="w-full text-[12px]">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200">
-                {["月", "勧誘件数", "説明記録率（第40条の2）", "書面交付率（第37条の3）", "理解確認率（府令117条）", "V-08", "V-09"].map((h) => (
+                {["月", "勧誘件数", "説明記録率（第40条の2）", "書面交付率（第37条の3）", "理解確認率（府令117条）", "V-M2-01", "V-M2-02"].map((h) => (
                   <th key={h} className="px-4 py-2.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">{h}</th>
                 ))}
               </tr>

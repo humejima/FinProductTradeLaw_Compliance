@@ -24,7 +24,7 @@ export default function M3Corrections() {
           是正措置（M3 広告規制）
         </h1>
         <p className="text-muted-foreground text-sm">
-          広告規制違反（V-A01〜V-A12）の是正アクション管理 ／ 金商法 第37条・第38条・内閣府令70〜73条
+          広告規制違反（V-M3-01〜V-M3-12）の是正アクション管理 ／ 金商法 第37条・第38条・内閣府令70〜73条
         </p>
       </div>
 

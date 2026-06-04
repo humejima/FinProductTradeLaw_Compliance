@@ -29,7 +29,7 @@ const DIFF_DATA: DiffEntry[] = [
     localName: "fsa:ComplexDerivativeProduct",
     japaneseLabel: "複合デリバティブ商品",
     fiboModule: "fsa",
-    note: "REQ-M1-005 対応のため fibo-fbc-fi-fi:Security から派生",
+    note: "Req-M1-05 対応のため fibo-fbc-fi-fi:Security から派生",
   },
   {
     kind: "modified",

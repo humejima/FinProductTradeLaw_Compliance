@@ -15,7 +15,7 @@ const ARTICLES = [
     requirements: 3,
     rules: 1,
     desc: "金融商品取引契約の締結前に、顧客に対して重要事項（リスク・手数料・元本割れ等）を記載した書面を交付する義務。電子交付も可。",
-    violations: ["V-08"],
+    violations: ["V-M2-01"],
   },
   {
     id: "art-40-2",
@@ -28,7 +28,7 @@ const ARTICLES = [
     requirements: 5,
     rules: 2,
     desc: "顧客の知識・経験・財産状況・投資目的に照らして、理解されるために必要な方法及び程度による説明義務。適合性原則の特則。",
-    violations: ["V-08", "V-09"],
+    violations: ["V-M2-01", "V-M2-02"],
   },
   {
     id: "art-cabinet-117",
@@ -41,7 +41,7 @@ const ARTICLES = [
     requirements: 4,
     rules: 1,
     desc: "70歳以上高齢顧客への複雑な金融商品の勧誘時、理解度確認・家族同席推奨・複数回説明等の追加措置義務。",
-    violations: ["V-09"],
+    violations: ["V-M2-02"],
   },
 ];
 

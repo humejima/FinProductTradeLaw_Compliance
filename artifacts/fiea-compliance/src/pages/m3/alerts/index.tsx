@@ -23,7 +23,7 @@ export default function M3Alerts() {
           アラート管理（M3 広告規制）
         </h1>
         <p className="text-muted-foreground text-sm">
-          V-A01〜V-A12 広告規制違反の即時対応アラート ／ 金商法 第37条・第38条・内閣府令70〜73条
+          V-M3-01〜V-M3-12 広告規制違反の即時対応アラート ／ 金商法 第37条・第38条・内閣府令70〜73条
         </p>
       </div>
 
@@ -88,7 +88,7 @@ export default function M3Alerts() {
       <div className="flex gap-3 text-sm">
         <Link href="/m3/violations">
           <span className="flex items-center gap-1 text-primary hover:underline cursor-pointer">
-            違反一覧（V-A01〜V-A12）<ArrowRight className="w-3 h-3" />
+            違反一覧（V-M3-01〜V-M3-12）<ArrowRight className="w-3 h-3" />
           </span>
         </Link>
         <Link href="/m3/corrections">

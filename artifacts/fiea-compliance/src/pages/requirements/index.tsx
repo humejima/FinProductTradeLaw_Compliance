@@ -9,27 +9,27 @@ import { cn } from "@/lib/utils";
 // ── M1要件ごとのトリガー条件・FIBOクラス参照 (静的補足データ) ─────────────────
 
 const REQ_DETAIL: Record<string, { condition: string; fibo: string }> = {
-  "REQ-M1-001": {
+  "Req-M1-01": {
     condition: "CustomerAccountHolder の ageBand / financialAssetBand / knowledgeLevel / riskToleranceBand / investmentObjective が未記録または不正値の場合",
     fibo: "fibo-fbc-fct-fse:CustomerAccountHolder / fsa:ageBand / fsa:knowledgeLevel",
   },
-  "REQ-M1-002": {
+  "Req-M1-02": {
     condition: "FinancialInstrument の riskGrade / complexityLevel / liquidityLevel が未設定または範囲外の場合",
     fibo: "fibo-fbc-fi-fi:FinancialInstrument / fsa:ProductRiskGrade / fsa:complexityLevel",
   },
-  "REQ-M1-003": {
+  "Req-M1-03": {
     condition: "ElderlyCustomerAccountHolder（age ≥ 75）が複雑性高商品 (ComplexFinancialInstrument) に勧誘される場合",
     fibo: "fsa:ElderlyCustomerAccountHolder / fibo-fbc-fi-fi:ComplexFinancialInstrument / fsa:SolicitationRecord",
   },
-  "REQ-M1-004": {
+  "Req-M1-04": {
     condition: "SolicitationRecord が存在するが、対応する ExplanationRecord が存在しない場合",
     fibo: "fsa:ExplanationRecord / fsa:SolicitationRecord",
   },
-  "REQ-M1-005": {
+  "Req-M1-05": {
     condition: "knowledgeLevel = KnowledgeLow ∧ ComplexFinancialInstrument ∧ explanationLevel = ExplanationStandard",
     fibo: "fsa:knowledgeLevel / fibo-fbc-fi-fi:ComplexFinancialInstrument / fsa:ExplanationRecord.explanationLevel",
   },
-  "REQ-M1-006": {
+  "Req-M1-06": {
     condition: "SolicitationRecord の顧客属性と商品リスクが不一致の場合（適合性スコアが閾値未満）",
     fibo: "fsa:SolicitationRecord / fsa:SuitabilityViolation / fsa:ComplianceAlert",
   },

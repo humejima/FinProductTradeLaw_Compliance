@@ -17,9 +17,9 @@ const RULE_SUMMARY = [
   { id: "I-M2-01", type: "I-Rule", label: "低知識顧客判定",           active: true },
   { id: "I-M2-02", type: "I-Rule", label: "複雑商品判定（FIBO参照）", active: true },
   { id: "I-M2-03", type: "I-Rule", label: "高齢顧客判定（age≥70）",   active: true },
-  { id: "V-08",    type: "V-Rule", label: "説明記録なし → ExplanationDeficiency", active: true },
-  { id: "V-09",    type: "V-Rule", label: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired", active: true },
-  { id: "V-10",    type: "V-Rule", label: "高齢者×家族同席なし（⚠️ ドラフト）", active: false },
+  { id: "V-M2-01",    type: "V-Rule", label: "説明記録なし → ExplanationDeficiency", active: true },
+  { id: "V-M2-02",    type: "V-Rule", label: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired", active: true },
+  { id: "V-M2-03",    type: "V-Rule", label: "高齢者×家族同席なし（⚠️ ドラフト）", active: false },
 ];
 
 export default function M2InferenceManagement() {

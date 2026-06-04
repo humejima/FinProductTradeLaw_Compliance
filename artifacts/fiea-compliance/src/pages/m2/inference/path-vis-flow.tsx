@@ -53,7 +53,7 @@ hasExplanationLevel(?e, :Standard)
 const JSON_LD_TEXT = `{
   "@context": "https://fibo.spec.edmcouncil.org/",
   "@type": "fsa:ExplanationDeficiency",
-  "fsa:ruleId": "V-08",
+  "fsa:ruleId": "V-M2-01",
   "fsa:severity": "High",
   "fsa:firedAt": "2026-06-04T15:00:01Z",
   "fsa:customer": "fsa:C-009234",
@@ -296,7 +296,7 @@ export default function M2PathVisFlow() {
             {nlTab === "swrl" && (
               <div>
                 <div className="text-[10px] font-semibold text-slate-600 mb-2">V-08 完全 SWRL ルール定義</div>
-                <pre className="text-[10px] font-mono text-slate-800 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap leading-relaxed border border-slate-100">{`Rule V-08 (REQ-M2-001 + REQ-M2-002 / v1.2):
+                <pre className="text-[10px] font-mono text-slate-800 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap leading-relaxed border border-slate-100">{`Rule V-M2-01 (Req-M2-01 + Req-M2-02 / v1.2):
   fsa:SolicitationRecord(?sr)
   ∧ fsa:hasSolicitationStatus(?sr, :Solicited)
   ∧ NOT fsa:hasExplanationRecord(?sr, ?er)

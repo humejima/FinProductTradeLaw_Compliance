@@ -19,13 +19,13 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const RULE_META: Record<string, { label: string; article: string; color: string }> = {
-  "V-08": {
-    label: "V-08 説明記録なし",
+  "V-M2-01": {
+    label: "V-M2-01 説明記録なし",
     article: "第40条の2 / 第37条の3",
     color: "bg-red-50 border-red-300",
   },
-  "V-09": {
-    label: "V-09 説明不十分",
+  "V-M2-02": {
+    label: "V-M2-02 説明不十分",
     article: "第40条の2 / 内閣府令117条",
     color: "bg-amber-50 border-amber-300",
   },
@@ -34,8 +34,8 @@ const RULE_META: Record<string, { label: string; article: string; color: string 
 export default function M2Violations() {
   const { data = [], isLoading } = useListM2Violations();
 
-  const v08 = data.filter((v) => v.ruleId === "V-08");
-  const v09 = data.filter((v) => v.ruleId === "V-09");
+  const v08 = data.filter((v) => v.ruleId === "V-M2-01");
+  const v09 = data.filter((v) => v.ruleId === "V-M2-02");
 
   return (
     <div className="space-y-5">
@@ -46,8 +46,8 @@ export default function M2Violations() {
 
       {/* Summary badges */}
       <div className="flex gap-3">
-        {["V-08", "V-09"].map((rule) => {
-          const items = rule === "V-08" ? v08 : v09;
+        {["V-M2-01", "V-M2-02"].map((rule) => {
+          const items = rule === "V-M2-01" ? v08 : v09;
           const meta = RULE_META[rule];
           const open = items.filter((v) => v.status !== "Resolved").length;
           return (
@@ -73,7 +73,7 @@ export default function M2Violations() {
         ) : data.length === 0 ? (
           <div className="p-10 text-center text-slate-400 text-sm flex flex-col items-center gap-2">
             <FileX className="w-8 h-8 text-slate-200" />
-            説明義務違反（V-08/V-09）は検出されていません
+            説明義務違反（V-M2-01/V-09）は検出されていません
           </div>
         ) : (
           <div className="overflow-x-auto">

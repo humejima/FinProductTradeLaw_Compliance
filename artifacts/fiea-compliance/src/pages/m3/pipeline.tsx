@@ -22,15 +22,15 @@ const M3_ARTICLES = [
 ];
 
 const M3_REQUIREMENTS = [
-  { id: "req-a01", requirementId: "REQ-A01", articleId: "ART-37",   title: "広告審査承認義務",              ruleIds: ["I-A01", "V-A01"] },
-  { id: "req-a02", requirementId: "REQ-A02", articleId: "ART-37-2", title: "禁止表現の使用禁止",             ruleIds: ["V-A02", "V-A11"] },
-  { id: "req-a03", requirementId: "REQ-A03", articleId: "CAB-72",   title: "費用・手数料の表示義務",          ruleIds: ["I-A01", "V-A03", "V-A08"] },
-  { id: "req-a04", requirementId: "REQ-A04", articleId: "CAB-71",   title: "リスク表示義務",                 ruleIds: ["I-A04", "V-A04", "V-A07"] },
-  { id: "req-a05", requirementId: "REQ-A05", articleId: "CAB-73",   title: "過去実績表示の基準",             ruleIds: ["I-A02", "V-A05", "V-A12"] },
-  { id: "req-a06", requirementId: "REQ-A06", articleId: "CAB-70",   title: "SNS広告の審査証跡保存義務",       ruleIds: ["I-A03", "V-A06"] },
-  { id: "req-a07", requirementId: "REQ-A07", articleId: "CAB-70",   title: "電子広告の表示形式要件",          ruleIds: ["I-A05", "V-A10"] },
-  { id: "req-a08", requirementId: "REQ-A08", articleId: "ART-38",   title: "審査前広告の配信禁止",           ruleIds: ["V-A01"] },
-  { id: "req-a09", requirementId: "REQ-A09", articleId: "CAB-73",   title: "収益保証表現の禁止",             ruleIds: ["V-A11"] },
+  { id: "req-m3-01", requirementId: "Req-M3-01", articleId: "ART-37",   title: "広告審査承認義務",              ruleIds: ["I-M3-01", "V-M3-01"] },
+  { id: "req-m3-02", requirementId: "Req-M3-02", articleId: "ART-37-2", title: "禁止表現の使用禁止",             ruleIds: ["V-M3-02", "V-M3-11"] },
+  { id: "req-m3-03", requirementId: "Req-M3-03", articleId: "CAB-72",   title: "費用・手数料の表示義務",          ruleIds: ["I-M3-01", "V-M3-03", "V-M3-08"] },
+  { id: "req-m3-04", requirementId: "Req-M3-04", articleId: "CAB-71",   title: "リスク表示義務",                 ruleIds: ["I-M3-04", "V-M3-04", "V-M3-07"] },
+  { id: "req-m3-05", requirementId: "Req-M3-05", articleId: "CAB-73",   title: "過去実績表示の基準",             ruleIds: ["I-M3-02", "V-M3-05", "V-M3-12"] },
+  { id: "req-m3-06", requirementId: "Req-M3-06", articleId: "CAB-70",   title: "SNS広告の審査証跡保存義務",       ruleIds: ["I-M3-03", "V-M3-06"] },
+  { id: "req-m3-07", requirementId: "Req-M3-07", articleId: "CAB-70",   title: "電子広告の表示形式要件",          ruleIds: ["I-M3-05", "V-M3-10"] },
+  { id: "req-m3-08", requirementId: "Req-M3-08", articleId: "ART-38",   title: "審査前広告の配信禁止",           ruleIds: ["V-M3-01"] },
+  { id: "req-m3-09", requirementId: "Req-M3-09", articleId: "CAB-73",   title: "収益保証表現の禁止",             ruleIds: ["V-M3-11"] },
 ];
 
 // 全I-Rules / V-Rules（常時表示）
@@ -344,7 +344,7 @@ export default function M3Pipeline() {
             SWRL変換 パイプライン（M3 広告規制）— 条文 → ルール → SWRL
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            選択条文の要件に紐づくルールをハイライト表示 ／ I-A01〜I-A05 · V-A01〜V-A12 全件表示
+            選択条文の要件に紐づくルールをハイライト表示 ／ I-M3-01〜I-M3-05 · V-M3-01〜V-M3-12 全件表示
           </p>
         </div>
         <div className="flex items-center gap-2">

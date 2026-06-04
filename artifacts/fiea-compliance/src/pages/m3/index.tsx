@@ -106,7 +106,7 @@ export default function M3Dashboard() {
           広告規制ダッシュボード（M3）
         </h1>
         <p className="text-muted-foreground text-sm">
-          金商法 第37条・第38条・内閣府令70〜73条 ／ SWRL 17ルール（I-A01〜I-A05・V-A01〜V-A12）
+          金商法 第37条・第38条・内閣府令70〜73条 ／ SWRL 17ルール（I-M3-01〜I-M3-05・V-M3-01〜V-M3-12）
         </p>
       </div>
 
@@ -133,7 +133,7 @@ export default function M3Dashboard() {
             <Arrow />
             {/* 違反検知 */}
             <div className="flex flex-col gap-1.5 self-center">
-              <FlowNode icon={<ShieldAlert className="w-4 h-4" />} label="違反検知" sub="V-A01〜12" count={d?.violationCount} color="red" href="/m3/violations" />
+              <FlowNode icon={<ShieldAlert className="w-4 h-4" />} label="違反検知" sub="V-M3-01〜12" count={d?.violationCount} color="red" href="/m3/violations" />
               <div className="flex gap-1 justify-center">
                 <span className={cn("text-[9px] px-1.5 py-0.5 rounded-full border font-semibold", SEV_CLS["Critical"])}>
                   重大 {d?.criticalCount}
@@ -293,7 +293,7 @@ export default function M3Dashboard() {
             <div>
               <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider">中間推論（I-Rules）× 5</p>
               <div className="space-y-1.5">
-                {["I-A01: 広告審査要求判定", "I-A02: パフォーマンス表示審査強化", "I-A03: SNS規制強化対象", "I-A04: リスク表示義務レベル決定", "I-A05: 特定投資家向け簡略化適格"].map((r) => (
+                {["I-M3-01: 広告審査要求判定", "I-M3-02: パフォーマンス表示審査強化", "I-M3-03: SNS規制強化対象", "I-M3-04: リスク表示義務レベル決定", "I-M3-05: 特定投資家向け簡略化適格"].map((r) => (
                   <div key={r} className="flex items-center gap-2 text-xs text-slate-600 bg-violet-50 border border-violet-100 rounded px-2.5 py-1.5">
                     <Zap className="w-3 h-3 text-violet-400 shrink-0" />
                     <span className="font-mono font-semibold text-violet-700">{r.split(":")[0]}</span>
@@ -306,18 +306,18 @@ export default function M3Dashboard() {
               <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider">違反検出（V-Rules）× 12</p>
               <div className="space-y-1.5">
                 {[
-                  ["V-A01", "Critical", "審査未承認公開"],
-                  ["V-A02", "Critical", "禁止表現使用"],
-                  ["V-A03", "Critical", "手数料表示欠如"],
-                  ["V-A04", "Critical", "リスク表示欠如"],
-                  ["V-A05", "High", "過去実績免責文言なし"],
-                  ["V-A06", "High", "SNS審査証跡なし"],
-                  ["V-A07", "Critical", "高リスク一般向け推奨"],
-                  ["V-A08", "High", "手数料不一致"],
-                  ["V-A09", "High", "審査後無断修正"],
-                  ["V-A10", "Medium", "電子広告表示形式違反"],
-                  ["V-A11", "Critical", "収益率保証的表現"],
-                  ["V-A12", "High", "チェリーピッキング"],
+                  ["V-M3-01", "Critical", "審査未承認公開"],
+                  ["V-M3-02", "Critical", "禁止表現使用"],
+                  ["V-M3-03", "Critical", "手数料表示欠如"],
+                  ["V-M3-04", "Critical", "リスク表示欠如"],
+                  ["V-M3-05", "High", "過去実績免責文言なし"],
+                  ["V-M3-06", "High", "SNS審査証跡なし"],
+                  ["V-M3-07", "Critical", "高リスク一般向け推奨"],
+                  ["V-M3-08", "High", "手数料不一致"],
+                  ["V-M3-09", "High", "審査後無断修正"],
+                  ["V-M3-10", "Medium", "電子広告表示形式違反"],
+                  ["V-M3-11", "Critical", "収益率保証的表現"],
+                  ["V-M3-12", "High", "チェリーピッキング"],
                 ].map(([id, sev, name]) => (
                   <div key={id} className="flex items-center gap-2 text-xs bg-slate-50 border border-slate-100 rounded px-2.5 py-1">
                     <span className={cn("font-mono font-semibold w-12 shrink-0",

@@ -76,7 +76,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
       },
       evaluatedRules: [
         {
-          ruleId: "V-04",
+          ruleId: "V-M1-04",
           ruleName: "高齢者への複雑商品勧誘（内閣府令117条）",
           ruleType: "V-Rule",
           fired: true,
@@ -94,7 +94,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
           ],
         },
         {
-          ruleId: "V-05",
+          ruleId: "V-M1-05",
           ruleName: "高齢×低資産への最高リスク勧誘（複合）",
           ruleType: "V-Rule",
           fired: false,
@@ -126,7 +126,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
       },
       evaluatedRules: [
         {
-          ruleId: "V-04",
+          ruleId: "V-M1-04",
           ruleName: "高齢者への複雑商品勧誘（内閣府令117条）",
           ruleType: "V-Rule",
           fired: true,
@@ -144,7 +144,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
           ],
         },
         {
-          ruleId: "V-01",
+          ruleId: "V-M1-01",
           ruleName: "未経験者への最高リスク商品勧誘",
           ruleType: "V-Rule",
           fired: false,
@@ -158,7 +158,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
           skipReason: "fsa:LowDerivativeExperienceAccountHolder の条件不成立により評価中断",
         },
         {
-          ruleId: "V-05",
+          ruleId: "V-M1-05",
           ruleName: "高齢×低資産への最高リスク勧誘（複合）",
           ruleType: "V-Rule",
           fired: false,
@@ -187,7 +187,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
       },
       evaluatedRules: [
         {
-          ruleId: "V-06",
+          ruleId: "V-M1-06",
           ruleName: "リスク許容度超過商品の勧誘",
           ruleType: "V-Rule",
           fired: true,
@@ -225,7 +225,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
       },
       evaluatedRules: [
         {
-          ruleId: "V-09",
+          ruleId: "V-M2-02",
           ruleName: "低知識顧客×複雑商品への不十分な説明",
           ruleType: "V-Rule",
           fired: true,
@@ -245,7 +245,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
           ],
         },
         {
-          ruleId: "V-08",
+          ruleId: "V-M2-01",
           ruleName: "説明記録なし勧誘（説明義務違反）",
           ruleType: "V-Rule",
           fired: false,
@@ -283,7 +283,7 @@ const TRAIL_EVENTS: TrailEvent[] = [
     time: "2026-06-01 16:00",
     actor: "鈴木 次郎",
     action: "rule_updated",
-    target: "V-04",
+    target: "V-M1-04",
     detail: "SWRLルール: triggerCondition を更新",
     category: "変更",
     auditDetail: {

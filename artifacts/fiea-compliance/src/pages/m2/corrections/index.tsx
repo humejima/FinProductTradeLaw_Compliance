@@ -8,7 +8,7 @@ const MOCK_CORRECTIONS = [
   {
     id: "COR-M2-001",
     violation: "VIO-M2-008",
-    rule: "V-08",
+    rule: "V-M2-01",
     customer: "田中 太郎",
     product: "グローバル株式ファンドB",
     measure: "書面交付（第37条の3）・説明記録作成",
@@ -20,7 +20,7 @@ const MOCK_CORRECTIONS = [
   {
     id: "COR-M2-002",
     violation: "VIO-M2-006",
-    rule: "V-09",
+    rule: "V-M2-02",
     customer: "鈴木 花子",
     product: "仕組債C",
     measure: "追加説明実施・理解確認書再取得（府令117条）",
@@ -32,7 +32,7 @@ const MOCK_CORRECTIONS = [
   {
     id: "COR-M2-003",
     violation: "VIO-M2-004",
-    rule: "V-08",
+    rule: "V-M2-01",
     customer: "小林 三郎",
     product: "外貨建て保険D",
     measure: "説明記録遡及作成・コンプライアンス部確認",
@@ -116,7 +116,7 @@ export default function M2Corrections() {
                     <span className="font-semibold text-slate-700">商品:</span> {c.product}
                   </p>
                   <p className="text-sm text-slate-700 flex items-center gap-2">
-                    {c.rule === "V-08"
+                    {c.rule === "V-M2-01"
                       ? <FileCheck className="w-4 h-4 text-violet-500 shrink-0" />
                       : <BookOpen className="w-4 h-4 text-slate-500 shrink-0" />}
                     {c.measure}

@@ -1,1 +1,2 @@
 - [Neo4j FIBO Seed Architecture](neo4j-fibo-seed.md) — startup時に自動実行されるFIBO M1シード。Neo4j接続時のみ動作、フォールバックはin-memory。
+- [FIEA Rule ID Naming Convention](rule-id-convention.md) — M1/M2/M3の統一命名規則。IDを変えた場合はNeo4j再シードが必要（POST /api/m1/fibo/reseed）。

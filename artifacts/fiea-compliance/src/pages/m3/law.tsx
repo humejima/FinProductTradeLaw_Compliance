@@ -4,20 +4,20 @@ import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 
 const ARTICLES = [
-  { id: "ART-37",   no: "第37条",     title: "広告等の規制",               category: "広告規制", swrl: ["V-A01", "V-A02"], note: "金融商品取引業者等が行う広告等の表示方法・内容の基準を定める。" },
-  { id: "ART-37-2", no: "第37条の2", title: "断定的判断の提供の禁止",      category: "広告規制", swrl: ["V-A02", "V-A11"], note: "将来の収益に関する断定的判断の提供を禁止する。" },
-  { id: "ART-38",   no: "第38条",     title: "禁止行為",                    category: "禁止行為", swrl: ["V-A02", "V-A07", "V-A11"], note: "不招請勧誘・誇大広告・虚偽告知等の禁止行為を列挙する。" },
-  { id: "CAB-70",   no: "内閣府令70条", title: "広告等の表示の方法",         category: "府令", swrl: ["V-A01", "V-A03", "V-A06"], note: "広告表示の形式・サイズ・フォント等の要件。審査記録保存義務。" },
-  { id: "CAB-71",   no: "内閣府令71条", title: "リスク表示の基準",           category: "府令", swrl: ["V-A04", "V-A07"], note: "リスク区分に応じた元本割れリスク表示の要件を定める。" },
-  { id: "CAB-72",   no: "内閣府令72条", title: "費用・手数料の表示",         category: "府令", swrl: ["V-A03", "V-A08"], note: "取引に要する費用の表示方法・必須項目を定める。" },
-  { id: "CAB-73",   no: "内閣府令73条", title: "過去実績表示の基準",         category: "府令", swrl: ["V-A05", "V-A12"], note: "過去の運用実績を表示する場合の免責文言・対象期間の要件。" },
+  { id: "ART-37",   no: "第37条",     title: "広告等の規制",               category: "広告規制", swrl: ["V-M3-01", "V-M3-02"], note: "金融商品取引業者等が行う広告等の表示方法・内容の基準を定める。" },
+  { id: "ART-37-2", no: "第37条の2", title: "断定的判断の提供の禁止",      category: "広告規制", swrl: ["V-M3-02", "V-M3-11"], note: "将来の収益に関する断定的判断の提供を禁止する。" },
+  { id: "ART-38",   no: "第38条",     title: "禁止行為",                    category: "禁止行為", swrl: ["V-M3-02", "V-M3-07", "V-M3-11"], note: "不招請勧誘・誇大広告・虚偽告知等の禁止行為を列挙する。" },
+  { id: "CAB-70",   no: "内閣府令70条", title: "広告等の表示の方法",         category: "府令", swrl: ["V-M3-01", "V-M3-03", "V-M3-06"], note: "広告表示の形式・サイズ・フォント等の要件。審査記録保存義務。" },
+  { id: "CAB-71",   no: "内閣府令71条", title: "リスク表示の基準",           category: "府令", swrl: ["V-M3-04", "V-M3-07"], note: "リスク区分に応じた元本割れリスク表示の要件を定める。" },
+  { id: "CAB-72",   no: "内閣府令72条", title: "費用・手数料の表示",         category: "府令", swrl: ["V-M3-03", "V-M3-08"], note: "取引に要する費用の表示方法・必須項目を定める。" },
+  { id: "CAB-73",   no: "内閣府令73条", title: "過去実績表示の基準",         category: "府令", swrl: ["V-M3-05", "V-M3-12"], note: "過去の運用実績を表示する場合の免責文言・対象期間の要件。" },
 ];
 
 const PIPELINE = [
   { step: "1", label: "法令取込",        desc: "第37条・第38条・内閣府令70〜73条をテキスト取込",           icon: BookOpen, color: "bg-blue-50 border-blue-200 text-blue-700"   },
   { step: "2", label: "要件分解",        desc: "広告審査要件・禁止表現要件・手数料表示要件等を抽出",       icon: FileText, color: "bg-indigo-50 border-indigo-200 text-indigo-700" },
   { step: "3", label: "FIBOマッピング", desc: "fsa:Advertisement / fsa:AdvertisementRecord 等に対応付け", icon: Network,  color: "bg-violet-50 border-violet-200 text-violet-700" },
-  { step: "4", label: "SWRL自動生成",    desc: "I-A01〜I-A05 / V-A01〜V-A12 を自動生成",                icon: Zap,      color: "bg-amber-50 border-amber-200 text-amber-700"    },
+  { step: "4", label: "SWRL自動生成",    desc: "I-M3-01〜I-M3-05 / V-M3-01〜V-M3-12 を自動生成",                icon: Zap,      color: "bg-amber-50 border-amber-200 text-amber-700"    },
 ];
 
 const CAT_CLS: Record<string, string> = {

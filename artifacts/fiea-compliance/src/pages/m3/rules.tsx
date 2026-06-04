@@ -213,7 +213,7 @@ function buildPdfHtml(rules: M3SwrlRule[]): string {
   </div>
 </div>
 ${section("I-Rules — 中間推論ルール（広告審査義務・リスク分類等）", "#3b82f6", iRules)}
-${section("V-Rules — 広告規制違反検出ルール（V-A01〜V-A12）", "#ea580c", vRules)}
+${section("V-Rules — 広告規制違反検出ルール（V-M3-01〜V-M3-12）", "#ea580c", vRules)}
 </body>
 </html>`;
 }
