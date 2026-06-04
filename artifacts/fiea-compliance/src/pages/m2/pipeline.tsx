@@ -390,21 +390,7 @@ export default function M2Pipeline() {
         {!isAll && article && <span className="text-[11px] text-slate-400 ml-1">— {article.title}</span>}
       </div>
 
-      {/* Stats strip */}
-      <div className="flex items-center gap-2 mb-4 flex-shrink-0 flex-wrap">
-        {[
-          { label: "対象条文",     value: isAll ? M2_ARTICLES.length : 1, color: "text-blue-700 bg-blue-50 border-blue-200" },
-          { label: "法令要件",     value: filteredReqs.length,     color: "text-violet-700 bg-violet-50 border-violet-200" },
-          { label: "I-Rules（分類推論）", value: filteredIRules.length, color: "text-teal-700 bg-teal-50 border-teal-200" },
-          { label: "V-Rules",      value: filteredVRules.length,   color: "text-red-700 bg-red-50 border-red-200" },
-          { label: "SWRLコード",   value: filteredVRules.length,   color: "text-slate-700 bg-slate-50 border-slate-200" },
-        ].map((s) => (
-          <div key={s.label} className={cn("flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[11px] font-semibold", s.color)}>
-            <span className="text-lg font-bold tabular-nums">{s.value}</span>
-            <span>{s.label}</span>
-          </div>
-        ))}
-      </div>
+
 
       {/* Pipeline canvas */}
       <div className="flex-1 min-h-0 overflow-auto bg-slate-50 border border-border rounded-xl">
