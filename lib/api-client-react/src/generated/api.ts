@@ -28,6 +28,8 @@ import type {
   Customer,
   CustomerInput,
   DashboardStats,
+  ExplanationDetail,
+  ExplanationSummary,
   FiboClass,
   FinancialInstrument,
   GraphData,
@@ -35,6 +37,7 @@ import type {
   InferenceRequest,
   InferenceResult,
   InstrumentInput,
+  M2DashboardStats,
   Requirement,
   SolicitationInput,
   SolicitationRecord,
@@ -2154,6 +2157,314 @@ export function useListFiboClasses<TData = Awaited<ReturnType<typeof listFiboCla
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListFiboClassesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetM2DashboardUrl = () => {
+
+
+
+
+  return `/api/m2/dashboard`
+}
+
+/**
+ * @summary M2 説明義務ダッシュボード統計
+ */
+export const getM2Dashboard = async ( options?: RequestInit): Promise<M2DashboardStats> => {
+
+  return customFetch<M2DashboardStats>(getGetM2DashboardUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetM2DashboardQueryKey = () => {
+    return [
+    `/api/m2/dashboard`
+    ] as const;
+    }
+
+
+export const getGetM2DashboardQueryOptions = <TData = Awaited<ReturnType<typeof getM2Dashboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getM2Dashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetM2DashboardQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getM2Dashboard>>> = ({ signal }) => getM2Dashboard({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getM2Dashboard>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetM2DashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getM2Dashboard>>>
+export type GetM2DashboardQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary M2 説明義務ダッシュボード統計
+ */
+
+export function useGetM2Dashboard<TData = Awaited<ReturnType<typeof getM2Dashboard>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getM2Dashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetM2DashboardQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListM2ExplanationsUrl = () => {
+
+
+
+
+  return `/api/m2/explanations`
+}
+
+/**
+ * @summary 説明記録一覧（SolicitationRecord × ExplanationRecord 結合）
+ */
+export const listM2Explanations = async ( options?: RequestInit): Promise<ExplanationSummary[]> => {
+
+  return customFetch<ExplanationSummary[]>(getListM2ExplanationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListM2ExplanationsQueryKey = () => {
+    return [
+    `/api/m2/explanations`
+    ] as const;
+    }
+
+
+export const getListM2ExplanationsQueryOptions = <TData = Awaited<ReturnType<typeof listM2Explanations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM2Explanations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListM2ExplanationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listM2Explanations>>> = ({ signal }) => listM2Explanations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listM2Explanations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListM2ExplanationsQueryResult = NonNullable<Awaited<ReturnType<typeof listM2Explanations>>>
+export type ListM2ExplanationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary 説明記録一覧（SolicitationRecord × ExplanationRecord 結合）
+ */
+
+export function useListM2Explanations<TData = Awaited<ReturnType<typeof listM2Explanations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM2Explanations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListM2ExplanationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetM2ExplanationDetailUrl = (solId: string,) => {
+
+
+
+
+  return `/api/m2/explanations/${solId}`
+}
+
+/**
+ * @summary 説明記録詳細
+ */
+export const getM2ExplanationDetail = async (solId: string, options?: RequestInit): Promise<ExplanationDetail> => {
+
+  return customFetch<ExplanationDetail>(getGetM2ExplanationDetailUrl(solId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetM2ExplanationDetailQueryKey = (solId: string,) => {
+    return [
+    `/api/m2/explanations/${solId}`
+    ] as const;
+    }
+
+
+export const getGetM2ExplanationDetailQueryOptions = <TData = Awaited<ReturnType<typeof getM2ExplanationDetail>>, TError = ErrorType<void>>(solId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getM2ExplanationDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetM2ExplanationDetailQueryKey(solId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getM2ExplanationDetail>>> = ({ signal }) => getM2ExplanationDetail(solId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(solId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getM2ExplanationDetail>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetM2ExplanationDetailQueryResult = NonNullable<Awaited<ReturnType<typeof getM2ExplanationDetail>>>
+export type GetM2ExplanationDetailQueryError = ErrorType<void>
+
+
+/**
+ * @summary 説明記録詳細
+ */
+
+export function useGetM2ExplanationDetail<TData = Awaited<ReturnType<typeof getM2ExplanationDetail>>, TError = ErrorType<void>>(
+ solId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getM2ExplanationDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetM2ExplanationDetailQueryOptions(solId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListM2ViolationsUrl = () => {
+
+
+
+
+  return `/api/m2/violations`
+}
+
+/**
+ * @summary 説明義務違反一覧（V-08/V-09 — violationStoreをM1と共用）
+ */
+export const listM2Violations = async ( options?: RequestInit): Promise<SuitabilityViolation[]> => {
+
+  return customFetch<SuitabilityViolation[]>(getListM2ViolationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListM2ViolationsQueryKey = () => {
+    return [
+    `/api/m2/violations`
+    ] as const;
+    }
+
+
+export const getListM2ViolationsQueryOptions = <TData = Awaited<ReturnType<typeof listM2Violations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM2Violations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListM2ViolationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listM2Violations>>> = ({ signal }) => listM2Violations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listM2Violations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListM2ViolationsQueryResult = NonNullable<Awaited<ReturnType<typeof listM2Violations>>>
+export type ListM2ViolationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary 説明義務違反一覧（V-08/V-09 — violationStoreをM1と共用）
+ */
+
+export function useListM2Violations<TData = Awaited<ReturnType<typeof listM2Violations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM2Violations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListM2ViolationsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

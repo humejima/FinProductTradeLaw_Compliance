@@ -703,3 +703,158 @@ export const ListFiboClassesResponseItem = zod.object({
 export const ListFiboClassesResponse = zod.array(ListFiboClassesResponseItem)
 
 
+/**
+ * @summary M2 説明義務ダッシュボード統計
+ */
+export const GetM2DashboardResponse = zod.object({
+  "totalSolicitations": zod.number(),
+  "withExplanationRecord": zod.number(),
+  "withoutExplanationRecord": zod.number(),
+  "explanationCoverageRate": zod.number(),
+  "documentDeliveryRate": zod.number(),
+  "comprehensionRate": zod.number(),
+  "v08Count": zod.number(),
+  "v09Count": zod.number(),
+  "v08Total": zod.number(),
+  "v09Total": zod.number(),
+  "recentDeficiencies": zod.array(zod.object({
+  "id": zod.string(),
+  "violationId": zod.string(),
+  "violationCode": zod.string(),
+  "severity": zod.enum(['Medium', 'High', 'Critical']),
+  "solicitationId": zod.string(),
+  "customerId": zod.string(),
+  "customerName": zod.string(),
+  "instrumentId": zod.string(),
+  "instrumentName": zod.string(),
+  "ruleId": zod.string(),
+  "ruleName": zod.string(),
+  "legalBasis": zod.string(),
+  "requiredAction": zod.string(),
+  "detectedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "status": zod.enum(['Open', 'InReview', 'Resolved', 'Escalated']),
+  "alertId": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary 説明記録一覧（SolicitationRecord × ExplanationRecord 結合）
+ */
+export const ListM2ExplanationsResponseItem = zod.object({
+  "id": zod.string(),
+  "solicitationId": zod.string(),
+  "solicitationDate": zod.string(),
+  "customerId": zod.string(),
+  "customerName": zod.string(),
+  "instrumentId": zod.string(),
+  "instrumentName": zod.string(),
+  "channel": zod.string(),
+  "salesRepId": zod.string(),
+  "hasExplanationRecord": zod.boolean(),
+  "explanationLevel": zod.string().nullish(),
+  "explanationId": zod.string().nullish(),
+  "explanationDate": zod.string().nullish(),
+  "staffId": zod.string().nullish(),
+  "comprehensionConfirmed": zod.boolean().nullish(),
+  "documentDelivered": zod.boolean().nullish(),
+  "deliveryMethod": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "violationRules": zod.array(zod.string()),
+  "hasV08": zod.boolean(),
+  "hasV09": zod.boolean(),
+  "solicitationStatus": zod.string()
+})
+export const ListM2ExplanationsResponse = zod.array(ListM2ExplanationsResponseItem)
+
+
+/**
+ * @summary 説明記録詳細
+ */
+export const GetM2ExplanationDetailParams = zod.object({
+  "solId": zod.coerce.string()
+})
+
+export const GetM2ExplanationDetailResponse = zod.object({
+  "solicitation": zod.object({
+  "id": zod.string(),
+  "solicitationId": zod.string(),
+  "customerId": zod.string(),
+  "customerName": zod.string(),
+  "instrumentId": zod.string(),
+  "instrumentName": zod.string(),
+  "solicitationDate": zod.string(),
+  "channel": zod.enum(['InPerson', 'Phone', 'Online', 'Mail']),
+  "salesRepId": zod.string(),
+  "status": zod.enum(['Pending', 'Assessed', 'Compliant', 'Violation']),
+  "hasExplanationRecord": zod.boolean(),
+  "explanationLevel": zod.string().nullish(),
+  "assessmentId": zod.string().nullish(),
+  "violationIds": zod.array(zod.string()).optional(),
+  "createdAt": zod.string()
+}),
+  "explanationRecord": zod.union([zod.object({
+  "id": zod.string(),
+  "explanationId": zod.string(),
+  "solicitationId": zod.string(),
+  "customerId": zod.string(),
+  "customerName": zod.string(),
+  "instrumentId": zod.string(),
+  "instrumentName": zod.string(),
+  "explanationDate": zod.string(),
+  "explanationLevel": zod.enum(['ExplanationStandard', 'ExplanationEnhanced']),
+  "staffId": zod.string(),
+  "comprehensionConfirmed": zod.boolean(),
+  "documentDelivered": zod.boolean(),
+  "deliveryMethod": zod.string(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "violations": zod.array(zod.object({
+  "id": zod.string(),
+  "violationId": zod.string(),
+  "violationCode": zod.string(),
+  "severity": zod.enum(['Medium', 'High', 'Critical']),
+  "solicitationId": zod.string(),
+  "customerId": zod.string(),
+  "customerName": zod.string(),
+  "instrumentId": zod.string(),
+  "instrumentName": zod.string(),
+  "ruleId": zod.string(),
+  "ruleName": zod.string(),
+  "legalBasis": zod.string(),
+  "requiredAction": zod.string(),
+  "detectedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "status": zod.enum(['Open', 'InReview', 'Resolved', 'Escalated']),
+  "alertId": zod.string().nullish()
+})).optional()
+})
+
+
+/**
+ * @summary 説明義務違反一覧（V-08/V-09 — violationStoreをM1と共用）
+ */
+export const ListM2ViolationsResponseItem = zod.object({
+  "id": zod.string(),
+  "violationId": zod.string(),
+  "violationCode": zod.string(),
+  "severity": zod.enum(['Medium', 'High', 'Critical']),
+  "solicitationId": zod.string(),
+  "customerId": zod.string(),
+  "customerName": zod.string(),
+  "instrumentId": zod.string(),
+  "instrumentName": zod.string(),
+  "ruleId": zod.string(),
+  "ruleName": zod.string(),
+  "legalBasis": zod.string(),
+  "requiredAction": zod.string(),
+  "detectedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "status": zod.enum(['Open', 'InReview', 'Resolved', 'Escalated']),
+  "alertId": zod.string().nullish()
+})
+export const ListM2ViolationsResponse = zod.array(ListM2ViolationsResponseItem)
+
+
