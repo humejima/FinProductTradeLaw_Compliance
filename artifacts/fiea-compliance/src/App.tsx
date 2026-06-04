@@ -109,6 +109,30 @@ import M3AuditTrail from "@/pages/m3/audit-trail";
 import M3Exceptions from "@/pages/m3/exceptions";
 import M3Corrections from "@/pages/m3/corrections";
 import M3Cases from "@/pages/m3/cases";
+import M4Dashboard from "@/pages/m4";
+import M4Transactions from "@/pages/m4/transactions";
+import M4Violations from "@/pages/m4/violations";
+import M4Rules from "@/pages/m4/rules";
+import M4Audit from "@/pages/m4/audit";
+import M4Law from "@/pages/m4/law";
+import M4Articles from "@/pages/m4/articles";
+import M4Requirements from "@/pages/m4/requirements";
+import M4Pipeline from "@/pages/m4/pipeline";
+import M4Matrix from "@/pages/m4/matrix";
+import M4InferenceConsole from "@/pages/m4/inference";
+import M4InferenceManagement from "@/pages/m4/inference/management";
+import M4InferenceDetections from "@/pages/m4/inference/detections";
+import M4XaiView from "@/pages/m4/inference/xai";
+import M4PathVisPage from "@/pages/m4/inference/path-vis";
+import M4OntologyMap from "@/pages/m4/ontology/map";
+import M4OntologyManagement from "@/pages/m4/ontology/management";
+import M4FiboView from "@/pages/m4/ontology/fibo";
+import M4GraphDB from "@/pages/m4/ontology/graph";
+import M4Alerts from "@/pages/m4/alerts";
+import M4AuditTrail from "@/pages/m4/audit-trail";
+import M4Exceptions from "@/pages/m4/exceptions";
+import M4Corrections from "@/pages/m4/corrections";
+import M4Cases from "@/pages/m4/cases";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -230,6 +254,32 @@ function Router() {
         <Route path="/m3/exceptions" component={M3Exceptions} />
         <Route path="/m3/corrections" component={M3Corrections} />
         <Route path="/m3/cases" component={M3Cases} />
+
+        {/* M4 利益相反管理 */}
+        <Route path="/m4" component={M4Dashboard} />
+        <Route path="/m4/transactions" component={M4Transactions} />
+        <Route path="/m4/violations" component={M4Violations} />
+        <Route path="/m4/rules" component={M4Rules} />
+        <Route path="/m4/audit" component={M4Audit} />
+        <Route path="/m4/law" component={M4Law} />
+        <Route path="/m4/articles" component={M4Articles} />
+        <Route path="/m4/requirements" component={M4Requirements} />
+        <Route path="/m4/pipeline" component={M4Pipeline} />
+        <Route path="/m4/matrix" component={M4Matrix} />
+        <Route path="/m4/inference" component={M4InferenceConsole} />
+        <Route path="/m4/inference/management" component={M4InferenceManagement} />
+        <Route path="/m4/inference/detections" component={M4InferenceDetections} />
+        <Route path="/m4/inference/xai" component={M4XaiView} />
+        <Route path="/m4/inference/path-vis" component={M4PathVisPage} />
+        <Route path="/m4/ontology/map" component={M4OntologyMap} />
+        <Route path="/m4/ontology/management" component={M4OntologyManagement} />
+        <Route path="/m4/ontology/fibo" component={M4FiboView} />
+        <Route path="/m4/ontology/graph" component={M4GraphDB} />
+        <Route path="/m4/alerts" component={M4Alerts} />
+        <Route path="/m4/audit-trail" component={M4AuditTrail} />
+        <Route path="/m4/exceptions" component={M4Exceptions} />
+        <Route path="/m4/corrections" component={M4Corrections} />
+        <Route path="/m4/cases" component={M4Cases} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />
