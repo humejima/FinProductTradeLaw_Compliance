@@ -260,7 +260,7 @@ function ColHeader({ icon: Icon, label, count, color }: {
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function M3Pipeline() {
-  const [selectedArticleId, setSelectedArticleId] = useState("ART-37");
+  const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [exporting, setExporting] = useState(false);
 
@@ -273,34 +273,59 @@ export default function M3Pipeline() {
     else nodeRefsStore.current.push({ id, el });
   }, []);
 
-  // Filter: selected article data
-  const article      = M3_ARTICLES.find((a) => a.id === selectedArticleId);
-  const filteredReqs = M3_REQUIREMENTS.filter((r) => r.articleId === selectedArticleId);
+  const isAll = selectedArticleId === null;
 
-  // Active rule IDs for this article
+  // Filter: selected article data
+  const article      = isAll ? undefined : M3_ARTICLES.find((a) => a.id === selectedArticleId);
+  const filteredReqs = isAll ? M3_REQUIREMENTS : M3_REQUIREMENTS.filter((r) => r.articleId === selectedArticleId);
+  const displayArticles = isAll ? M3_ARTICLES : (article ? [article] : []);
+
+  // Active rule IDs — null means "all active" (no dimming)
   const activeRuleIds = useMemo(
-    () => new Set(filteredReqs.flatMap((r) => r.ruleIds)),
-    [filteredReqs],
+    () => isAll ? null : new Set(filteredReqs.flatMap((r) => r.ruleIds)),
+    [isAll, filteredReqs],
   );
 
   const SEV_JP: Record<string, string> = { Critical: "重大", High: "高", Medium: "中", None: "—" };
 
-  // Build edges (only for active rules)
+  // Build edges
   const edges = useMemo<ConnEdge[]>(() => {
     const list: ConnEdge[] = [];
-    filteredReqs.forEach((req) => {
-      list.push({ fromId: selectedArticleId, toId: req.id, color: COL.req.dot });
-      req.ruleIds.forEach((ruleId) => {
-        const rule = m3SwrlRules.find((r) => r.ruleId === ruleId);
-        if (!rule) return;
-        const isI = rule.ruleType === "I-Rule";
-        list.push({ fromId: req.id, toId: rule.ruleId, color: isI ? COL.irule.dot : COL.vrule.dot });
-        list.push({ fromId: rule.ruleId, toId: `swrl-${rule.ruleId}`, color: COL.swrl.dot });
+    if (isAll) {
+      M3_ARTICLES.forEach((art) => {
+        M3_REQUIREMENTS.filter((r) => r.articleId === art.id).forEach((req) => {
+          list.push({ fromId: art.id, toId: req.id, color: COL.req.dot });
+          req.ruleIds.forEach((ruleId) => {
+            const rule = m3SwrlRules.find((r) => r.ruleId === ruleId);
+            if (!rule) return;
+            const isI = rule.ruleType === "I-Rule";
+            list.push({ fromId: req.id, toId: rule.ruleId, color: isI ? COL.irule.dot : COL.vrule.dot });
+            list.push({ fromId: rule.ruleId, toId: `swrl-${rule.ruleId}`, color: COL.swrl.dot });
+          });
+        });
       });
+    } else {
+      filteredReqs.forEach((req) => {
+        if (selectedArticleId) list.push({ fromId: selectedArticleId, toId: req.id, color: COL.req.dot });
+        req.ruleIds.forEach((ruleId) => {
+          const rule = m3SwrlRules.find((r) => r.ruleId === ruleId);
+          if (!rule) return;
+          const isI = rule.ruleType === "I-Rule";
+          list.push({ fromId: req.id, toId: rule.ruleId, color: isI ? COL.irule.dot : COL.vrule.dot });
+          list.push({ fromId: rule.ruleId, toId: `swrl-${rule.ruleId}`, color: COL.swrl.dot });
+        });
+      });
+    }
+    // Deduplicate edges by fromId-toId key
+    const seen = new Set<string>();
+    return list.filter((e) => {
+      const k = `${e.fromId}-${e.toId}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
     });
-    return list;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedArticleId, filteredReqs]);
+  }, [isAll, selectedArticleId, filteredReqs]);
 
   const paths = useSvgLines(nodeRefsStore, edges, containerRef, zoom);
   const zoomIn  = () => setZoom((z) => Math.min(z + 0.15, 1.6));
@@ -344,6 +369,21 @@ export default function M3Pipeline() {
       {/* ── Article selector ── */}
       <div className="flex items-center gap-2 mb-4 flex-shrink-0 flex-wrap">
         <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">条文を選択:</span>
+        {/* 全件ボタン */}
+        <button
+          onClick={() => { setSelectedArticleId(null); nodeRefsStore.current = []; }}
+          className={cn(
+            "text-[11px] font-medium px-3 py-1.5 rounded-lg border transition-all",
+            isAll
+              ? "bg-slate-700 text-white border-slate-700 shadow-sm"
+              : "bg-white text-slate-600 border-slate-200 hover:border-slate-400 hover:text-slate-800",
+          )}
+        >
+          全件
+          <span className={cn("ml-1.5 text-[9px] rounded-full px-1.5", isAll ? "bg-white/25" : "bg-slate-100")}>
+            {M3_REQUIREMENTS.length}
+          </span>
+        </button>
         {M3_ARTICLES.map((art) => {
           const reqCount   = M3_REQUIREMENTS.filter((r) => r.articleId === art.id).length;
           const isSelected = art.id === selectedArticleId;
@@ -408,16 +448,19 @@ export default function M3Pipeline() {
               }}>
                 {/* Col 0: 条文 */}
                 <div>
-                  <ColHeader icon={FileText} label="条文" count={1} color="bg-orange-500" />
-                  {article ? (
-                    <NodeCard
-                      id={article.id} colorKey="article"
-                      title={article.articleNumber} sub={article.title} badge="条文"
-                      onRef={registerRef}
-                    />
-                  ) : (
-                    <div className="text-slate-400 text-xs italic">条文を選択してください</div>
-                  )}
+                  <ColHeader icon={FileText} label="条文" count={displayArticles.length} color="bg-orange-500" />
+                  <div className="space-y-2">
+                    {displayArticles.map((art) => (
+                      <NodeCard
+                        key={art.id} id={art.id} colorKey="article"
+                        title={art.articleNumber} sub={art.title} badge="条文"
+                        onRef={registerRef}
+                      />
+                    ))}
+                    {displayArticles.length === 0 && (
+                      <div className="text-slate-400 text-xs italic">条文を選択してください</div>
+                    )}
+                  </div>
                 </div>
 
                 <div />
@@ -449,7 +492,7 @@ export default function M3Pipeline() {
                       <NodeCard
                         key={rule.ruleId} id={rule.ruleId} colorKey="irule"
                         title={rule.ruleId} sub={rule.ruleName} badge="I-Rule"
-                        dimmed={filteredReqs.length > 0 && !activeRuleIds.has(rule.ruleId)}
+                        dimmed={activeRuleIds !== null && !activeRuleIds.has(rule.ruleId)}
                         href="/m3/rules"
                         onRef={registerRef}
                       />
@@ -468,7 +511,7 @@ export default function M3Pipeline() {
                         key={rule.ruleId} id={rule.ruleId} colorKey="vrule"
                         title={rule.ruleId} sub={rule.ruleName}
                         badge={SEV_JP[rule.severity] ?? "V-Rule"}
-                        dimmed={filteredReqs.length > 0 && !activeRuleIds.has(rule.ruleId)}
+                        dimmed={activeRuleIds !== null && !activeRuleIds.has(rule.ruleId)}
                         href="/m3/rules"
                         onRef={registerRef}
                       />
@@ -486,7 +529,7 @@ export default function M3Pipeline() {
                       <SwrlCard
                         key={rule.ruleId}
                         rule={rule}
-                        dimmed={filteredReqs.length > 0 && !activeRuleIds.has(rule.ruleId)}
+                        dimmed={activeRuleIds !== null && !activeRuleIds.has(rule.ruleId)}
                         onRef={registerRef}
                       />
                     ))}
