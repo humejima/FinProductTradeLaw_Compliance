@@ -71,6 +71,11 @@ import M2Articles from "@/pages/m2/articles";
 import M2Requirements from "@/pages/m2/requirements";
 import M2Pipeline from "@/pages/m2/pipeline";
 import M2Matrix from "@/pages/m2/matrix";
+import M2InferenceConsole from "@/pages/m2/inference";
+import M2InferenceManagement from "@/pages/m2/inference/management";
+import M2InferenceDetections from "@/pages/m2/inference/detections";
+import M2XaiView from "@/pages/m2/inference/xai";
+import M2PathVisPage from "@/pages/m2/inference/path-vis";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -152,6 +157,11 @@ function Router() {
         <Route path="/m2/requirements" component={M2Requirements} />
         <Route path="/m2/pipeline" component={M2Pipeline} />
         <Route path="/m2/matrix" component={M2Matrix} />
+        <Route path="/m2/inference" component={M2InferenceConsole} />
+        <Route path="/m2/inference/management" component={M2InferenceManagement} />
+        <Route path="/m2/inference/detections" component={M2InferenceDetections} />
+        <Route path="/m2/inference/xai" component={M2XaiView} />
+        <Route path="/m2/inference/path-vis" component={M2PathVisPage} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />

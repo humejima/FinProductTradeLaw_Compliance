@@ -120,6 +120,19 @@ const M2_ADMIN_MENU: NavItem[] = [
       { name: "第40条の2 監査", href: "/m2/audit" },
     ],
   },
+  {
+    id: "m2-inference",
+    name: "推論実行（M2）",
+    href: "/m2/inference",
+    icon: BrainCircuit,
+    children: [
+      { name: "推論コンソール",   href: "/m2/inference",             star: true },
+      { name: "推論実行管理",     href: "/m2/inference/management" },
+      { name: "検知一覧",         href: "/m2/inference/detections" },
+      { name: "XAI推論パス",      href: "/m2/inference/xai",        star: true },
+      { name: "推論パス可視化",   href: "/m2/inference/path-vis" },
+    ],
+  },
 ];
 
 const MAIN_MENU: NavItem[] = [
@@ -283,6 +296,11 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/requirements": "法令要件とSWRLルールマッピング（M2）",
   "/m2/pipeline": "パイプライン構造図（M2）",
   "/m2/matrix": "要件×ルール マトリクス（M2）",
+  "/m2/inference": "推論コンソール（M2）",
+  "/m2/inference/management": "推論実行管理（M2）",
+  "/m2/inference/detections": "検知一覧（M2）",
+  "/m2/inference/xai": "XAI推論パス（M2）",
+  "/m2/inference/path-vis": "推論パス可視化（M2）",
 };
 
 function isChildActive(href: string, location: string): boolean {
