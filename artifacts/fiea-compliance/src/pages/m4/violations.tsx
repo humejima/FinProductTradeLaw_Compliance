@@ -3,17 +3,17 @@ import { ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const VIOLATIONS = [
-  { id: "VIO-001", ruleId: "V-C07", txId: null,    customer: "全顧客",  code: "VC07-COI-POLICY-NOT-ESTABLISHED",      severity: "Critical", status: "Open",     date: "2026-05-10", action: "ActionEstablishCOIPolicy" },
-  { id: "VIO-002", ruleId: "V-C01", txId: "TX-001", customer: "法人A",  code: "VC01-CONFLICT-NOT-IDENTIFIED",         severity: "Critical", status: "InReview", date: "2026-05-12", action: "ActionIdentifyAndRecord" },
-  { id: "VIO-003", ruleId: "V-C04", txId: "TX-001", customer: "法人A",  code: "VC04-SELF-DEALING-NO-CONSENT",        severity: "Critical", status: "InReview", date: "2026-05-12", action: "ActionObtainCustomerConsent" },
-  { id: "VIO-004", ruleId: "V-C02", txId: "TX-004", customer: "個人D",  code: "VC02-INFORMATION-BARRIER-MISSING",    severity: "Critical", status: "Open",     date: "2026-05-22", action: "ActionEstablishInformationBarrier" },
-  { id: "VIO-005", ruleId: "V-C04", txId: "TX-004", customer: "個人D",  code: "VC04-SELF-DEALING-NO-CONSENT",        severity: "Critical", status: "Open",     date: "2026-05-22", action: "ActionObtainCustomerConsent" },
-  { id: "VIO-006", ruleId: "V-C03", txId: "TX-001", customer: "法人A",  code: "VC03-CONFLICT-NOT-DISCLOSED",         severity: "High",     status: "InReview", date: "2026-05-12", action: "ActionDiscloseConflict" },
-  { id: "VIO-007", ruleId: "V-C08", txId: "TX-001", customer: "法人A",  code: "VC08-FIDUCIARY-DUTY-VIOLATION",       severity: "High",     status: "InReview", date: "2026-05-12", action: "ActionReviewFiduciaryObligations" },
-  { id: "VIO-008", ruleId: "V-C05", txId: "TX-002", customer: "個人B",  code: "VC05-GROUP-TX-CUSTOMER-DISADVANTAGE", severity: "High",     status: "Resolved", date: "2026-05-15", action: "ActionReviewGroupTransactionTerms" },
-  { id: "VIO-009", ruleId: "V-C12", txId: "TX-002", customer: "個人B",  code: "VC12-PREFERENTIAL-IPO-ALLOCATION",    severity: "High",     status: "Resolved", date: "2026-05-15", action: "ActionReviewIPOAllocationPolicy" },
-  { id: "VIO-010", ruleId: "V-C10", txId: "TX-003", customer: "法人C",  code: "VC10-RECORD-RETENTION-DEFICIENCY",    severity: "Medium",   status: "InReview", date: "2026-05-20", action: "ActionEnsureRecordRetention" },
-  { id: "VIO-011", ruleId: "V-C11", txId: "TX-003", customer: "法人C",  code: "VC11-DISCLOSURE-ONLY-NO-MITIGATION",  severity: "Medium",   status: "Open",     date: "2026-05-20", action: "ActionApplyMitigationMeasure" },
+  { id: "VIO-001", ruleId: "V-M4-07", txId: null,    customer: "全顧客",  code: "VC07-COI-POLICY-NOT-ESTABLISHED",      severity: "Critical", status: "Open",     date: "2026-05-10", action: "ActionEstablishCOIPolicy" },
+  { id: "VIO-002", ruleId: "V-M4-01", txId: "TX-001", customer: "法人A",  code: "VC01-CONFLICT-NOT-IDENTIFIED",         severity: "Critical", status: "InReview", date: "2026-05-12", action: "ActionIdentifyAndRecord" },
+  { id: "VIO-003", ruleId: "V-M4-04", txId: "TX-001", customer: "法人A",  code: "VC04-SELF-DEALING-NO-CONSENT",        severity: "Critical", status: "InReview", date: "2026-05-12", action: "ActionObtainCustomerConsent" },
+  { id: "VIO-004", ruleId: "V-M4-02", txId: "TX-004", customer: "個人D",  code: "VC02-INFORMATION-BARRIER-MISSING",    severity: "Critical", status: "Open",     date: "2026-05-22", action: "ActionEstablishInformationBarrier" },
+  { id: "VIO-005", ruleId: "V-M4-04", txId: "TX-004", customer: "個人D",  code: "VC04-SELF-DEALING-NO-CONSENT",        severity: "Critical", status: "Open",     date: "2026-05-22", action: "ActionObtainCustomerConsent" },
+  { id: "VIO-006", ruleId: "V-M4-03", txId: "TX-001", customer: "法人A",  code: "VC03-CONFLICT-NOT-DISCLOSED",         severity: "High",     status: "InReview", date: "2026-05-12", action: "ActionDiscloseConflict" },
+  { id: "VIO-007", ruleId: "V-M4-08", txId: "TX-001", customer: "法人A",  code: "VC08-FIDUCIARY-DUTY-VIOLATION",       severity: "High",     status: "InReview", date: "2026-05-12", action: "ActionReviewFiduciaryObligations" },
+  { id: "VIO-008", ruleId: "V-M4-05", txId: "TX-002", customer: "個人B",  code: "VC05-GROUP-TX-CUSTOMER-DISADVANTAGE", severity: "High",     status: "Resolved", date: "2026-05-15", action: "ActionReviewGroupTransactionTerms" },
+  { id: "VIO-009", ruleId: "V-M4-12", txId: "TX-002", customer: "個人B",  code: "VC12-PREFERENTIAL-IPO-ALLOCATION",    severity: "High",     status: "Resolved", date: "2026-05-15", action: "ActionReviewIPOAllocationPolicy" },
+  { id: "VIO-010", ruleId: "V-M4-10", txId: "TX-003", customer: "法人C",  code: "VC10-RECORD-RETENTION-DEFICIENCY",    severity: "Medium",   status: "InReview", date: "2026-05-20", action: "ActionEnsureRecordRetention" },
+  { id: "VIO-011", ruleId: "V-M4-11", txId: "TX-003", customer: "法人C",  code: "VC11-DISCLOSURE-ONLY-NO-MITIGATION",  severity: "Medium",   status: "Open",     date: "2026-05-20", action: "ActionApplyMitigationMeasure" },
 ];
 
 const SEV_CLS: Record<string, string> = {
@@ -43,7 +43,7 @@ export default function M4Violations() {
           利益相反違反一覧（M4）
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          fsa:ConflictOfInterestViolation — V-C01〜V-C12で検知した利益相反管理違反の一覧
+          fsa:ConflictOfInterestViolation — V-M4-01〜V-M4-12で検知した利益相反管理違反の一覧
         </p>
       </div>
 

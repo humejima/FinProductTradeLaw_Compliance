@@ -83,7 +83,7 @@ export default function M4Rules() {
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <BrainCircuit className="w-6 h-6 text-violet-500" />
-          SWRLルール詳細（M4）— I-C01〜I-C05 / V-C01〜V-C12
+          SWRLルール詳細（M4）— I-M4-01〜I-M4-05 / V-M4-01〜V-M4-12
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           利益相反管理の全SWRLルール定義 — Rule Body / Rule Head / 必要アクション

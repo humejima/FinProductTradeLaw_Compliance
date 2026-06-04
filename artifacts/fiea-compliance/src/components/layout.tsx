@@ -189,7 +189,7 @@ const M4_MAIN_MENU: NavItem[] = [
     href: "/m4/violations",
     icon: Shield,
     children: [
-      { name: "違反一覧（V-C01〜V-C12）", href: "/m4/violations" },
+      { name: "違反一覧（V-M4-01〜V-M4-12）", href: "/m4/violations" },
     ],
   },
   {
@@ -241,7 +241,7 @@ const M4_ADMIN_MENU: NavItem[] = [
     href: "/m4/rules",
     icon: FileText,
     children: [
-      { name: "I-C01〜V-C12 詳細", href: "/m4/rules", star: true },
+      { name: "I-M4-01〜V-M4-12 詳細", href: "/m4/rules", star: true },
     ],
   },
   {
@@ -549,7 +549,7 @@ const PAGE_NAMES: Record<string, string> = {
   // M4 利益相反管理
   "/m4":                     "利益相反管理ダッシュボード（M4）",
   "/m4/transactions":        "関連当事者取引一覧",
-  "/m4/violations":          "利益相反違反一覧（V-C01〜V-C12）",
+  "/m4/violations":          "利益相反違反一覧（V-M4-01〜V-M4-12）",
   "/m4/rules":               "SWRLルール詳細（M4）",
   "/m4/audit":               "第36条の2 監査レポート",
   "/m4/law":                 "法令ダッシュボード（M4）",

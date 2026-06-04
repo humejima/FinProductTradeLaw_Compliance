@@ -19,12 +19,12 @@ const M4_ARTICLES = [
 ];
 
 const M4_REQUIREMENTS = [
-  { id: "req-m4-01", requirementId: "Req-M4-01", articleId: "ART-36-2", title: "利益相反識別・管理義務",  ruleIds: ["I-C01", "V-C01", "V-C07"] },
-  { id: "req-m4-02", requirementId: "Req-M4-02", articleId: "ART-36-2", title: "情報遮断義務（チャイニーズウォール）", ruleIds: ["I-C02", "V-C02", "V-C06", "V-C09"] },
-  { id: "req-m4-03", requirementId: "Req-M4-03", articleId: "ART-36-2", title: "顧客開示義務",            ruleIds: ["I-C03", "V-C03", "V-C08", "V-C11"] },
-  { id: "req-m4-04", requirementId: "Req-M4-04", articleId: "ART-36-2", title: "同意取得義務（自己取引）", ruleIds: ["I-C04", "V-C04"] },
-  { id: "req-m4-05", requirementId: "Req-M4-05", articleId: "ART-40",   title: "誠実義務（顧客利益最優先）", ruleIds: ["I-C05", "V-C05", "V-C08", "V-C12"] },
-  { id: "req-m4-06", requirementId: "Req-M4-06", articleId: "CAB-70-4", title: "利益相反記録の保存義務（5年）", ruleIds: ["V-C10"] },
+  { id: "req-m4-01", requirementId: "Req-M4-01", articleId: "ART-36-2", title: "利益相反識別・管理義務",  ruleIds: ["I-M4-01", "V-M4-01", "V-M4-07"] },
+  { id: "req-m4-02", requirementId: "Req-M4-02", articleId: "ART-36-2", title: "情報遮断義務（チャイニーズウォール）", ruleIds: ["I-M4-02", "V-M4-02", "V-M4-06", "V-M4-09"] },
+  { id: "req-m4-03", requirementId: "Req-M4-03", articleId: "ART-36-2", title: "顧客開示義務",            ruleIds: ["I-M4-03", "V-M4-03", "V-M4-08", "V-M4-11"] },
+  { id: "req-m4-04", requirementId: "Req-M4-04", articleId: "ART-36-2", title: "同意取得義務（自己取引）", ruleIds: ["I-M4-04", "V-M4-04"] },
+  { id: "req-m4-05", requirementId: "Req-M4-05", articleId: "ART-40",   title: "誠実義務（顧客利益最優先）", ruleIds: ["I-M4-05", "V-M4-05", "V-M4-08", "V-M4-12"] },
+  { id: "req-m4-06", requirementId: "Req-M4-06", articleId: "CAB-70-4", title: "利益相反記録の保存義務（5年）", ruleIds: ["V-M4-10"] },
 ];
 
 const ALL_I_RULES = m4SwrlRules.filter((r) => r.ruleType === "I-Rule");
@@ -313,7 +313,7 @@ export default function M4Pipeline() {
             SWRL変換 パイプライン（M4 利益相反管理）— 条文 → ルール → SWRL
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            選択条文の要件に紐づくルールをハイライト表示 ／ I-C01〜I-C05 · V-C01〜V-C12 全件表示
+            選択条文の要件に紐づくルールをハイライト表示 ／ I-M4-01〜I-M4-05 · V-M4-01〜V-M4-12 全件表示
           </p>
         </div>
         <div className="flex items-center gap-2">

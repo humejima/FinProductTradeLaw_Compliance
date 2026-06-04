@@ -1,7 +1,7 @@
 export const m4SwrlRules = [
   // ── I-Rules（中間推論：義務・状況の確定）─────────────────────────────────────
   {
-    ruleId: "I-C01", ruleType: "I-Rule", ruleName: "利益相反状況の発生判定",
+    ruleId: "I-M4-01", ruleType: "I-Rule", ruleName: "利益相反状況の発生判定",
     legalBasis: "金商法第36条の2第1項",
     description: "自己取引またはグループ関連会社取引が存在する場合、利益相反状況（ConflictOfInterestSituation）が発生したことを推論する。二つのケース（自己取引・グループ取引）を網羅する。",
     triggerCondition: "SelfDealing ∨ GroupAffiliate",
@@ -11,7 +11,7 @@ export const m4SwrlRules = [
     severity: "None", requiredAction: null,
   },
   {
-    ruleId: "I-C02", ruleType: "I-Rule", ruleName: "情報遮断要否の判定",
+    ruleId: "I-M4-02", ruleType: "I-Rule", ruleName: "情報遮断要否の判定",
     legalBasis: "金商法第36条の2 / 金融機関向けガイドライン",
     description: "インサイダー情報接触者が取引に関与している場合、情報遮断措置（InformationBarrier）が必要であることを推論する。チャイニーズウォール義務のトリガー。",
     triggerCondition: "ConflictOfInterestSituation ∧ insideInfoAccess=true",
@@ -21,7 +21,7 @@ export const m4SwrlRules = [
     severity: "None", requiredAction: null,
   },
   {
-    ruleId: "I-C03", ruleType: "I-Rule", ruleName: "開示義務の判定",
+    ruleId: "I-M4-03", ruleType: "I-Rule", ruleName: "開示義務の判定",
     legalBasis: "金商法第36条の2第2項",
     description: "利益相反状況が顧客に不利益をもたらす可能性がある場合（FirmFavorable または SelfDealing）、顧客への開示義務が発生することを推論する。",
     triggerCondition: "ConflictSituation ∧ (FirmFavorable ∨ SelfDealing)",
@@ -31,9 +31,9 @@ export const m4SwrlRules = [
     severity: "None", requiredAction: null,
   },
   {
-    ruleId: "I-C04", ruleType: "I-Rule", ruleName: "同意取得要否の判定",
+    ruleId: "I-M4-04", ruleType: "I-Rule", ruleName: "同意取得要否の判定",
     legalBasis: "金商法第36条の2（重大な利益相反）",
-    description: "重大な利益相反（自己取引=SelfDealingConflict）の場合、顧客の事前同意取得が必要であることを推論する。V-C04の前提条件となる推論。",
+    description: "重大な利益相反（自己取引=SelfDealingConflict）の場合、顧客の事前同意取得が必要であることを推論する。V-M4-04の前提条件となる推論。",
     triggerCondition: "conflictType=SelfDealingConflict",
     inferenceResult: "CustomerConsentRequired",
     ruleBody: "fsa:ConflictOfInterestSituation(?t) ^\n  fsa:conflictType(?t, :SelfDealingConflict)",
@@ -41,7 +41,7 @@ export const m4SwrlRules = [
     severity: "None", requiredAction: null,
   },
   {
-    ruleId: "I-C05", ruleType: "I-Rule", ruleName: "グループ取引優遇判定",
+    ruleId: "I-M4-05", ruleType: "I-Rule", ruleName: "グループ取引優遇判定",
     legalBasis: "金商法第40条（誠実義務）",
     description: "グループ取引において価格・条件が会社側に有利（FirmFavorable）な場合、優遇行為として利益相反優遇フラグを付与し、誠実義務リスクレベルを高に設定する。",
     triggerCondition: "GroupAffiliate ∧ FirmFavorable",
@@ -52,7 +52,7 @@ export const m4SwrlRules = [
   },
   // ── V-Rules（違反検出）──────────────────────────────────────────────────────
   {
-    ruleId: "V-C01", ruleType: "V-Rule", ruleName: "利益相反の未識別",
+    ruleId: "V-M4-01", ruleType: "V-Rule", ruleName: "利益相反の未識別",
     legalBasis: "金商法第36条の2第1項",
     description: "自己取引またはグループ取引（非ThirdParty）に利益相反識別日（conflictIdentificationDate）が記録されていない場合、識別義務違反を検出する。",
     triggerCondition: "NonThirdParty ∧ ¬conflictIdentificationDate",
@@ -62,7 +62,7 @@ export const m4SwrlRules = [
     severity: "Critical", requiredAction: "ActionIdentifyAndRecord",
   },
   {
-    ruleId: "V-C02", ruleType: "V-Rule", ruleName: "情報遮断措置なし",
+    ruleId: "V-M4-02", ruleType: "V-Rule", ruleName: "情報遮断措置なし",
     legalBasis: "金商法第36条の2 / 金融機関向けガイドライン",
     description: "情報遮断措置が必要（InformationBarrierRequired）にもかかわらず、informationBarrierInPlace=false の場合に情報遮断義務違反（InformationBarrierViolation）を検出する。",
     triggerCondition: "InformationBarrierRequired ∧ infoBarrierInPlace=false",
@@ -72,7 +72,7 @@ export const m4SwrlRules = [
     severity: "Critical", requiredAction: "ActionEstablishInformationBarrier",
   },
   {
-    ruleId: "V-C03", ruleType: "V-Rule", ruleName: "顧客への未開示",
+    ruleId: "V-M4-03", ruleType: "V-Rule", ruleName: "顧客への未開示",
     legalBasis: "金商法第36条の2第2項",
     description: "開示義務（ConflictDisclosureObligation）が発生しているにもかかわらず、conflictDisclosed=false の場合に顧客開示義務違反を検出する。",
     triggerCondition: "ConflictDisclosureObligation ∧ conflictDisclosed=false",
@@ -82,7 +82,7 @@ export const m4SwrlRules = [
     severity: "High", requiredAction: "ActionDiscloseConflict",
   },
   {
-    ruleId: "V-C04", ruleType: "V-Rule", ruleName: "同意未取得での自己取引実施",
+    ruleId: "V-M4-04", ruleType: "V-Rule", ruleName: "同意未取得での自己取引実施",
     legalBasis: "金商法第36条の2（重大な利益相反）",
     description: "同意取得義務（CustomerConsentRequired）が発生しているにもかかわらず、customerConsentObtained=false のまま取引を実施した場合に重大違反を検出する。",
     triggerCondition: "CustomerConsentRequired ∧ customerConsentObtained=false",
@@ -92,7 +92,7 @@ export const m4SwrlRules = [
     severity: "Critical", requiredAction: "ActionObtainCustomerConsent",
   },
   {
-    ruleId: "V-C05", ruleType: "V-Rule", ruleName: "グループ取引で顧客不利益",
+    ruleId: "V-M4-05", ruleType: "V-Rule", ruleName: "グループ取引で顧客不利益",
     legalBasis: "金商法第40条（誠実義務）",
     description: "グループ取引優遇（GroupFavoritismDetected）が検出され、かつ取引条件が会社有利（FirmFavorable）の場合に誠実義務違反を検出する。",
     triggerCondition: "GroupFavoritismDetected ∧ FirmFavorable",
@@ -102,7 +102,7 @@ export const m4SwrlRules = [
     severity: "High", requiredAction: "ActionReviewGroupTransactionTerms",
   },
   {
-    ruleId: "V-C06", ruleType: "V-Rule", ruleName: "チャイニーズウォール違反",
+    ruleId: "V-M4-06", ruleType: "V-Rule", ruleName: "チャイニーズウォール違反",
     legalBasis: "金商法第36条の2 / 金融機関向けガイドライン",
     description: "情報遮断措置が設置済み（informationBarrierInPlace=true）にもかかわらず、遮断後に情報共有が発生した（barrierBreachDetected=true）場合に重大違反を検出する。",
     triggerCondition: "InformationBarrierRequired ∧ barrierInPlace=true ∧ barrierBreach=true",
@@ -112,7 +112,7 @@ export const m4SwrlRules = [
     severity: "Critical", requiredAction: "ActionImmediateEscalation",
   },
   {
-    ruleId: "V-C07", ruleType: "V-Rule", ruleName: "利益相反管理規程の未整備",
+    ruleId: "V-M4-07", ruleType: "V-Rule", ruleName: "利益相反管理規程の未整備",
     legalBasis: "金商法第36条の2第1項",
     description: "顧客（CustomerAccountHolder）に対する利益相反管理体制・規程が未整備（conflictManagementPolicyEstablished=false）の場合に内部統制違反を検出する。",
     triggerCondition: "CustomerAH ∧ coiPolicyEstablished=false",
@@ -122,7 +122,7 @@ export const m4SwrlRules = [
     severity: "Critical", requiredAction: "ActionEstablishCOIPolicy",
   },
   {
-    ruleId: "V-C08", ruleType: "V-Rule", ruleName: "誠実義務違反",
+    ruleId: "V-M4-08", ruleType: "V-Rule", ruleName: "誠実義務違反",
     legalBasis: "金商法第40条",
     description: "開示義務が発生し（ConflictDisclosureObligation）、かつ会社有利（FirmFavorable）であるにもかかわらず未開示（conflictDisclosed=false）の場合に誠実義務違反を検出する。",
     triggerCondition: "DisclosureObligation ∧ FirmFavorable ∧ ¬disclosed",
@@ -132,7 +132,7 @@ export const m4SwrlRules = [
     severity: "High", requiredAction: "ActionReviewFiduciaryObligations",
   },
   {
-    ruleId: "V-C09", ruleType: "V-Rule", ruleName: "ディーリングデスク分離未実施",
+    ruleId: "V-M4-09", ruleType: "V-Rule", ruleName: "ディーリングデスク分離未実施",
     legalBasis: "金融機関向けガイドライン（プロプリエタリー取引部門との分離要件）",
     description: "利益相反状況が識別されているにもかかわらず、プロプリエタリー取引部門との物理的・組織的分離（dealingDeskSeparation=false）が未実施の場合に検出する。",
     triggerCondition: "ConflictSituation ∧ dealingDeskSeparation=false",
@@ -142,7 +142,7 @@ export const m4SwrlRules = [
     severity: "High", requiredAction: "ActionSeparateDealingDesk",
   },
   {
-    ruleId: "V-C10", ruleType: "V-Rule", ruleName: "利益相反記録の保存不備（5年保存要件）",
+    ruleId: "V-M4-10", ruleType: "V-Rule", ruleName: "利益相反記録の保存不備（5年保存要件）",
     legalBasis: "金商法第36条の2 / 内閣府令（5年保存要件）",
     description: "利益相反状況が識別されているにもかかわらず、recordRetentionCompliant=true が設定されていない場合に5年保存要件違反を検出する。",
     triggerCondition: "ConflictSituation ∧ ¬recordRetentionCompliant",
@@ -152,7 +152,7 @@ export const m4SwrlRules = [
     severity: "Medium", requiredAction: "ActionEnsureRecordRetention",
   },
   {
-    ruleId: "V-C11", ruleType: "V-Rule", ruleName: "開示が形式的のみ（緩和措置なし）",
+    ruleId: "V-M4-11", ruleType: "V-Rule", ruleName: "開示が形式的のみ（緩和措置なし）",
     legalBasis: "金商法第36条の2第2項 / 第40条",
     description: "開示義務を開示のみで履行し（conflictDisclosed=true）、実質的な緩和措置（mitigationMeasureApplied=false）が伴っていない会社有利取引を検出する。",
     triggerCondition: "Disclosed ∧ ¬mitigationApplied ∧ FirmFavorable",
@@ -162,7 +162,7 @@ export const m4SwrlRules = [
     severity: "Medium", requiredAction: "ActionApplyMitigationMeasure",
   },
   {
-    ruleId: "V-C12", ruleType: "V-Rule", ruleName: "関連会社証券の優先配分（IPO不当配分）",
+    ruleId: "V-M4-12", ruleType: "V-Rule", ruleName: "関連会社証券の優先配分（IPO不当配分）",
     legalBasis: "金商法第40条（IPO配分における誠実義務）",
     description: "グループ関連会社取引かつIPO・新発行証券（isIPOOrNewIssue=true）において、会社有利配分（FirmFavorable）を行った場合に不当配分違反を検出する。",
     triggerCondition: "GroupAffiliate ∧ IPO ∧ FirmFavorable",

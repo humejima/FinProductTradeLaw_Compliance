@@ -4,10 +4,10 @@ import { Link } from "wouter";
 import { m4SwrlRules } from "@/data/m4-swrl-rules";
 
 const ARTICLES = [
-  { id: "ART-36-2", num: "第36条の2", title: "利益相反管理", reqCount: 4, rulesLinked: ["I-C01","I-C02","I-C03","I-C04","V-C01","V-C02","V-C03","V-C04","V-C06","V-C07","V-C09","V-C10","V-C11"] },
-  { id: "ART-40",   num: "第40条",    title: "誠実義務",      reqCount: 1, rulesLinked: ["I-C05","V-C05","V-C08","V-C12"] },
+  { id: "ART-36-2", num: "第36条の2", title: "利益相反管理", reqCount: 4, rulesLinked: ["I-M4-01","I-M4-02","I-M4-03","I-M4-04","V-M4-01","V-M4-02","V-M4-03","V-M4-04","V-M4-06","V-M4-07","V-M4-09","V-M4-10","V-M4-11"] },
+  { id: "ART-40",   num: "第40条",    title: "誠実義務",      reqCount: 1, rulesLinked: ["I-M4-05","V-M4-05","V-M4-08","V-M4-12"] },
   { id: "GUIDE-IV", num: "監督指針IV-3-4", title: "利益相反管理ガイドライン", reqCount: 0, rulesLinked: [] },
-  { id: "CAB-70-4", num: "内閣府令70条の4", title: "管理体制の整備", reqCount: 1, rulesLinked: ["V-C10"] },
+  { id: "CAB-70-4", num: "内閣府令70条の4", title: "管理体制の整備", reqCount: 1, rulesLinked: ["V-M4-10"] },
 ];
 
 export default function M4Law() {
@@ -78,7 +78,7 @@ export default function M4Law() {
           { label: "条文取込", href: "/m4/articles", desc: "条文テキスト・要件抽出" },
           { label: "法令要件マッピング", href: "/m4/requirements", desc: "要件 ↔ SWRLルール対応", star: true },
           { label: "パイプライン構造図", href: "/m4/pipeline", desc: "条文→要件→ルール→SWRL", star: true },
-          { label: "SWRLルール詳細",    href: "/m4/rules",    desc: "I-C01〜I-C05 / V-C01〜V-C12" },
+          { label: "SWRLルール詳細",    href: "/m4/rules",    desc: "I-M4-01〜I-M4-05 / V-M4-01〜V-M4-12" },
           { label: "要件×ルール マトリクス", href: "/m4/matrix", desc: "網羅性確認" },
           { label: "GraphDB",          href: "/m4/ontology/graph", desc: "オントロジービュー" },
         ].map((l) => (

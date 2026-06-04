@@ -2,10 +2,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClipboardList } from "lucide-react";
 
 const TRAIL = [
-  { ts: "2026-06-04 09:15", actor: "System",               event: "V-C07 違反検知", detail: "全顧客対象 / Critical" },
+  { ts: "2026-06-04 09:15", actor: "System",               event: "V-M4-07 違反検知", detail: "全顧客対象 / Critical" },
   { ts: "2026-06-04 09:20", actor: "compliance@example.jp", event: "違反確認",       detail: "VIO-001 確認済み" },
-  { ts: "2026-06-03 14:00", actor: "admin@example.jp",      event: "SWRLルール更新", detail: "V-C11 triger条件修正" },
-  { ts: "2026-05-22 10:30", actor: "System",               event: "V-C02 違反検知", detail: "TX-004 情報遮断なし / Critical" },
+  { ts: "2026-06-03 14:00", actor: "admin@example.jp",      event: "SWRLルール更新", detail: "V-M4-11 triger条件修正" },
+  { ts: "2026-05-22 10:30", actor: "System",               event: "V-M4-02 違反検知", detail: "TX-004 情報遮断なし / Critical" },
   { ts: "2026-05-15 17:00", actor: "compliance@example.jp", event: "是正完了",       detail: "VIO-008 Resolved" },
 ];
 

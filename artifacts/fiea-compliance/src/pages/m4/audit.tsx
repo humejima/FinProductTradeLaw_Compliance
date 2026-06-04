@@ -2,11 +2,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScanSearch } from "lucide-react";
 
 const AUDIT_ITEMS = [
-  { date: "2026-06-04", action: "推論実行", rule: "V-C07", result: "違反検出", operator: "System" },
-  { date: "2026-06-03", action: "是正措置確認", rule: "V-C01", result: "InReview → Open", operator: "compliance@example.jp" },
-  { date: "2026-05-28", action: "推論実行", rule: "V-C02 / V-C04", result: "違反検出 2件", operator: "System" },
-  { date: "2026-05-20", action: "SWRLルール更新", rule: "V-C10 / V-C11", result: "ルール追加", operator: "admin@example.jp" },
-  { date: "2026-05-15", action: "推論実行", rule: "V-C05 / V-C12", result: "違反検出 2件 → Resolved", operator: "System" },
+  { date: "2026-06-04", action: "推論実行", rule: "V-M4-07", result: "違反検出", operator: "System" },
+  { date: "2026-06-03", action: "是正措置確認", rule: "V-M4-01", result: "InReview → Open", operator: "compliance@example.jp" },
+  { date: "2026-05-28", action: "推論実行", rule: "V-M4-02 / V-M4-04", result: "違反検出 2件", operator: "System" },
+  { date: "2026-05-20", action: "SWRLルール更新", rule: "V-M4-10 / V-M4-11", result: "ルール追加", operator: "admin@example.jp" },
+  { date: "2026-05-15", action: "推論実行", rule: "V-M4-05 / V-M4-12", result: "違反検出 2件 → Resolved", operator: "System" },
 ];
 
 export default function M4Audit() {

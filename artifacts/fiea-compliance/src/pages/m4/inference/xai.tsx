@@ -3,25 +3,25 @@ import { BrainCircuit, ArrowRight } from "lucide-react";
 
 const XAI_PATHS = [
   {
-    ruleId: "V-C04",
+    ruleId: "V-M4-04",
     title: "同意未取得での自己取引実施",
     steps: [
       "fsa:RelatedPartyTransaction(TX-001)",
-      "fsa:transactionType(TX-001, :SelfDealing) → I-C01",
+      "fsa:transactionType(TX-001, :SelfDealing) → I-M4-01",
       "fsa:ConflictOfInterestSituation(TX-001)",
-      "fsa:conflictType(TX-001, :SelfDealingConflict) → I-C04",
+      "fsa:conflictType(TX-001, :SelfDealingConflict) → I-M4-04",
       "fsa:CustomerConsentRequired(TX-001)",
-      "fsa:customerConsentObtained(TX-001, false) → V-C04",
+      "fsa:customerConsentObtained(TX-001, false) → V-M4-04",
       "fsa:ConflictOfInterestViolation(TX-001) [Critical]",
     ],
   },
   {
-    ruleId: "V-C07",
+    ruleId: "V-M4-07",
     title: "利益相反管理規程の未整備",
     steps: [
       "fibo-fbc-pas-caa:CustomerAccountHolder(全顧客)",
       "fsa:conflictManagementPolicyEstablished(顧客, false)",
-      "→ V-C07 直接適用",
+      "→ V-M4-07 直接適用",
       "fsa:ConflictOfInterestViolation(全顧客) [Critical]",
     ],
   },

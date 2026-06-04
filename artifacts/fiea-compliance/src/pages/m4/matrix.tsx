@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 import { m4SwrlRules } from "@/data/m4-swrl-rules";
 
 const M4_REQUIREMENTS = [
-  { id: "Req-M4-01", title: "利益相反識別・管理", ruleIds: ["I-C01", "V-C01", "V-C07"] },
-  { id: "Req-M4-02", title: "情報遮断義務",       ruleIds: ["I-C02", "V-C02", "V-C06", "V-C09"] },
-  { id: "Req-M4-03", title: "顧客開示義務",       ruleIds: ["I-C03", "V-C03", "V-C08", "V-C11"] },
-  { id: "Req-M4-04", title: "同意取得義務",       ruleIds: ["I-C04", "V-C04"] },
-  { id: "Req-M4-05", title: "誠実義務",           ruleIds: ["I-C05", "V-C05", "V-C08", "V-C12"] },
-  { id: "Req-M4-06", title: "記録保存義務",       ruleIds: ["V-C10"] },
+  { id: "Req-M4-01", title: "利益相反識別・管理", ruleIds: ["I-M4-01", "V-M4-01", "V-M4-07"] },
+  { id: "Req-M4-02", title: "情報遮断義務",       ruleIds: ["I-M4-02", "V-M4-02", "V-M4-06", "V-M4-09"] },
+  { id: "Req-M4-03", title: "顧客開示義務",       ruleIds: ["I-M4-03", "V-M4-03", "V-M4-08", "V-M4-11"] },
+  { id: "Req-M4-04", title: "同意取得義務",       ruleIds: ["I-M4-04", "V-M4-04"] },
+  { id: "Req-M4-05", title: "誠実義務",           ruleIds: ["I-M4-05", "V-M4-05", "V-M4-08", "V-M4-12"] },
+  { id: "Req-M4-06", title: "記録保存義務",       ruleIds: ["V-M4-10"] },
 ];
 
 export default function M4Matrix() {
