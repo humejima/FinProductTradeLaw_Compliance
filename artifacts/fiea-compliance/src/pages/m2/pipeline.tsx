@@ -40,7 +40,7 @@ const M2_REQUIREMENTS = [
     id: "req-m2-04", reqId: "Req-M2-04", title: "高齢顧客理解度確認",
     articleId: "art-cabinet-117",
     iRuleIds: ["I-M2-02", "I-M2-03"],  // 複雑商品判定 + 高齢顧客判定
-    ruleIds: ["V-M2-02"],
+    ruleIds: ["V-M2-04"],
   },
   {
     id: "req-m2-05", reqId: "Req-M2-05", title: "家族同席推奨",
@@ -94,6 +94,13 @@ const M2_RULES = [
     severity: "Low",
     ruleBody: `ElderlyCustomer(?c) ^\nComplexFinancialInstrument(?p) ^\nfamilyPresent(?er, false)`,
     ruleHead: `FamilyPresenceRequired(?vio) ^\nhasViolationSeverity(?vio, :Low)`,
+  },
+  {
+    id: "rule-v11", ruleId: "V-M2-04",
+    ruleName: "高齢顧客×複雑商品×理解度確認未実施 → ComprehensionCheckRequired",
+    severity: "High",
+    ruleBody: `ElderlyCustomer(?c) ^\nComplexFinancialInstrument(?p) ^\nhasSolicitationRecord(?c, ?sr) ^\ncomprehensionConfirmed(?sr, false)`,
+    ruleHead: `ComprehensionCheckRequired(?vio) ^\nhasViolationSeverity(?vio, :High)`,
   },
 ];
 
