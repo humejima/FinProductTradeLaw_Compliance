@@ -187,8 +187,39 @@ export default function M2Dashboard() {
             />
             <Arrow />
 
-            {/* 4. 違反検知 */}
-            <div className="flex flex-col gap-1.5">
+            {/* 4. 違反検知 / 適合（上下並列） */}
+            <div className="flex flex-col gap-2">
+              <FlowNode
+                icon={<ShieldAlert className="w-5 h-5" />}
+                label="違反検知"
+                sub="V-08 + V-09"
+                count={d.v08Total + d.v09Total}
+                countLabel="件"
+                color="orange"
+                href="/m2/violations"
+              />
+              <FlowNode
+                icon={<CheckCircle2 className="w-5 h-5" />}
+                label="適合"
+                sub="説明記録完備"
+                count={d.withExplanationRecord - d.v08Count - d.v09Count}
+                countLabel="件"
+                color="green"
+                href="/m2/explanations"
+              />
+            </div>
+
+            {/* コネクター：違反検知レベル（上半分）のみArrow */}
+            <div className="self-stretch flex flex-col">
+              <div className="flex-1 flex items-center">
+                <div className="w-3 h-px bg-slate-300" />
+                <ArrowRight className="w-3 h-3 text-slate-400" />
+              </div>
+              <div className="flex-1" />
+            </div>
+
+            {/* 5. V-08 / V-09（上下並列、self-startで違反検知/適合と上端揃え） */}
+            <div className="flex flex-col gap-2 self-start">
               <FlowNode
                 icon={<FileX className="w-5 h-5" />}
                 label="V-08"
@@ -209,90 +240,63 @@ export default function M2Dashboard() {
               />
             </div>
 
-            {/* 分岐コネクター（縦線） */}
-            <div className="flex items-center mx-1 self-stretch">
-              <div className="relative w-4 self-stretch flex items-center">
-                <div className="w-full h-px bg-slate-300" />
-                <div className="absolute right-0 top-0 bottom-0 w-px bg-slate-300" />
+            {/* 是正フローコネクター（V-08レベル＝上半分） */}
+            <div className="self-stretch flex flex-col">
+              <div className="flex-1 flex items-center">
+                <div className="w-3 h-px bg-slate-300" />
+                <ArrowRight className="w-3 h-3 text-slate-400" />
               </div>
+              <div className="flex-1" />
             </div>
 
-            {/* 分岐コンテナ */}
-            <div className="flex flex-col gap-5">
-
-              {/* ①適合 */}
-              <div className="flex items-center gap-1">
-                <ArrowRight className="w-3 h-3 text-slate-400 flex-shrink-0" />
-                <span className="text-[10px] font-bold text-slate-400">①</span>
+            {/* 6. 是正フロー（V-08レベルに合わせてself-start） */}
+            <div className="flex flex-col gap-2 self-start">
+              <div className="flex items-center gap-0">
                 <FlowNode
-                  icon={<CheckCircle2 className="w-5 h-5" />}
-                  label="適合"
-                  sub="説明記録完備"
-                  count={d.withExplanationRecord - d.v08Count - d.v09Count}
-                  countLabel="件"
-                  color="green"
+                  icon={<FileCheck className="w-4 h-4" />}
+                  label="書面交付"
+                  sub="第37条の3"
+                  count={Math.round(d.withExplanationRecord * d.documentDeliveryRate / 100)}
+                  countLabel="件済"
+                  color="violet"
                   href="/m2/explanations"
                 />
-              </div>
-
-              {/* ②是正フロー */}
-              <div className="flex items-center gap-0">
-                <ArrowRight className="w-3 h-3 text-slate-400 flex-shrink-0" />
-                <span className="text-[10px] font-bold text-slate-400 ml-0.5 mr-1">②</span>
+                <div className="w-3 h-px bg-slate-300" />
+                <ArrowRight className="w-3 h-3 text-slate-400" />
                 <FlowNode
-                  icon={<ShieldAlert className="w-5 h-5" />}
-                  label="是正要"
-                  sub="V-08 + V-09"
-                  count={d.v08Count + d.v09Count}
+                  icon={<Clock className="w-4 h-4" />}
+                  label="未是正"
+                  sub="V-08"
+                  count={d.v08Count}
                   countLabel="件"
-                  color="orange"
+                  color="red"
                   href="/m2/violations"
                 />
-                <Arrow />
-                <div className="flex flex-col gap-1.5">
-                  <FlowNode
-                    icon={<FileCheck className="w-4 h-4" />}
-                    label="書面交付"
-                    sub="第37条の3"
-                    count={Math.round(d.withExplanationRecord * d.documentDeliveryRate / 100)}
-                    countLabel="件済"
-                    color="violet"
-                    href="/m2/explanations"
-                  />
-                  <FlowNode
-                    icon={<BookOpen className="w-4 h-4" />}
-                    label="拡充説明"
-                    sub="府令117条"
-                    count={Math.round(d.withExplanationRecord * d.comprehensionRate / 100)}
-                    countLabel="件済"
-                    color="slate"
-                    href="/m2/explanations"
-                  />
-                </div>
-                <Arrow />
-                <div className="flex flex-col gap-1.5">
-                  <FlowNode
-                    icon={<Clock className="w-4 h-4" />}
-                    label="未是正"
-                    sub="V-08"
-                    count={d.v08Count}
-                    countLabel="件"
-                    color="red"
-                    href="/m2/violations"
-                  />
-                  <FlowNode
-                    icon={<Clock className="w-4 h-4" />}
-                    label="未是正"
-                    sub="V-09"
-                    count={d.v09Count}
-                    countLabel="件"
-                    color="amber"
-                    href="/m2/violations"
-                  />
-                </div>
               </div>
-
+              <div className="flex items-center gap-0">
+                <FlowNode
+                  icon={<BookOpen className="w-4 h-4" />}
+                  label="拡充説明"
+                  sub="府令117条"
+                  count={Math.round(d.withExplanationRecord * d.comprehensionRate / 100)}
+                  countLabel="件済"
+                  color="slate"
+                  href="/m2/explanations"
+                />
+                <div className="w-3 h-px bg-slate-300" />
+                <ArrowRight className="w-3 h-3 text-slate-400" />
+                <FlowNode
+                  icon={<Clock className="w-4 h-4" />}
+                  label="未是正"
+                  sub="V-09"
+                  count={d.v09Count}
+                  countLabel="件"
+                  color="amber"
+                  href="/m2/violations"
+                />
+              </div>
             </div>
+
           </div>
 
           {/* 凡例 */}
