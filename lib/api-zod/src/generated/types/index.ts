@@ -6,6 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './advertisement';
+export * from './advertisementAdvertisementType';
+export * from './advertisementFeeDisplayCompleteness';
+export * from './advertisementReviewApprovalStatus';
+export * from './advertisementRiskDisplayCompleteness';
+export * from './advertisementTargetAudienceFlag';
+export * from './advertisingViolation';
+export * from './advertisingViolationSeverity';
+export * from './advertisingViolationStatus';
 export * from './alertUpdate';
 export * from './alertUpdateStatus';
 export * from './article';
@@ -58,6 +67,7 @@ export * from './instrumentInputComplexityLevel';
 export * from './instrumentInputInstrumentCategory';
 export * from './instrumentInputLiquidityLevel';
 export * from './m2DashboardStats';
+export * from './m3DashboardStats';
 export * from './requirement';
 export * from './ruleFireCount';
 export * from './severityCount';

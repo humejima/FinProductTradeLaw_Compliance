@@ -44,7 +44,7 @@ const M_CATEGORIES = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"];
 const M_META: Record<string, { label: string; href: string; article: string; active: boolean }> = {
   M1: { label: "M1 適合性原則",     href: "/",    article: "金商法 第40条",      active: true  },
   M2: { label: "M2 説明義務",       href: "/m2",  article: "金商法 第40条の2",   active: true  },
-  M3: { label: "M3",                href: "/m3",  article: "—",                 active: false },
+  M3: { label: "M3 広告規制",        href: "/m3",  article: "金商法 第37条",      active: true  },
   M4: { label: "M4",                href: "/m4",  article: "—",                 active: false },
   M5: { label: "M5",                href: "/m5",  article: "—",                 active: false },
   M6: { label: "M6",                href: "/m6",  article: "—",                 active: false },
@@ -54,6 +54,7 @@ const M_META: Record<string, { label: string; href: string; article: string; act
 
 function getActiveM(location: string): string {
   if (location === "/m2" || location.startsWith("/m2/")) return "M2";
+  if (location === "/m3" || location.startsWith("/m3/")) return "M3";
   return "M1";
 }
 
@@ -157,6 +158,110 @@ const M2_ADMIN_MENU: NavItem[] = [
       { name: "オント管理",   href: "/m2/ontology/management" },
       { name: "FIBOビュー",   href: "/m2/ontology/fibo" },
       { name: "GraphDB",      href: "/m2/ontology/graph" },
+    ],
+  },
+];
+
+const M3_MAIN_MENU: NavItem[] = [
+  {
+    id: "m3-dashboard",
+    name: "広告規制ダッシュ",
+    sub: "M3モニター",
+    href: "/m3",
+    icon: TrendingUp,
+    children: [
+      { name: "KPI・モニター", href: "/m3" },
+    ],
+  },
+  {
+    id: "m3-advertisements",
+    name: "広告一覧",
+    href: "/m3/advertisements",
+    icon: ClipboardList,
+    children: [
+      { name: "広告一覧（fsa:Advertisement）", href: "/m3/advertisements" },
+    ],
+  },
+  {
+    id: "m3-violations",
+    name: "広告規制違反",
+    href: "/m3/violations",
+    icon: Shield,
+    children: [
+      { name: "違反一覧（V-A01〜V-A12）", href: "/m3/violations" },
+    ],
+  },
+  {
+    id: "m3-inference",
+    name: "推論実行（M3）",
+    href: "/m3/inference",
+    icon: BrainCircuit,
+    children: [
+      { name: "推論コンソール",   href: "/m3/inference",             star: true },
+      { name: "推論実行管理",     href: "/m3/inference/management" },
+      { name: "検知一覧",         href: "/m3/inference/detections" },
+      { name: "XAI推論パス",      href: "/m3/inference/xai",        star: true },
+      { name: "推論パス可視化",   href: "/m3/inference/path-vis" },
+    ],
+  },
+  {
+    id: "m3-response",
+    name: "対応・是正",
+    href: "/m3/violations",
+    icon: ClipboardList,
+    children: [
+      { name: "是正一覧",     href: "/m3/violations" },
+      { name: "アラート管理", href: "/m3/alerts" },
+      { name: "証跡管理",     href: "/m3/audit-trail" },
+      { name: "例外承認",     href: "/m3/exceptions" },
+      { name: "是正措置",     href: "/m3/corrections" },
+      { name: "案件管理",     href: "/m3/cases" },
+    ],
+  },
+];
+
+const M3_ADMIN_MENU: NavItem[] = [
+  {
+    id: "m3-law",
+    name: "法令要件\u2192SWRL生成（M3）",
+    href: "/m3/law",
+    icon: FileText,
+    children: [
+      { name: "法令ダッシュ", href: "/m3/law", star: true },
+      { name: "条文取込", href: "/m3/articles" },
+      { name: "法令要件とSWRLルールマッピング", href: "/m3/requirements", star: true },
+      { name: "パイプライン構造図", href: "/m3/pipeline" },
+      { name: "要件×ルール マトリクス", href: "/m3/matrix" },
+    ],
+  },
+  {
+    id: "m3-rules",
+    name: "SWRLルール（M3）",
+    href: "/m3/rules",
+    icon: FileText,
+    children: [
+      { name: "V-A01〜V-A12 詳細", href: "/m3/rules", star: true },
+    ],
+  },
+  {
+    id: "m3-audit",
+    name: "監査レポート（M3）",
+    href: "/m3/audit",
+    icon: ScanSearch,
+    children: [
+      { name: "第37条 監査", href: "/m3/audit" },
+    ],
+  },
+  {
+    id: "m3-ontology",
+    name: "オントロジー（M3）",
+    href: "/m3/ontology/map",
+    icon: Layers,
+    children: [
+      { name: "マップ一覧",   href: "/m3/ontology/map" },
+      { name: "オント管理",   href: "/m3/ontology/management" },
+      { name: "FIBOビュー",   href: "/m3/ontology/fibo" },
+      { name: "GraphDB",      href: "/m3/ontology/graph" },
     ],
   },
 ];
@@ -336,6 +441,31 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/exceptions":  "例外承認（M2）",
   "/m2/corrections": "是正措置（M2）",
   "/m2/cases":       "案件管理（M2）",
+  // M3 広告規制
+  "/m3":                     "広告規制ダッシュボード（M3）",
+  "/m3/advertisements":      "広告一覧",
+  "/m3/violations":          "広告規制違反一覧（V-A01〜V-A12）",
+  "/m3/rules":               "SWRLルール詳細（M3）",
+  "/m3/audit":               "第37条 監査レポート",
+  "/m3/law":                 "法令ダッシュボード（M3）",
+  "/m3/articles":            "条文取込（M3）",
+  "/m3/requirements":        "法令要件とSWRLルールマッピング（M3）",
+  "/m3/pipeline":            "パイプライン構造図（M3）",
+  "/m3/matrix":              "要件×ルール マトリクス（M3）",
+  "/m3/inference":           "推論コンソール（M3）",
+  "/m3/inference/management":"推論実行管理（M3）",
+  "/m3/inference/detections":"検知一覧（M3）",
+  "/m3/inference/xai":       "XAI推論パス（M3）",
+  "/m3/inference/path-vis":  "推論パス可視化（M3）",
+  "/m3/ontology/map":        "オントロジー マップ一覧（M3）",
+  "/m3/ontology/management": "オント管理（M3）",
+  "/m3/ontology/fibo":       "FIBOビュー（M3）",
+  "/m3/ontology/graph":      "GraphDB（M3）",
+  "/m3/alerts":              "アラート管理（M3）",
+  "/m3/audit-trail":         "証跡管理（M3）",
+  "/m3/exceptions":          "例外承認（M3）",
+  "/m3/corrections":         "是正措置（M3）",
+  "/m3/cases":               "案件管理（M3）",
 };
 
 function isChildActive(href: string, location: string): boolean {
@@ -351,13 +481,17 @@ function isSectionActive(item: NavItem, location: string): boolean {
   return false;
 }
 
+function getMenus(activeM: string) {
+  if (activeM === "M2") return { main: M2_MAIN_MENU, admin: M2_ADMIN_MENU };
+  if (activeM === "M3") return { main: M3_MAIN_MENU, admin: M3_ADMIN_MENU };
+  return { main: MAIN_MENU, admin: ADMIN_MENU };
+}
+
 function getInitialExpanded(location: string): Set<string> {
   const expanded = new Set<string>();
   const activeM = getActiveM(location);
-  const allMenus = activeM === "M2"
-    ? [...M2_MAIN_MENU, ...M2_ADMIN_MENU]
-    : [...MAIN_MENU, ...ADMIN_MENU];
-  for (const item of allMenus) {
+  const { main, admin } = getMenus(activeM);
+  for (const item of [...main, ...admin]) {
     if (isSectionActive(item, location)) expanded.add(item.id);
   }
   return expanded;
@@ -598,7 +732,7 @@ export default function Layout({ children }: LayoutProps) {
               </span>
             </div>
             <div className="space-y-0.5">
-              {(activeM === "M2" ? M2_MAIN_MENU : MAIN_MENU).map((item) => (
+              {getMenus(activeM).main.map((item) => (
                 <SectionItem key={item.id} item={item} />
               ))}
             </div>
@@ -612,11 +746,11 @@ export default function Layout({ children }: LayoutProps) {
               </span>
             </div>
             <div className="space-y-0.5">
-              {(activeM === "M2" ? M2_ADMIN_MENU : ADMIN_MENU).map((item) => (
+              {getMenus(activeM).admin.map((item) => (
                 <SectionItem key={item.id} item={item} />
               ))}
             </div>
-            {activeM === "M2" && (
+            {(activeM === "M2" || activeM === "M3") && (
               <div className="mx-2 mt-2 px-2.5 py-1.5 rounded-md bg-blue-50 border border-blue-200 flex items-center gap-1.5">
                 <span className="text-[9px] leading-tight text-blue-600 font-semibold">
                   オントロジーはM1共通
