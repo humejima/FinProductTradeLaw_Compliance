@@ -169,21 +169,21 @@ const RULES = [
 
 export default function M2Rules() {
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-3 max-w-5xl">
       {/* Page header */}
       <div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-2">
+        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1">
           <Link href="/m2/law"><span className="hover:text-blue-600 cursor-pointer">法令ダッシュ</span></Link>
           <ChevronRight className="w-3 h-3" />
           <span className="text-slate-600 font-semibold">V-08 / V-09 詳細</span>
         </div>
-        <h1 className="text-xl font-bold text-slate-800">SWRLルール詳細（V-08 / V-09）</h1>
-        <p className="text-sm text-slate-500 mt-1">M2 説明義務モジュール SWRL知識モデル — 金商法「説明義務」SWRL知識モデルに基づく</p>
+        <h1 className="text-base font-bold text-slate-800">SWRLルール詳細（V-08 / V-09）</h1>
+        <p className="text-[11px] text-slate-500 mt-0.5">M2 説明義務モジュール SWRL知識モデル — 金商法「説明義務」SWRL知識モデルに基づく</p>
       </div>
 
       {/* FIBO共用説明 */}
-      <div className="flex items-start gap-2 px-4 py-3 bg-blue-50 border border-blue-200 rounded-xl text-[11px] text-blue-800">
-        <ChevronRight className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
+      <div className="flex items-start gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-[10px] text-blue-800">
+        <ChevronRight className="w-3 h-3 mt-0.5 flex-shrink-0" />
         <span>
           <strong>スキーマ共用方針：</strong>
           fibo-fbc-fi-fi:ComplexFinancialInstrument 等の FIBO クラスは M1 と共用。
@@ -194,44 +194,39 @@ export default function M2Rules() {
       {RULES.map((rule) => {
         const annotated = buildAnnotated(rule.swrlLines, rule.reqId, rule.version);
         return (
-          <div key={rule.id} className={cn("rounded-xl border-l-4 border border-slate-200 shadow-sm overflow-hidden", rule.color)}>
+          <div key={rule.id} className={cn("rounded-lg border-l-4 border border-slate-200 shadow-sm overflow-hidden", rule.color)}>
 
             {/* ── Rule header ── */}
-            <div className={cn("px-6 py-4 border-b border-slate-200/60 flex items-start justify-between gap-4 flex-wrap", rule.headerBg)}>
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <AlertTriangle className="w-5 h-5 text-slate-500" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <Badge className="bg-blue-600 text-white font-mono text-sm px-3">{rule.id}</Badge>
-                    <Badge variant="outline" className="text-[10px] font-mono bg-red-50 text-red-700 border-red-200">V-Rule</Badge>
-                    <Badge variant="outline" className={cn("text-[10px]", rule.severityCls)}>{rule.severity}</Badge>
-                    <Badge variant="outline" className="text-[9px] font-mono text-slate-400">{rule.version} 確定</Badge>
-                  </div>
-                  <div className="text-[13px] font-semibold text-slate-700">{rule.title}</div>
-                  <div className="text-[11px] text-slate-500 mt-1">{rule.description}</div>
+            <div className={cn("px-4 py-2.5 border-b border-slate-200/60 flex items-center justify-between gap-3 flex-wrap", rule.headerBg)}>
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge className="bg-blue-600 text-white font-mono text-xs px-2 py-0">{rule.id}</Badge>
+                  <Badge variant="outline" className="text-[9px] font-mono bg-red-50 text-red-700 border-red-200">V-Rule</Badge>
+                  <Badge variant="outline" className={cn("text-[9px]", rule.severityCls)}>{rule.severity}</Badge>
+                  <Badge variant="outline" className="text-[9px] font-mono text-slate-400">{rule.version}</Badge>
+                  <span className="text-[12px] font-semibold text-slate-700">{rule.title}</span>
                 </div>
               </div>
               <Link href="/m2/violations">
-                <button className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-700 border border-slate-200 bg-white rounded-lg px-3 py-1.5 shadow-sm hover:shadow transition-all">
-                  <BookMarked className="w-3.5 h-3.5" /> 検知履歴を見る
+                <button className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 border border-slate-200 bg-white rounded px-2 py-1">
+                  <BookMarked className="w-3 h-3" /> 検知履歴
                 </button>
               </Link>
             </div>
 
             {/* ── Annotated SWRL code ── */}
             <Card className="rounded-none border-0 border-b border-blue-100 shadow-none">
-              <CardHeader className="px-4 py-2.5 border-b border-blue-200 bg-blue-100 flex-row items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Code2 className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="text-xs font-semibold text-blue-800">
+              <CardHeader className="px-3 py-1.5 border-b border-blue-200 bg-blue-100 flex-row items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <Code2 className="w-3 h-3 text-blue-600" />
+                  <span className="text-[11px] font-semibold text-blue-800">
                     {rule.id} — SWRLコード ＋ 行ごとの日本語対訳
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   {(["body", "not-body", "head"] as LineKind[]).map((k) => (
-                    <span key={k} className={cn("px-1.5 py-0.5 rounded text-[8px] font-semibold", KIND_STYLE[k].badge)}>
+                    <span key={k} className={cn("px-1 py-0.5 rounded text-[8px] font-semibold", KIND_STYLE[k].badge)}>
                       {KIND_STYLE[k].label}
                     </span>
                   ))}
@@ -239,10 +234,10 @@ export default function M2Rules() {
               </CardHeader>
               <CardContent className="p-0">
                 {/* Column headers */}
-                <div className="grid bg-blue-100 border-b border-blue-200" style={{ gridTemplateColumns: "2.5rem 1fr 1fr" }}>
-                  <div className="px-2 py-1.5 text-[9px] text-blue-400 font-semibold text-center">#</div>
-                  <div className="px-3 py-1.5 text-[9px] text-blue-600 font-semibold border-l border-blue-200">SWRLコード</div>
-                  <div className="px-3 py-1.5 text-[9px] text-blue-600 font-semibold border-l border-blue-200">日本語説明</div>
+                <div className="grid bg-blue-100 border-b border-blue-200" style={{ gridTemplateColumns: "2rem 1fr 1fr" }}>
+                  <div className="px-1 py-1 text-[9px] text-blue-400 font-semibold text-center">#</div>
+                  <div className="px-2 py-1 text-[9px] text-blue-600 font-semibold border-l border-blue-200">SWRLコード</div>
+                  <div className="px-2 py-1 text-[9px] text-blue-600 font-semibold border-l border-blue-200">日本語説明</div>
                 </div>
                 {/* Annotated rows */}
                 {annotated.map((sl) => {
@@ -251,16 +246,16 @@ export default function M2Rules() {
                     <div
                       key={sl.no}
                       className={cn("grid border-b border-blue-100 last:border-0 transition-colors", s.row)}
-                      style={{ gridTemplateColumns: "2.5rem 1fr 1fr" }}
+                      style={{ gridTemplateColumns: "2rem 1fr 1fr" }}
                     >
                       {/* Line number */}
-                      <div className="px-2 py-2.5 text-[9px] text-slate-400 font-mono text-right select-none border-r border-blue-100 flex items-start justify-end pt-3">
+                      <div className="px-1 py-1 text-[9px] text-slate-400 font-mono text-right select-none border-r border-blue-100 flex items-center justify-end">
                         {sl.no}
                       </div>
                       {/* SWRL code */}
-                      <div className="px-3 py-2.5 border-r border-blue-100 min-w-0">
+                      <div className="px-2 py-1 border-r border-blue-100 min-w-0">
                         <code className={cn(
-                          "text-[10.5px] font-mono leading-5 whitespace-pre-wrap break-all",
+                          "text-[10px] font-mono leading-4 whitespace-pre-wrap break-all",
                           sl.kind === "comment" || sl.kind === "source" ? "text-slate-400 italic" :
                           sl.kind === "head"     ? "text-emerald-700" :
                           sl.kind === "not-body" ? "text-red-700" :
@@ -271,12 +266,12 @@ export default function M2Rules() {
                         </code>
                       </div>
                       {/* Japanese translation */}
-                      <div className="px-3 py-2.5 flex items-start gap-2 min-w-0">
-                        <span className={cn("mt-0.5 flex-shrink-0 text-[8px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap", s.badge)}>
+                      <div className="px-2 py-1 flex items-center gap-1.5 min-w-0">
+                        <span className={cn("flex-shrink-0 text-[8px] font-semibold px-1 py-0.5 rounded whitespace-nowrap", s.badge)}>
                           {s.label}
                         </span>
                         <span className={cn(
-                          "text-[11px] leading-5",
+                          "text-[10px] leading-4",
                           sl.kind === "comment" || sl.kind === "source" ? "text-slate-500 italic" :
                           sl.kind === "head"     ? "text-emerald-800 font-medium" :
                           sl.kind === "not-body" ? "text-red-700 font-medium" :
@@ -293,29 +288,29 @@ export default function M2Rules() {
             </Card>
 
             {/* ── Meta cards ── */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-5">
+            <div className="grid grid-cols-3 gap-2 p-3">
               <Card className="bg-blue-50 border-blue-200 shadow-sm">
-                <CardContent className="p-3 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[10px] text-blue-600 font-semibold uppercase tracking-wider">
-                    <BookOpen className="w-3 h-3" /> 根拠条文
+                <CardContent className="p-2 space-y-0.5">
+                  <div className="flex items-center gap-1 text-[9px] text-blue-600 font-semibold uppercase tracking-wider">
+                    <BookOpen className="w-2.5 h-2.5" /> 根拠条文
                   </div>
-                  <p className="text-sm text-blue-900 font-mono">{rule.article}</p>
+                  <p className="text-[11px] text-blue-900 font-mono">{rule.article}</p>
                 </CardContent>
               </Card>
               <Card className="bg-red-50 border-red-200 shadow-sm">
-                <CardContent className="p-3 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[10px] text-red-600 font-semibold uppercase tracking-wider">
-                    <Shield className="w-3 h-3" /> 発動アクション
+                <CardContent className="p-2 space-y-0.5">
+                  <div className="flex items-center gap-1 text-[9px] text-red-600 font-semibold uppercase tracking-wider">
+                    <Shield className="w-2.5 h-2.5" /> 発動アクション
                   </div>
-                  <p className="text-sm text-red-800 font-mono">{rule.action}</p>
+                  <p className="text-[11px] text-red-800 font-mono">{rule.action}</p>
                 </CardContent>
               </Card>
               <Card className="bg-slate-50 border-slate-200 shadow-sm">
-                <CardContent className="p-3 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
-                    <Code2 className="w-3 h-3" /> FIBOクラス参照
+                <CardContent className="p-2 space-y-0.5">
+                  <div className="flex items-center gap-1 text-[9px] text-slate-500 font-semibold uppercase tracking-wider">
+                    <Code2 className="w-2.5 h-2.5" /> FIBOクラス参照
                   </div>
-                  <p className="text-[11px] text-blue-700 font-mono leading-relaxed">{rule.fibo}</p>
+                  <p className="text-[10px] text-blue-700 font-mono leading-snug">{rule.fibo}</p>
                 </CardContent>
               </Card>
             </div>
