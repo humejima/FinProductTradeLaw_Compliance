@@ -445,9 +445,6 @@ export default function Layout({ children }: LayoutProps) {
                         : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
                     )}
                   >
-                    {child.star && (
-                      <span className="text-amber-400 text-[9px] flex-shrink-0">★</span>
-                    )}
                     <span className="flex-1">{child.name}</span>
                     {child.page && (
                       <span className="text-[9px] text-slate-300 font-mono flex-shrink-0">
