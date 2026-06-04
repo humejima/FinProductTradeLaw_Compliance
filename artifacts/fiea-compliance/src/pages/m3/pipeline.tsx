@@ -178,7 +178,7 @@ function NodeCard({ id, colorKey, title, sub, badge, href, dimmed, onRef }: Node
       className={cn(
         "rounded-xl border-2 p-3 shadow-sm transition-all w-full",
         c.bg, c.border,
-        dimmed ? "opacity-30 grayscale" : "hover:shadow-md",
+        dimmed ? "opacity-55" : "hover:shadow-md",
       )}
     >
       <div className="flex items-start justify-between gap-2 mb-1">
