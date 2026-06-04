@@ -3,16 +3,16 @@ import { LayoutGrid, CheckCircle2, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ROWS = [
-  { req: "REQ-A01", label: "広告審査承認義務",       rules: { "V-A01": true,  "V-A02": false, "V-A03": false, "V-A04": false, "V-A05": false, "V-A06": true,  "V-A07": false, "V-A08": false, "V-A09": false, "V-A10": false, "V-A11": false, "V-A12": false } },
-  { req: "REQ-A02", label: "禁止表現の使用禁止",     rules: { "V-A01": false, "V-A02": true,  "V-A03": false, "V-A04": false, "V-A05": false, "V-A06": false, "V-A07": false, "V-A08": false, "V-A09": false, "V-A10": false, "V-A11": true,  "V-A12": false } },
-  { req: "REQ-A03", label: "手数料表示義務",         rules: { "V-A01": false, "V-A02": false, "V-A03": true,  "V-A04": false, "V-A05": false, "V-A06": false, "V-A07": false, "V-A08": true,  "V-A09": false, "V-A10": false, "V-A11": false, "V-A12": false } },
-  { req: "REQ-A04", label: "リスク表示義務",         rules: { "V-A01": false, "V-A02": false, "V-A03": false, "V-A04": true,  "V-A05": false, "V-A06": false, "V-A07": true,  "V-A08": false, "V-A09": false, "V-A10": false, "V-A11": false, "V-A12": false } },
-  { req: "REQ-A05", label: "過去実績免責文言",       rules: { "V-A01": false, "V-A02": false, "V-A03": false, "V-A04": false, "V-A05": true,  "V-A06": false, "V-A07": false, "V-A08": false, "V-A09": false, "V-A10": false, "V-A11": false, "V-A12": true  } },
-  { req: "REQ-A06", label: "SNS審査証跡保存",       rules: { "V-A01": false, "V-A02": false, "V-A03": false, "V-A04": false, "V-A05": false, "V-A06": true,  "V-A07": false, "V-A08": false, "V-A09": false, "V-A10": false, "V-A11": false, "V-A12": false } },
-  { req: "REQ-A07", label: "電子広告表示形式",       rules: { "V-A01": false, "V-A02": false, "V-A03": false, "V-A04": false, "V-A05": false, "V-A06": false, "V-A07": false, "V-A08": false, "V-A09": false, "V-A10": true,  "V-A11": false, "V-A12": false } },
+  { req: "Req-M3-01", label: "広告審査承認義務",       rules: { "V-M3-01": true,  "V-M3-02": false, "V-M3-03": false, "V-M3-04": false, "V-M3-05": false, "V-M3-06": true,  "V-M3-07": false, "V-M3-08": false, "V-M3-09": false, "V-M3-10": false, "V-M3-11": false, "V-M3-12": false } },
+  { req: "Req-M3-02", label: "禁止表現の使用禁止",     rules: { "V-M3-01": false, "V-M3-02": true,  "V-M3-03": false, "V-M3-04": false, "V-M3-05": false, "V-M3-06": false, "V-M3-07": false, "V-M3-08": false, "V-M3-09": false, "V-M3-10": false, "V-M3-11": true,  "V-M3-12": false } },
+  { req: "Req-M3-03", label: "手数料表示義務",         rules: { "V-M3-01": false, "V-M3-02": false, "V-M3-03": true,  "V-M3-04": false, "V-M3-05": false, "V-M3-06": false, "V-M3-07": false, "V-M3-08": true,  "V-M3-09": false, "V-M3-10": false, "V-M3-11": false, "V-M3-12": false } },
+  { req: "Req-M3-04", label: "リスク表示義務",         rules: { "V-M3-01": false, "V-M3-02": false, "V-M3-03": false, "V-M3-04": true,  "V-M3-05": false, "V-M3-06": false, "V-M3-07": true,  "V-M3-08": false, "V-M3-09": false, "V-M3-10": false, "V-M3-11": false, "V-M3-12": false } },
+  { req: "Req-M3-05", label: "過去実績免責文言",       rules: { "V-M3-01": false, "V-M3-02": false, "V-M3-03": false, "V-M3-04": false, "V-M3-05": true,  "V-M3-06": false, "V-M3-07": false, "V-M3-08": false, "V-M3-09": false, "V-M3-10": false, "V-M3-11": false, "V-M3-12": true  } },
+  { req: "Req-M3-06", label: "SNS審査証跡保存",       rules: { "V-M3-01": false, "V-M3-02": false, "V-M3-03": false, "V-M3-04": false, "V-M3-05": false, "V-M3-06": true,  "V-M3-07": false, "V-M3-08": false, "V-M3-09": false, "V-M3-10": false, "V-M3-11": false, "V-M3-12": false } },
+  { req: "Req-M3-07", label: "電子広告表示形式",       rules: { "V-M3-01": false, "V-M3-02": false, "V-M3-03": false, "V-M3-04": false, "V-M3-05": false, "V-M3-06": false, "V-M3-07": false, "V-M3-08": false, "V-M3-09": false, "V-M3-10": true,  "V-M3-11": false, "V-M3-12": false } },
 ];
 
-const RULE_IDS = ["V-A01","V-A02","V-A03","V-A04","V-A05","V-A06","V-A07","V-A08","V-A09","V-A10","V-A11","V-A12"];
+const RULE_IDS = ["V-M3-01","V-M3-02","V-M3-03","V-M3-04","V-M3-05","V-M3-06","V-M3-07","V-M3-08","V-M3-09","V-M3-10","V-M3-11","V-M3-12"];
 
 export default function M3Matrix() {
   return (
@@ -23,7 +23,7 @@ export default function M3Matrix() {
           要件×ルール マトリクス（M3）
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          法令要件（REQ-A）× SWRLルール（V-A01〜V-A12）対応マトリクス
+          法令要件（REQ-A）× SWRLルール（V-M3-01〜V-M3-12）対応マトリクス
         </p>
       </div>
       <Card className="bg-white border-border shadow-sm overflow-x-auto">

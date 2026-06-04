@@ -34,19 +34,19 @@ const EXAMPLE_TRACE: RuleNode[] = [
     conclusion: "ElderlyCustomer(?c)",
   },
   {
-    ruleId: "I-01",    fired: false, kind: "I-Rule",
+    ruleId: "I-M1-01",    fired: false, kind: "I-Rule",
     label: "低資産判定（非発火）",
     condition: "CustomerAccountHolder(?c) ∧ hasFinancialAssetBand(?c, :Low)",
     conclusion: "LowAssetCustomer(?c)",
   },
   {
-    ruleId: "V-08", fired: true, kind: "V-Rule",
+    ruleId: "V-M2-01", fired: true, kind: "V-Rule",
     label: "説明記録なし → ExplanationDeficiency",
     condition: "SolicitationRecord(?sr) ∧ hasSolicitationStatus(?sr, :Solicited) ∧ NOT hasExplanationRecord(?sr, ?er)",
     conclusion: "ExplanationDeficiency(?vio) ∧ hasViolationSeverity(?vio, :High)",
   },
   {
-    ruleId: "V-09", fired: true, kind: "V-Rule",
+    ruleId: "V-M2-02", fired: true, kind: "V-Rule",
     label: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired",
     condition: "LowKnowledgeCustomer(?c) ∧ ComplexInstrumentSolicited(?sr) ∧ hasExplanationLevel(?e, :Standard)",
     conclusion: "EnhancedExplanationRequired(?vio) ∧ hasViolationSeverity(?vio, :Medium)",
@@ -54,11 +54,11 @@ const EXAMPLE_TRACE: RuleNode[] = [
 ];
 
 const VIOLATIONS = [
-  { id: "M2-VIO-0031", ruleId: "V-08", severity: "High" },
-  { id: "M2-VIO-0032", ruleId: "V-09", severity: "Medium" },
-  { id: "M2-VIO-0033", ruleId: "V-08", severity: "High" },
-  { id: "M2-VIO-0028", ruleId: "V-09", severity: "Medium" },
-  { id: "M2-VIO-0027", ruleId: "V-08", severity: "High" },
+  { id: "M2-VIO-0031", ruleId: "V-M2-01", severity: "High" },
+  { id: "M2-VIO-0032", ruleId: "V-M2-02", severity: "Medium" },
+  { id: "M2-VIO-0033", ruleId: "V-M2-01", severity: "High" },
+  { id: "M2-VIO-0028", ruleId: "V-M2-02", severity: "Medium" },
+  { id: "M2-VIO-0027", ruleId: "V-M2-01", severity: "High" },
 ];
 
 const TABS = [
@@ -69,7 +69,7 @@ type TabId = typeof TABS[number]["id"];
 
 export default function M2XaiView() {
   const [selected, setSelected] = useState(VIOLATIONS[0].id);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set(["V-08", "V-09"]));
+  const [expanded, setExpanded] = useState<Set<string>>(new Set(["V-M2-01", "V-M2-02"]));
   const [activeTab, setActiveTab] = useState<TabId>("chain");
 
   const toggle = (id: string) =>

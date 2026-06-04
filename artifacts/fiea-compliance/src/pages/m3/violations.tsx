@@ -54,7 +54,7 @@ export default function M3Violations() {
           広告規制違反一覧
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          SWRL V-A01〜V-A12 推論結果 ／ 金商法 第37条・第38条・内閣府令70〜73条
+          SWRL V-M3-01〜V-M3-12 推論結果 ／ 金商法 第37条・第38条・内閣府令70〜73条
         </p>
       </div>
 

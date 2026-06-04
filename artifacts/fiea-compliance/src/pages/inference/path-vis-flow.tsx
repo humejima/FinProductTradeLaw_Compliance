@@ -15,12 +15,12 @@ const BAND_VARS = [
 ];
 
 const I_RULES = [
-  { id: "I-01", fired: true,  label: "高齢口座保有者",       conclusion: ":ElderlyAccountHolder" },
-  { id: "I-02", fired: true,  label: "低資産口座保有者",     conclusion: ":LowAssetAccountHolder" },
-  { id: "I-04", fired: true,  label: "資本保全型投資家",     conclusion: ":CapitalPreservationHolder" },
-  { id: "I-03", fired: false, label: "有価証券経験者（非発火）", conclusion: "—" },
-  { id: "I-05", fired: true,  label: "高リスク商品",         conclusion: ":HighRiskInstrument" },
-  { id: "I-06", fired: true,  label: "複雑性高商品",         conclusion: ":ComplexInstrument" },
+  { id: "I-M1-01", fired: true,  label: "高齢口座保有者",       conclusion: ":ElderlyAccountHolder" },
+  { id: "I-M1-02", fired: true,  label: "低資産口座保有者",     conclusion: ":LowAssetAccountHolder" },
+  { id: "I-M1-04", fired: true,  label: "資本保全型投資家",     conclusion: ":CapitalPreservationHolder" },
+  { id: "I-M1-03", fired: false, label: "有価証券経験者（非発火）", conclusion: "—" },
+  { id: "I-M1-05", fired: true,  label: "高リスク商品",         conclusion: ":HighRiskInstrument" },
+  { id: "I-M1-06", fired: true,  label: "複雑性高商品",         conclusion: ":ComplexInstrument" },
 ];
 
 const REGULATIONS = [
@@ -51,7 +51,7 @@ solicit(?e, ?c, ?p)
 const JSON_LD_TEXT = `{
   "@context": "https://fibo.spec.edmcouncil.org/",
   "@type": "fsa:SuitabilityViolation",
-  "fsa:ruleId": "V-05",
+  "fsa:ruleId": "V-M1-05",
   "fsa:severity": "MAX",
   "fsa:firedAt": "2026-06-03T14:28:03Z",
   "fsa:customer": "fsa:CUS-89432",
@@ -63,7 +63,7 @@ const JSON_LD_TEXT = `{
   ],
   "fsa:evidence": {
     "fsa:bandVars": ["Elderly","LowAsset","HighRisk","Capital"],
-    "fsa:iFired": ["I-01","I-02","I-04","I-05","I-06"]
+    "fsa:iFired": ["I-M1-01","I-M1-02","I-M1-04","I-M1-05","I-M1-06"]
   }
 }`;
 
@@ -351,7 +351,7 @@ export default function PathVisFlow() {
   ─────────────────────────────
   → fsa:SuitabilityViolation(?e)
   ∧ fsa:severity(?e, fsa:MAX)
-  ∧ fsa:rule(?e, "V-05")
+  ∧ fsa:rule(?e, "V-M1-05")
   ∧ fsa:article(?e, fsa:FIEA-Art40)`}</pre>
                 <div className="mt-2 text-[9px] text-slate-400">
                   semver v1.2.3 │ 施行 2024-06-01 │ 承認者: 山田CF部長

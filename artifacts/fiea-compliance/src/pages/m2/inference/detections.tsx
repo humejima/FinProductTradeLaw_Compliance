@@ -12,14 +12,14 @@ const SEV_STYLE: Record<string, string> = {
 };
 
 const DETECTIONS = [
-  { id: "M2-VIO-0031", ruleId: "V-08", ruleName: "説明記録なし",                customer: "C-009234", instrument: "PROD-NKI-001", severity: "High",   status: "Open",     detectedAt: "2026-06-04T15:00:01Z" },
-  { id: "M2-VIO-0032", ruleId: "V-09", ruleName: "低知識×複雑商品×標準説明",    customer: "C-022108", instrument: "PROD-FCD-031", severity: "Medium", status: "Open",     detectedAt: "2026-06-04T15:00:01Z" },
-  { id: "M2-VIO-0033", ruleId: "V-08", ruleName: "説明記録なし",                customer: "C-018421", instrument: "PROD-OPT-007", severity: "High",   status: "Open",     detectedAt: "2026-06-04T14:00:02Z" },
-  { id: "M2-VIO-0030", ruleId: "V-09", ruleName: "低知識×複雑商品×標準説明",    customer: "C-004411", instrument: "PROD-ETF-LEV", severity: "Medium", status: "Resolved", detectedAt: "2026-06-04T13:00:01Z" },
-  { id: "M2-VIO-0029", ruleId: "V-08", ruleName: "説明記録なし",                customer: "C-031052", instrument: "PROD-EM-BND", severity: "High",   status: "Resolved", detectedAt: "2026-06-04T12:00:02Z" },
-  { id: "M2-VIO-0028", ruleId: "V-09", ruleName: "低知識×複雑商品×標準説明",    customer: "C-011203", instrument: "PROD-NKI-005", severity: "Medium", status: "Open",     detectedAt: "2026-06-03T15:00:01Z" },
-  { id: "M2-VIO-0027", ruleId: "V-08", ruleName: "説明記録なし",                customer: "C-055019", instrument: "PROD-STR-999", severity: "High",   status: "Open",     detectedAt: "2026-06-03T14:00:01Z" },
-  { id: "M2-VIO-0026", ruleId: "V-09", ruleName: "低知識×複雑商品×標準説明",    customer: "C-092411", instrument: "PROD-NKI-002", severity: "Medium", status: "Resolved", detectedAt: "2026-06-03T12:00:02Z" },
+  { id: "M2-VIO-0031", ruleId: "V-M2-01", ruleName: "説明記録なし",                customer: "C-009234", instrument: "PROD-NKI-001", severity: "High",   status: "Open",     detectedAt: "2026-06-04T15:00:01Z" },
+  { id: "M2-VIO-0032", ruleId: "V-M2-02", ruleName: "低知識×複雑商品×標準説明",    customer: "C-022108", instrument: "PROD-FCD-031", severity: "Medium", status: "Open",     detectedAt: "2026-06-04T15:00:01Z" },
+  { id: "M2-VIO-0033", ruleId: "V-M2-01", ruleName: "説明記録なし",                customer: "C-018421", instrument: "PROD-OPT-007", severity: "High",   status: "Open",     detectedAt: "2026-06-04T14:00:02Z" },
+  { id: "M2-VIO-0030", ruleId: "V-M2-02", ruleName: "低知識×複雑商品×標準説明",    customer: "C-004411", instrument: "PROD-ETF-LEV", severity: "Medium", status: "Resolved", detectedAt: "2026-06-04T13:00:01Z" },
+  { id: "M2-VIO-0029", ruleId: "V-M2-01", ruleName: "説明記録なし",                customer: "C-031052", instrument: "PROD-EM-BND", severity: "High",   status: "Resolved", detectedAt: "2026-06-04T12:00:02Z" },
+  { id: "M2-VIO-0028", ruleId: "V-M2-02", ruleName: "低知識×複雑商品×標準説明",    customer: "C-011203", instrument: "PROD-NKI-005", severity: "Medium", status: "Open",     detectedAt: "2026-06-03T15:00:01Z" },
+  { id: "M2-VIO-0027", ruleId: "V-M2-01", ruleName: "説明記録なし",                customer: "C-055019", instrument: "PROD-STR-999", severity: "High",   status: "Open",     detectedAt: "2026-06-03T14:00:01Z" },
+  { id: "M2-VIO-0026", ruleId: "V-M2-02", ruleName: "低知識×複雑商品×標準説明",    customer: "C-092411", instrument: "PROD-NKI-002", severity: "Medium", status: "Resolved", detectedAt: "2026-06-03T12:00:02Z" },
 ];
 
 export default function M2InferenceDetections() {
@@ -42,8 +42,8 @@ export default function M2InferenceDetections() {
     Medium: DETECTIONS.filter((v) => v.severity === "Medium").length,
   };
   const ruleCounts = {
-    "V-08": DETECTIONS.filter((v) => v.ruleId === "V-08").length,
-    "V-09": DETECTIONS.filter((v) => v.ruleId === "V-09").length,
+    "V-M2-01": DETECTIONS.filter((v) => v.ruleId === "V-M2-01").length,
+    "V-M2-02": DETECTIONS.filter((v) => v.ruleId === "V-M2-02").length,
   };
 
   return (
@@ -59,8 +59,8 @@ export default function M2InferenceDetections() {
       <div className="grid grid-cols-4 gap-3">
         {[
           { label: "総検知数",    value: DETECTIONS.length, icon: Radar,       color: "text-blue-600",  bg: "bg-blue-50" },
-          { label: "V-08 検知",  value: ruleCounts["V-08"],  icon: FileX,       color: "text-red-600",   bg: "bg-red-50" },
-          { label: "V-09 検知",  value: ruleCounts["V-09"],  icon: AlertTriangle, color: "text-orange-600", bg: "bg-orange-50" },
+          { label: "V-08 検知",  value: ruleCounts["V-M2-01"],  icon: FileX,       color: "text-red-600",   bg: "bg-red-50" },
+          { label: "V-09 検知",  value: ruleCounts["V-M2-02"],  icon: AlertTriangle, color: "text-orange-600", bg: "bg-orange-50" },
           { label: "Medium",    value: sevCounts.Medium,    icon: Info,        color: "text-amber-600", bg: "bg-amber-50" },
         ].map((s) => (
           <div key={s.label} className="bg-white border border-border rounded-lg p-3 flex items-center gap-3 shadow-sm">
@@ -91,7 +91,7 @@ export default function M2InferenceDetections() {
             ))}
           </div>
           <div className="flex gap-1">
-            {([null, "V-08", "V-09"] as const).map((r) => (
+            {([null, "V-M2-01", "V-M2-02"] as const).map((r) => (
               <button key={r ?? "all-r"} onClick={() => setFilterRule(r)}
                 className={cn("px-2.5 py-1 rounded text-[11px] font-medium border transition-colors font-mono",
                   filterRule === r ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-500 border-slate-200 hover:border-slate-300")}>

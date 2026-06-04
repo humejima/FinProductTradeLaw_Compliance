@@ -19,34 +19,34 @@ const M2_ARTICLES = [
 // 法令要件：どのI-Ruleを経由してV-Ruleに到達するか
 const M2_REQUIREMENTS = [
   {
-    id: "req-m2-001", reqId: "REQ-M2-001", title: "説明記録の作成・保存",
+    id: "req-m2-01", reqId: "Req-M2-01", title: "説明記録の作成・保存",
     articleId: "art-40-2",
     iRuleIds: [] as string[],         // 直接V-Ruleへ（分類推論不要）
-    ruleIds: ["V-08"],
+    ruleIds: ["V-M2-01"],
   },
   {
-    id: "req-m2-002", reqId: "REQ-M2-002", title: "契約締結前書面の交付",
+    id: "req-m2-02", reqId: "Req-M2-02", title: "契約締結前書面の交付",
     articleId: "art-37-3",
     iRuleIds: [] as string[],
-    ruleIds: ["V-08"],
+    ruleIds: ["V-M2-01"],
   },
   {
-    id: "req-m2-003", reqId: "REQ-M2-003", title: "知識レベルに応じた適切な説明",
+    id: "req-m2-03", reqId: "Req-M2-03", title: "知識レベルに応じた適切な説明",
     articleId: "art-40-2",
     iRuleIds: ["I-M2-01", "I-M2-02"],  // 低知識顧客判定 + 複雑商品判定
-    ruleIds: ["V-09"],
+    ruleIds: ["V-M2-02"],
   },
   {
-    id: "req-m2-004", reqId: "REQ-M2-004", title: "高齢顧客理解度確認",
+    id: "req-m2-04", reqId: "Req-M2-04", title: "高齢顧客理解度確認",
     articleId: "art-cabinet-117",
     iRuleIds: ["I-M2-02", "I-M2-03"],  // 複雑商品判定 + 高齢顧客判定
-    ruleIds: ["V-09"],
+    ruleIds: ["V-M2-02"],
   },
   {
-    id: "req-m2-005", reqId: "REQ-M2-005", title: "家族同席推奨",
+    id: "req-m2-05", reqId: "Req-M2-05", title: "家族同席推奨",
     articleId: "art-cabinet-117",
     iRuleIds: ["I-M2-03"],             // 高齢顧客判定
-    ruleIds: ["V-10"],
+    ruleIds: ["V-M2-03"],
   },
 ];
 
@@ -75,21 +75,21 @@ const M2_IRULES = [
 // V-Rules（違反検知）
 const M2_RULES = [
   {
-    id: "rule-v08", ruleId: "V-08",
+    id: "rule-v08", ruleId: "V-M2-01",
     ruleName: "説明記録なし → ExplanationDeficiency",
     severity: "High",
     ruleBody: `SolicitationRecord(?sr) ^\nhasSolicitationStatus(?sr, :Solicited) ^\nNOT hasExplanationRecord(?sr, ?er)`,
     ruleHead: `ExplanationDeficiency(?vio) ^\nhasViolationSeverity(?vio, :High)`,
   },
   {
-    id: "rule-v09", ruleId: "V-09",
+    id: "rule-v09", ruleId: "V-M2-02",
     ruleName: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired",
     severity: "Medium",
     ruleBody: `KnowledgeLowCustomer(?c) ^\nComplexFinancialInstrument(?p) ^\nhasExplanationLevel(?er, :ExplanationStandard)`,
     ruleHead: `EnhancedExplanationRequired(?vio) ^\nhasViolationSeverity(?vio, :Medium)`,
   },
   {
-    id: "rule-v10", ruleId: "V-10",
+    id: "rule-v10", ruleId: "V-M2-03",
     ruleName: "高齢者×家族同席なし → FamilyPresenceRequired",
     severity: "Low",
     ruleBody: `ElderlyCustomer(?c) ^\nComplexFinancialInstrument(?p) ^\nfamilyPresent(?er, false)`,

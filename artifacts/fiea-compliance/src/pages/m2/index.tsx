@@ -222,7 +222,7 @@ export default function M2Dashboard() {
             <div className="flex flex-col gap-2 self-start">
               <FlowNode
                 icon={<FileX className="w-5 h-5" />}
-                label="V-08"
+                label="V-M2-01"
                 sub="記録なし"
                 count={d.v08Total}
                 countLabel="件"
@@ -231,7 +231,7 @@ export default function M2Dashboard() {
               />
               <FlowNode
                 icon={<AlertTriangle className="w-4 h-4" />}
-                label="V-09"
+                label="V-M2-02"
                 sub="説明不十分"
                 count={d.v09Total}
                 countLabel="件"
@@ -266,7 +266,7 @@ export default function M2Dashboard() {
                 <FlowNode
                   icon={<Clock className="w-4 h-4" />}
                   label="未是正"
-                  sub="V-08"
+                  sub="V-M2-01"
                   count={d.v08Count}
                   countLabel="件"
                   color="red"
@@ -288,7 +288,7 @@ export default function M2Dashboard() {
                 <FlowNode
                   icon={<Clock className="w-4 h-4" />}
                   label="未是正"
-                  sub="V-09"
+                  sub="V-M2-02"
                   count={d.v09Count}
                   countLabel="件"
                   color="amber"

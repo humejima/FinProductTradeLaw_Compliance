@@ -104,7 +104,7 @@ export default function M2Explanations() {
             <table className="w-full text-[12px]">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  {["勧誘日", "勧誘ID", "顧客名", "商品名", "チャネル", "説明水準", "書面交付", "理解確認", "V-08", "V-09", "状態"].map((h) => (
+                  {["勧誘日", "勧誘ID", "顧客名", "商品名", "チャネル", "説明水準", "書面交付", "理解確認", "V-M2-01", "V-M2-02", "状態"].map((h) => (
                     <th key={h} className="px-3 py-2.5 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">
                       {h}
                     </th>

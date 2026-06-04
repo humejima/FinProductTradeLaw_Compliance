@@ -8,7 +8,7 @@ const MOCK_ALERTS = [
   {
     id: "A-M2-001",
     title: "V-08 説明記録未作成（高優先）",
-    rule: "V-08",
+    rule: "V-M2-01",
     customer: "田中 太郎",
     product: "グローバル株式ファンドB",
     detectedAt: "2026-06-03 14:22",
@@ -18,7 +18,7 @@ const MOCK_ALERTS = [
   {
     id: "A-M2-002",
     title: "V-09 説明不十分（高齢顧客・複雑商品）",
-    rule: "V-09",
+    rule: "V-M2-02",
     customer: "鈴木 花子",
     product: "仕組債C",
     detectedAt: "2026-06-03 11:05",
@@ -28,7 +28,7 @@ const MOCK_ALERTS = [
   {
     id: "A-M2-003",
     title: "V-08 複数件一括検知（勧誘記録なし）",
-    rule: "V-08",
+    rule: "V-M2-01",
     customer: "（一括 3件）",
     product: "-",
     detectedAt: "2026-06-02 09:40",

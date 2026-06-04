@@ -136,10 +136,10 @@ function useGraphData(
 
     // Article → linked SWRL rules edges (I-Rule and V-Rule have legalBasis referencing articles)
     const articleKeywords: Record<string, string[]> = {
-      "art-40":          ["第40条", "V-01", "V-02", "V-03", "V-06", "V-07", "V-10", "I-02", "I-03", "I-04", "I-05", "I-06"],
-      "art-40-2":        ["第40条の2", "V-08", "V-09"],
-      "art-37-3":        ["第37条の3", "V-08"],
-      "art-cabinet-117": ["内閣府令", "I-01", "V-04", "V-05"],
+      "art-40":          ["第40条", "V-M1-01", "V-M1-02", "V-M1-03", "V-M1-06", "V-M1-07", "V-M1-10", "I-M1-02", "I-M1-03", "I-M1-04", "I-M1-05", "I-M1-06"],
+      "art-40-2":        ["第40条の2", "V-M2-01", "V-M2-02"],
+      "art-37-3":        ["第37条の3", "V-M2-01"],
+      "art-cabinet-117": ["内閣府令", "I-M1-01", "V-M1-04", "V-M1-05"],
     };
     (articles ?? []).forEach((a) => {
       const ruleIds = articleKeywords[a.id] ?? [];

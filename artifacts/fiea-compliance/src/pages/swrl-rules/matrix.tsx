@@ -19,29 +19,29 @@ import {
 // ── Static requirement metadata ────────────────────────────────────────────────
 
 const REQ_META: Record<string, { short: string; article: string; color: string }> = {
-  "REQ-M1-001": { short: "属性バンド記録",     article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
-  "REQ-M1-002": { short: "商品リスクグレード", article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
-  "REQ-M1-003": { short: "高齢者保護",         article: "府令117条",   color: "border-amber-300 bg-amber-50 text-amber-800" },
-  "REQ-M1-004": { short: "流動性・複雑性",     article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
-  "REQ-M1-005": { short: "元本確保目的",       article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
-  "REQ-M1-006": { short: "適合性違反検知",     article: "第40条1号",   color: "border-red-300 bg-red-50 text-red-800" },
+  "Req-M1-01": { short: "属性バンド記録",     article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
+  "Req-M1-02": { short: "商品リスクグレード", article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
+  "Req-M1-03": { short: "高齢者保護",         article: "府令117条",   color: "border-amber-300 bg-amber-50 text-amber-800" },
+  "Req-M1-04": { short: "流動性・複雑性",     article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
+  "Req-M1-05": { short: "元本確保目的",       article: "第40条",      color: "border-blue-300 bg-blue-50 text-blue-800" },
+  "Req-M1-06": { short: "適合性違反検知",     article: "第40条1号",   color: "border-red-300 bg-red-50 text-red-800" },
 };
 
 // ── Static rule metadata (short descriptions) ──────────────────────────────────
 
 const RULE_SHORT: Record<string, string> = {
-  "I-01": "高齢者判定",     "I-02": "低資産判定",
-  "I-03": "未経験判定",     "I-04": "元本保全判定",
-  "I-05": "高リスク判定",   "I-06": "複雑性判定",
-  "V-01": "未経験×最高リスク", "V-02": "未経験×仕組み商品",
-  "V-03": "元本保全×高リスク","V-04": "高齢者×高リスク",
-  "V-05": "高齢者×複雑商品", "V-06": "低資産×高リスク",
-  "V-07": "低資産×複雑商品", "V-08": "流動性不一致",
-  "V-09": "複雑性不適合",   "V-10": "総合違反",
+  "I-M1-01": "高齢者判定",     "I-M1-02": "低資産判定",
+  "I-M1-03": "未経験判定",     "I-M1-04": "元本保全判定",
+  "I-M1-05": "高リスク判定",   "I-M1-06": "複雑性判定",
+  "V-M1-01": "未経験×最高リスク", "V-M1-02": "未経験×仕組み商品",
+  "V-M1-03": "元本保全×高リスク","V-M1-04": "高齢者×高リスク",
+  "V-M1-05": "高齢者×複雑商品", "V-M1-06": "低資産×高リスク",
+  "V-M1-07": "低資産×複雑商品", "V-M2-01": "流動性不一致",
+  "V-M2-02": "複雑性不適合",   "V-M1-10": "総合違反",
 };
 
-const I_RULE_IDS = ["I-01", "I-02", "I-03", "I-04", "I-05", "I-06"] as const;
-const V_RULE_IDS = ["V-01","V-02","V-03","V-04","V-05","V-06","V-07","V-08","V-09","V-10"] as const;
+const I_RULE_IDS = ["I-M1-01", "I-M1-02", "I-M1-03", "I-M1-04", "I-M1-05", "I-M1-06"] as const;
+const V_RULE_IDS = ["V-M1-01","V-M1-02","V-M1-03","V-M1-04","V-M1-05","V-M1-06","V-M1-07","V-M2-01","V-M2-02","V-M1-10"] as const;
 const ALL_RULE_IDS = [...I_RULE_IDS, ...V_RULE_IDS] as string[];
 
 // ── Component ──────────────────────────────────────────────────────────────────
@@ -195,7 +195,7 @@ export default function SwrlMatrix() {
                 <tr className="bg-slate-700">
                   {ALL_RULE_IDS.map((ruleId, idx) => {
                     const isI = ruleId.startsWith("I-");
-                    const isLastI = ruleId === "I-06";
+                    const isLastI = ruleId === "I-M1-06";
                     return (
                       <th
                         key={ruleId}
@@ -260,7 +260,7 @@ export default function SwrlMatrix() {
                       {/* Cells */}
                       {ALL_RULE_IDS.map((ruleId) => {
                         const isI    = ruleId.startsWith("I-");
-                        const isLastI = ruleId === "I-06";
+                        const isLastI = ruleId === "I-M1-06";
                         const linked = linkedRules.has(ruleId);
                         const rule   = ruleMap[ruleId];
 
@@ -313,7 +313,7 @@ export default function SwrlMatrix() {
                   </td>
                   {ALL_RULE_IDS.map((ruleId) => {
                     const isI = ruleId.startsWith("I-");
-                    const isLastI = ruleId === "I-06";
+                    const isLastI = ruleId === "I-M1-06";
                     const count = sortedReqs.filter(
                       (req) => reqRuleMap[req.requirementId]?.has(ruleId),
                     ).length;

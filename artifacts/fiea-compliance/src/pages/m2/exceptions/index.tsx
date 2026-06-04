@@ -8,7 +8,7 @@ const MOCK_EXCEPTIONS = [
   {
     id: "EX-M2-001",
     violation: "VIO-M2-009",
-    rule: "V-09",
+    rule: "V-M2-02",
     customer: "田中 太郎",
     reason: "高齢顧客（84歳）のため熟慮期間延長・補足説明済み。理解確認書に署名取得。",
     requestedBy: "田中 担当",
@@ -19,7 +19,7 @@ const MOCK_EXCEPTIONS = [
   {
     id: "EX-M2-002",
     violation: "VIO-M2-005",
-    rule: "V-08",
+    rule: "V-M2-01",
     customer: "佐藤 次郎",
     reason: "システム障害により説明記録の電子保存が不可。書面による代替記録を提出済み。",
     requestedBy: "鈴木 担当",
@@ -30,7 +30,7 @@ const MOCK_EXCEPTIONS = [
   {
     id: "EX-M2-003",
     violation: "VIO-M2-003",
-    rule: "V-09",
+    rule: "V-M2-02",
     customer: "小林 三郎",
     reason: "顧客の強い要望により書面交付を省略。口頭説明を録音保存。",
     requestedBy: "佐藤 担当",

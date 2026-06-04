@@ -36,9 +36,9 @@ export default function M2InferenceConsole() {
       const sim: SimResult[] = Array.from(selectedIds).map((id) => {
         const rec = QUEUE_DATA.find((r) => r.id === id)!;
         if (id === "ER-Q-001" || id === "ER-Q-003")
-          return { id: rec.recId, result: "説明不足",     rule: "V-08", ms: Math.floor(Math.random() * 80) + 20 };
+          return { id: rec.recId, result: "説明不足",     rule: "V-M2-01", ms: Math.floor(Math.random() * 80) + 20 };
         if (id === "ER-Q-002" || id === "ER-Q-005")
-          return { id: rec.recId, result: "拡充説明必要", rule: "V-09", ms: Math.floor(Math.random() * 80) + 20 };
+          return { id: rec.recId, result: "拡充説明必要", rule: "V-M2-02", ms: Math.floor(Math.random() * 80) + 20 };
         return    { id: rec.recId, result: "適合",         rule: "—",    ms: Math.floor(Math.random() * 40) + 10 };
       });
       setResults(sim);

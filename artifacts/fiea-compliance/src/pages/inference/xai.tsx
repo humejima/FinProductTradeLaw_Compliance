@@ -16,12 +16,12 @@ interface RuleNode {
 }
 
 const EXAMPLE_TRACE: RuleNode[] = [
-  { ruleId: "I-01", fired: true,  kind: "I-Rule", label: "高齢口座保有者判定", condition: "CustomerAccountHolder ∧ Age75Plus(?c)", conclusion: "ElderlyCustomerAccountHolder(?c)" },
-  { ruleId: "I-02", fired: true,  kind: "I-Rule", label: "低知識顧客分類",      condition: "CustomerAccountHolder ∧ KnowledgeLow(?c)", conclusion: "LowKnowledgeCustomer(?c)" },
-  { ruleId: "I-05", fired: true,  kind: "I-Rule", label: "複雑商品分類",        condition: "FinancialInstrument ∧ ComplexityComplex(?p)", conclusion: "ComplexFinancialInstrument(?p)" },
-  { ruleId: "I-03", fired: false, kind: "I-Rule", label: "高リスク口座判定",    condition: "RiskTolerance(?c, :Low) ∧ ProductRiskGrade(?p, :Grade4Plus)", conclusion: "HighRiskMismatch(?c,?p)" },
-  { ruleId: "V-04", fired: true,  kind: "V-Rule", label: "高齢顧客追加説明義務", condition: "ElderlyCustomerAccountHolder(?c) ∧ ComplexFinancialInstrument(?p) ∧ SolicitationRecord(?s)", conclusion: "SuitabilityViolation: ExplanationEnhanced必須" },
-  { ruleId: "V-09", fired: true,  kind: "V-Rule", label: "低知識×複雑商品",    condition: "LowKnowledgeCustomer(?c) ∧ ComplexFinancialInstrument(?p) ∧ ExplanationStandard(?e)", conclusion: "SuitabilityViolation: 拡充説明不足" },
+  { ruleId: "I-M1-01", fired: true,  kind: "I-Rule", label: "高齢口座保有者判定", condition: "CustomerAccountHolder ∧ Age75Plus(?c)", conclusion: "ElderlyCustomerAccountHolder(?c)" },
+  { ruleId: "I-M1-02", fired: true,  kind: "I-Rule", label: "低知識顧客分類",      condition: "CustomerAccountHolder ∧ KnowledgeLow(?c)", conclusion: "LowKnowledgeCustomer(?c)" },
+  { ruleId: "I-M1-05", fired: true,  kind: "I-Rule", label: "複雑商品分類",        condition: "FinancialInstrument ∧ ComplexityComplex(?p)", conclusion: "ComplexFinancialInstrument(?p)" },
+  { ruleId: "I-M1-03", fired: false, kind: "I-Rule", label: "高リスク口座判定",    condition: "RiskTolerance(?c, :Low) ∧ ProductRiskGrade(?p, :Grade4Plus)", conclusion: "HighRiskMismatch(?c,?p)" },
+  { ruleId: "V-M1-04", fired: true,  kind: "V-Rule", label: "高齢顧客追加説明義務", condition: "ElderlyCustomerAccountHolder(?c) ∧ ComplexFinancialInstrument(?p) ∧ SolicitationRecord(?s)", conclusion: "SuitabilityViolation: ExplanationEnhanced必須" },
+  { ruleId: "V-M2-02", fired: true,  kind: "V-Rule", label: "低知識×複雑商品",    condition: "LowKnowledgeCustomer(?c) ∧ ComplexFinancialInstrument(?p) ∧ ExplanationStandard(?e)", conclusion: "SuitabilityViolation: 拡充説明不足" },
 ];
 
 const TABS = [
@@ -34,7 +34,7 @@ export default function XaiView() {
   const { data: violations } = useListViolations();
   const { data: swrlRules }  = useListSwrlRules();
   const [selected, setSelected] = useState(violations?.[0]?.violationId ?? "");
-  const [expanded, setExpanded] = useState<Set<string>>(new Set(["V-04", "V-09"]));
+  const [expanded, setExpanded] = useState<Set<string>>(new Set(["V-M1-04", "V-M2-02"]));
   const [activeTab, setActiveTab] = useState<TabId>("chain");
 
   const toggleNode = (id: string) => setExpanded(prev => {

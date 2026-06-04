@@ -6,12 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const GENERATED_RULES = [
   {
-    id: "V-08",
+    id: "V-M2-01",
     title: "説明記録なし → ExplanationDeficiency（High）",
     article: "第40条の2 / 第37条の3",
     severity: "High",
     severityCls: "bg-orange-100 text-orange-700 border-orange-200",
-    source: "REQ-M2-001 + REQ-M2-002",
+    source: "Req-M2-01 + Req-M2-02",
     status: "確定済",
     statusCls: "bg-green-100 text-green-700 border-green-200",
     swrl: `SolicitationRecord(?sr) ^
@@ -21,15 +21,15 @@ NOT hasExplanationRecord(?sr, ?er)
 ExplanationDeficiency(?vio) ^
 hasViolationSeverity(?vio, :High) ^
 isTriggeredBy(?vio, ?sr)`,
-    testCase: "sol-020（田中義雄 × EB債）: 説明記録なし → V-08 発火 ✓",
+    testCase: "sol-020（田中義雄 × EB債）: 説明記録なし → V-M2-01 発火 ✓",
   },
   {
-    id: "V-09",
+    id: "V-M2-02",
     title: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired（Medium）",
     article: "第40条の2 / 内閣府令117条",
     severity: "Medium",
     severityCls: "bg-amber-100 text-amber-700 border-amber-200",
-    source: "REQ-M2-003 + REQ-M2-004",
+    source: "Req-M2-03 + Req-M2-04",
     status: "確定済",
     statusCls: "bg-green-100 text-green-700 border-green-200",
     swrl: `SolicitationRecord(?sr) ^
@@ -44,15 +44,15 @@ ComplexFinancialInstrument(?p)
 EnhancedExplanationRequired(?vio) ^
 hasViolationSeverity(?vio, :Medium) ^
 isTriggeredBy(?vio, ?sr)`,
-    testCase: "sol-025（鈴木美咲 × 仕組債）: KnowledgeLow × Complex × Standard → V-09 発火 ✓",
+    testCase: "sol-025（鈴木美咲 × 仕組債）: KnowledgeLow × Complex × Standard → V-M2-02 発火 ✓",
   },
   {
-    id: "V-10",
+    id: "V-M2-03",
     title: "高齢顧客×家族同席なし → FamilyPresenceRequired（候補）",
     article: "内閣府令117条",
     severity: "Low",
     severityCls: "bg-slate-100 text-slate-600 border-slate-200",
-    source: "REQ-M2-005",
+    source: "Req-M2-05",
     status: "ドラフト",
     statusCls: "bg-amber-100 text-amber-700 border-amber-200",
     swrl: `SolicitationRecord(?sr) ^
@@ -173,7 +173,7 @@ export default function M2SwrlWorkbench() {
         <Zap className="w-4 h-4 text-amber-600 flex-shrink-0" />
         <span>
           <strong>V-10（家族同席）</strong> はドラフト段階です。
-          REQ-M2-005（内閣府令117条）の要件に基づき、
+          Req-M2-05（内閣府令117条）の要件に基づき、
           <code className="font-mono mx-1">fsa:ExplanationRecord.familyPresent</code>
           フィールドの実装後に確定予定。
         </span>

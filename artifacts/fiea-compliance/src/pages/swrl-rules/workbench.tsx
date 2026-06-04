@@ -98,7 +98,7 @@ const ARTICLES: ArticleOption[] = [
 const RULES_BY_ARTICLE: Record<string, GeneratedRule[]> = {
   "art-40-1": [
     {
-      id: "I-01", type: "I", title: "知識不足推論", severity: "",
+      id: "I-M1-01", type: "I", title: "知識不足推論", severity: "",
       when: [
         "fsa:Customer(?c)",
         "fsa:hasKnowledgeLevel(?c, fsa:Low)",
@@ -110,17 +110,17 @@ const RULES_BY_ARTICLE: Record<string, GeneratedRule[]> = {
         { label: "Flag", value: "fsa:InsufficientKnowledge" },
       ],
       swrlBody: `# I-01: 知識不足推論
-# source: 金商法 第40条第1号 / REQ-M1-001
+# source: 金商法 第40条第1号 / Req-M1-01
 # 顧客の知識レベルが Low の場合に InsufficientKnowledge フラグを付与する
 
 fsa:Customer(?c)
   ∧ fsa:hasKnowledgeLevel(?c, fsa:Low)
 → fsa:hasFlag(?c, fsa:InsufficientKnowledge)`,
-      confidence: 0.97, source: "REQ-M1-001", status: "active",
+      confidence: 0.97, source: "Req-M1-01", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 3, total: 3 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "I-02", type: "I", title: "経験不足推論", severity: "",
+      id: "I-M1-02", type: "I", title: "経験不足推論", severity: "",
       when: [
         "fsa:Customer(?c)",
         "fsa:hasExperience(?c, ?e)",
@@ -133,18 +133,18 @@ fsa:Customer(?c)
         { label: "Flag", value: "fsa:InsufficientExperience" },
       ],
       swrlBody: `# I-02: 経験不足推論
-# source: 金商法 第40条第1号 / REQ-M1-001
+# source: 金商法 第40条第1号 / Req-M1-01
 # 投資経験年数が 2 年未満の場合に InsufficientExperience フラグを付与する
 
 fsa:Customer(?c)
   ∧ fsa:hasExperience(?c, ?e)
   ∧ swrlb:lessThan(?e, 2)
 → fsa:hasFlag(?c, fsa:InsufficientExperience)`,
-      confidence: 0.95, source: "REQ-M1-001", status: "active",
+      confidence: 0.95, source: "Req-M1-01", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 3, total: 3 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "I-03", type: "I", title: "資産不足フラグ", severity: "",
+      id: "I-M1-03", type: "I", title: "資産不足フラグ", severity: "",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -159,7 +159,7 @@ fsa:Customer(?c)
         { label: "Flag", value: "fsa:AssetInsufficient" },
       ],
       swrlBody: `# I-03: 資産不足フラグ
-# source: 金商法 第40条第1号 / REQ-M1-001
+# source: 金商法 第40条第1号 / Req-M1-01
 # 年収が商品最低投資額を下回る場合に AssetInsufficient フラグを付与する
 
 fsa:Customer(?c)
@@ -168,11 +168,11 @@ fsa:Customer(?c)
   ∧ fsa:hasMinimumInvestment(?p, ?minInv)
   ∧ swrlb:lessThan(?income, ?minInv)
 → fsa:hasFlag(?c, fsa:AssetInsufficient)`,
-      confidence: 0.93, source: "REQ-M1-001", status: "active",
+      confidence: 0.93, source: "Req-M1-01", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 3, total: 3 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "I-05", type: "I", title: "投機リスク過大推論", severity: "",
+      id: "I-M1-05", type: "I", title: "投機リスク過大推論", severity: "",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -188,7 +188,7 @@ fsa:Customer(?c)
         { label: "Flag", value: "fsa:SpeculativeRiskExceeded" },
       ],
       swrlBody: `# I-05: 投機リスク過大推論
-# source: 金商法 第40条第1号 / REQ-M1-001
+# source: 金商法 第40条第1号 / Req-M1-01
 # 保全重視顧客がリスクグレード4以上の商品に勧誘されている場合にフラグを付与する
 
 fsa:Customer(?c)
@@ -197,11 +197,11 @@ fsa:Customer(?c)
   ∧ fsa:hasRiskGrade(?p, ?rg)
   ∧ swrlb:greaterThan(?rg, 3)
 → fsa:hasFlag(?c, fsa:SpeculativeRiskExceeded)`,
-      confidence: 0.91, source: "REQ-M1-001", status: "active",
+      confidence: 0.91, source: "Req-M1-01", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 4, total: 4 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "I-06", type: "I", title: "目的不適合推論", severity: "",
+      id: "I-M1-06", type: "I", title: "目的不適合推論", severity: "",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -216,7 +216,7 @@ fsa:Customer(?c)
         { label: "Flag", value: "fsa:PurposeMismatch" },
       ],
       swrlBody: `# I-06: 目的不適合推論
-# source: 金商法 第40条第1号 / REQ-M1-001
+# source: 金商法 第40条第1号 / Req-M1-01
 # 安定収益目的の顧客に複雑性 High の商品が推奨されている場合にフラグを付与する
 
 fsa:Customer(?c)
@@ -224,11 +224,11 @@ fsa:Customer(?c)
   ∧ fsa:hasInvestmentPurpose(?c, fsa:StableReturn)
   ∧ fsa:hasComplexityLevel(?p, fsa:High)
 → fsa:hasFlag(?c, fsa:PurposeMismatch)`,
-      confidence: 0.89, source: "REQ-M1-001", status: "active",
+      confidence: 0.89, source: "Req-M1-01", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 4, total: 4 }, xai: true, sandboxResult: "4/5 PASS (TC-031 失敗)", nextStep: "TC-031 の FIBO 参照パスを修正後、再検証が必要" },
     },
     {
-      id: "V-01", type: "V", title: "適合性欠如（基本）", severity: "high",
+      id: "V-M1-01", type: "V", title: "適合性欠如（基本）", severity: "high",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -245,7 +245,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:SuitabilityViolation" },
       ],
       swrlBody: `# V-01: 適合性欠如（基本）
-# source: 金商法 第40条第1号 / REQ-M1-002
+# source: 金商法 第40条第1号 / Req-M1-02
 # severity: High
 # リスク許容度を超えたリスクグレードの商品への勧誘を違反として検知する
 
@@ -257,11 +257,11 @@ fsa:Customer(?c)
   ∧ swrlb:greaterThan(?rg, ?rt)
 → fsa:SuitabilityViolation(?c, ?p)
   ∧ fsa:hasSeverity(?c, fsa:High)`,
-      confidence: 0.96, source: "REQ-M1-002", status: "active",
+      confidence: 0.96, source: "Req-M1-02", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 4, total: 4 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "V-02", type: "V", title: "知識・経験不足違反", severity: "medium",
+      id: "V-M1-02", type: "V", title: "知識・経験不足違反", severity: "medium",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -276,7 +276,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:KnowledgeExperienceViolation" },
       ],
       swrlBody: `# V-02: 知識・経験不足違反
-# source: 金商法 第40条第1号 / REQ-M1-002
+# source: 金商法 第40条第1号 / Req-M1-02
 # severity: Medium
 # 知識不足フラグありの顧客への高複雑性商品勧誘を違反として検知する
 
@@ -286,11 +286,11 @@ fsa:Customer(?c)
   ∧ fsa:hasFlag(?c, fsa:InsufficientKnowledge)
   ∧ fsa:hasComplexityLevel(?p, fsa:High)
 → fsa:KnowledgeExperienceViolation(?c, ?p)`,
-      confidence: 0.92, source: "REQ-M1-002", status: "active",
+      confidence: 0.92, source: "Req-M1-02", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 3, total: 3 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "V-03", type: "V", title: "資産状況不適合違反", severity: "high",
+      id: "V-M1-03", type: "V", title: "資産状況不適合違反", severity: "high",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -303,7 +303,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:AssetConditionViolation" },
       ],
       swrlBody: `# V-03: 資産状況不適合違反
-# source: 金商法 第40条第1号 / REQ-M1-002
+# source: 金商法 第40条第1号 / Req-M1-02
 # severity: High
 # 資産不足フラグありの顧客への勧誘を違反として検知する
 
@@ -312,11 +312,11 @@ fsa:Customer(?c)
   ∧ fsa:hasSolicitation(?c, ?s)
   ∧ fsa:hasFlag(?c, fsa:AssetInsufficient)
 → fsa:AssetConditionViolation(?c, ?p)`,
-      confidence: 0.94, source: "REQ-M1-002", status: "active",
+      confidence: 0.94, source: "Req-M1-02", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 2, total: 2 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "V-04", type: "V", title: "投機商品販売禁止違反", severity: "critical",
+      id: "V-M1-04", type: "V", title: "投機商品販売禁止違反", severity: "critical",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -329,7 +329,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:SpeculativeSalesViolation" },
       ],
       swrlBody: `# V-04: 投機商品販売禁止違反
-# source: 金商法 第40条第1号 / REQ-M1-002
+# source: 金商法 第40条第1号 / Req-M1-02
 # severity: Critical
 # 投機リスク超過フラグありの顧客への勧誘を重大違反として検知する
 
@@ -339,11 +339,11 @@ fsa:Customer(?c)
   ∧ fsa:hasFlag(?c, fsa:SpeculativeRiskExceeded)
 → fsa:SpeculativeSalesViolation(?c, ?p)
   ∧ fsa:hasSeverity(?c, fsa:Critical)`,
-      confidence: 0.98, source: "REQ-M1-002", status: "active",
+      confidence: 0.98, source: "Req-M1-02", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 2, total: 2 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "V-05", type: "V", title: "目的不適合禁止違反", severity: "medium",
+      id: "V-M1-05", type: "V", title: "目的不適合禁止違反", severity: "medium",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -356,7 +356,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:PurposeMismatchViolation" },
       ],
       swrlBody: `# V-05: 目的不適合禁止違反
-# source: 金商法 第40条第1号 / REQ-M1-002
+# source: 金商法 第40条第1号 / Req-M1-02
 # severity: Medium
 # 目的不適合フラグありの顧客への勧誘を違反として検知する
 
@@ -365,13 +365,13 @@ fsa:Customer(?c)
   ∧ fsa:hasSolicitation(?c, ?s)
   ∧ fsa:hasFlag(?c, fsa:PurposeMismatch)
 → fsa:PurposeMismatchViolation(?c, ?p)`,
-      confidence: 0.88, source: "REQ-M1-002", status: "active",
+      confidence: 0.88, source: "Req-M1-02", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 2, total: 2 }, xai: false, sandboxResult: "4/5 PASS (TC-044 失敗)", nextStep: "TC-044: 目的 enum の FIBO マッピング修正が必要" },
     },
   ],
   "art-40-2": [
     {
-      id: "V-07", type: "V", title: "断定的判断提供禁止", severity: "critical",
+      id: "V-M1-07", type: "V", title: "断定的判断提供禁止", severity: "critical",
       when: [
         "fsa:Customer(?c)",
         "fsa:SolicitationRecord(?s)",
@@ -387,7 +387,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:DefinitiveJudgmentViolation" },
       ],
       swrlBody: `# V-07: 断定的判断提供禁止
-# source: 金商法 第40条第2号 / REQ-M1-003
+# source: 金商法 第40条第2号 / Req-M1-03
 # severity: Critical
 # 勧誘記録に断定的 (Definitive) アサーションが含まれる場合を重大違反として検知する
 
@@ -398,11 +398,11 @@ fsa:Customer(?c)
   ∧ fsa:assertionType(?a, fsa:Definitive)
 → fsa:DefinitiveJudgmentViolation(?c, ?s)
   ∧ fsa:hasSeverity(?c, fsa:Critical)`,
-      confidence: 0.94, source: "REQ-M1-003", status: "active",
+      confidence: 0.94, source: "Req-M1-03", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 4, total: 4 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "V-08", type: "V", title: "確実性誤解誘発禁止", severity: "high",
+      id: "V-M2-01", type: "V", title: "確実性誤解誘発禁止", severity: "high",
       when: [
         "fsa:Customer(?c)",
         "fsa:SolicitationRecord(?s)",
@@ -419,7 +419,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:MisleadingCertaintyViolation" },
       ],
       swrlBody: `# V-08: 確実性誤解誘発禁止
-# source: 金商法 第40条第2号 / REQ-M1-003
+# source: 金商法 第40条第2号 / Req-M1-03
 # severity: High
 # 不確実なアサーション（certainty < 1.0）に Misleading タイプが付与されている場合を違反として検知する
 
@@ -431,13 +431,13 @@ fsa:Customer(?c)
   ∧ swrlb:lessThan(?cert, 1.0)
   ∧ fsa:assertionType(?a, fsa:Misleading)
 → fsa:MisleadingCertaintyViolation(?c, ?s)`,
-      confidence: 0.87, source: "REQ-M1-003", status: "review",
+      confidence: 0.87, source: "Req-M1-03", status: "review",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 2, total: 3 }, xai: false, sandboxResult: "3/5 PASS (TC-044, TC-045 失敗)", nextStep: "FIBO 参照を fibo-fnd:Statement に統一後、再検証が必要" },
     },
   ],
   "art-37-3": [
     {
-      id: "V-09", type: "V", title: "書面交付義務違反", severity: "high",
+      id: "V-M2-02", type: "V", title: "書面交付義務違反", severity: "high",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -453,7 +453,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:DocumentDeliveryViolation" },
       ],
       swrlBody: `# V-09: 書面交付義務違反
-# source: 金商法 第37条の3 / REQ-M1-004
+# source: 金商法 第37条の3 / Req-M1-04
 # severity: High
 # 契約提案に書面交付フラグが立っていない場合を違反として検知する
 
@@ -464,11 +464,11 @@ fsa:Customer(?c)
   ∧ fsa:hasProduct(?cp, ?p)
   ∧ swrlb:not(fsa:hasDocumentDelivered(?cp, true))
 → fsa:DocumentDeliveryViolation(?c, ?cp)`,
-      confidence: 0.96, source: "REQ-M1-004", status: "active",
+      confidence: 0.96, source: "Req-M1-04", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 3, total: 3 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "V-10", type: "V", title: "事前書面未交付禁止", severity: "critical",
+      id: "V-M1-10", type: "V", title: "事前書面未交付禁止", severity: "critical",
       when: [
         "fsa:Customer(?c)",
         "fsa:ContractProposal(?cp)",
@@ -481,7 +481,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:PriorDocumentViolation" },
       ],
       swrlBody: `# V-10: 事前書面未交付禁止
-# source: 金商法 第37条の3 / REQ-M1-004
+# source: 金商法 第37条の3 / Req-M1-04
 # severity: Critical
 # 書面交付タイミングが AfterContract（事後）の場合を重大違反として検知する
 
@@ -491,13 +491,13 @@ fsa:Customer(?c)
   ∧ fsa:hasDeliveryTiming(?cp, fsa:AfterContract)
 → fsa:PriorDocumentViolation(?c, ?cp)
   ∧ fsa:hasSeverity(?c, fsa:Critical)`,
-      confidence: 0.99, source: "REQ-M1-004", status: "active",
+      confidence: 0.99, source: "Req-M1-04", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 2, total: 2 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
   ],
   "cab-117": [
     {
-      id: "I-04", type: "I", title: "高齢者フラグ推論", severity: "",
+      id: "I-M1-04", type: "I", title: "高齢者フラグ推論", severity: "",
       when: [
         "fsa:Customer(?c)",
         "fsa:hasAge(?c, ?age)",
@@ -510,18 +510,18 @@ fsa:Customer(?c)
         { label: "Flag", value: "fsa:ElderlyCustomer" },
       ],
       swrlBody: `# I-04: 高齢者フラグ推論
-# source: 内閣府令 第117条 / REQ-M1-005
+# source: 内閣府令 第117条 / Req-M1-05
 # 顧客年齢が 70 歳以上の場合に ElderlyCustomer フラグを付与する
 
 fsa:Customer(?c)
   ∧ fsa:hasAge(?c, ?age)
   ∧ swrlb:greaterThanOrEqual(?age, 70)
 → fsa:hasFlag(?c, fsa:ElderlyCustomer)`,
-      confidence: 0.99, source: "REQ-M1-005", status: "active",
+      confidence: 0.99, source: "Req-M1-05", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 2, total: 2 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
     {
-      id: "V-06", type: "V", title: "高齢者保護違反", severity: "high",
+      id: "V-M1-06", type: "V", title: "高齢者保護違反", severity: "high",
       when: [
         "fsa:Customer(?c)",
         "fsa:FinancialInstrument(?p)",
@@ -539,7 +539,7 @@ fsa:Customer(?c)
         { label: "Violation", value: "fsa:ElderlyProtectionViolation" },
       ],
       swrlBody: `# V-06: 高齢者保護違反
-# source: 内閣府令 第117条 / REQ-M1-005
+# source: 内閣府令 第117条 / Req-M1-05
 # severity: High
 # 高齢者（70歳以上）にリスクグレード3以上の商品を同意記録なしに勧誘した場合を違反として検知する
 
@@ -551,7 +551,7 @@ fsa:Customer(?c)
   ∧ swrlb:greaterThan(?rg, 2)
   ∧ swrlb:not(fsa:hasElderlyConsentRecord(?c, true))
 → fsa:ElderlyProtectionViolation(?c, ?p)`,
-      confidence: 0.93, source: "REQ-M1-005", status: "active",
+      confidence: 0.93, source: "Req-M1-05", status: "active",
       validation: { swrlSyntax: true, owlDlSafe: true, classResolution: true, fiboAlignment: { passed: 4, total: 4 }, xai: true, sandboxResult: "5/5 PASS", nextStep: "Rule Registry 登録済み・本番稼働中" },
     },
   ],
@@ -646,29 +646,29 @@ const STATUS_JP: Record<string, string> = { draft: "ドラフト", review: "レ�
 // ── All rules for summary table ───────────────────────────────────────────
 
 const ALL_RULES_SUMMARY = [
-  { id: "I-01", type: "I", title: "知識不足推論",      article: "金商法 第40条第1号", status: "active" },
-  { id: "I-02", type: "I", title: "経験不足推論",      article: "金商法 第40条第1号", status: "active" },
-  { id: "I-03", type: "I", title: "資産不足フラグ",    article: "金商法 第40条第1号", status: "active" },
-  { id: "I-04", type: "I", title: "高齢者フラグ推論",  article: "内閣府令 第117条",    status: "active" },
-  { id: "I-05", type: "I", title: "投機リスク過大推論", article: "金商法 第40条第1号", status: "active" },
-  { id: "I-06", type: "I", title: "目的不適合推論",    article: "金商法 第40条第1号", status: "active" },
-  { id: "V-01", type: "V", title: "適合性欠如（基本）",  severity: "high",     article: "金商法 第40条第1号", status: "active" },
-  { id: "V-02", type: "V", title: "知識・経験不足違反",  severity: "medium",   article: "金商法 第40条第1号", status: "active" },
-  { id: "V-03", type: "V", title: "資産状況不適合違反",  severity: "high",     article: "金商法 第40条第1号", status: "active" },
-  { id: "V-04", type: "V", title: "投機商品販売禁止違反", severity: "critical", article: "金商法 第40条第1号", status: "active" },
-  { id: "V-05", type: "V", title: "目的不適合禁止違反",  severity: "medium",   article: "金商法 第40条第1号", status: "active" },
-  { id: "V-06", type: "V", title: "高齢者保護違反",      severity: "high",     article: "内閣府令 第117条",   status: "active" },
-  { id: "V-07", type: "V", title: "断定的判断提供禁止",  severity: "critical", article: "金商法 第40条第2号", status: "active" },
-  { id: "V-08", type: "V", title: "確実性誤解誘発禁止",  severity: "high",     article: "金商法 第40条第2号", status: "review" },
-  { id: "V-09", type: "V", title: "書面交付義務違反",    severity: "high",     article: "金商法 第37条の3",   status: "active" },
-  { id: "V-10", type: "V", title: "事前書面未交付禁止",  severity: "critical", article: "金商法 第37条の3",   status: "active" },
+  { id: "I-M1-01", type: "I", title: "知識不足推論",      article: "金商法 第40条第1号", status: "active" },
+  { id: "I-M1-02", type: "I", title: "経験不足推論",      article: "金商法 第40条第1号", status: "active" },
+  { id: "I-M1-03", type: "I", title: "資産不足フラグ",    article: "金商法 第40条第1号", status: "active" },
+  { id: "I-M1-04", type: "I", title: "高齢者フラグ推論",  article: "内閣府令 第117条",    status: "active" },
+  { id: "I-M1-05", type: "I", title: "投機リスク過大推論", article: "金商法 第40条第1号", status: "active" },
+  { id: "I-M1-06", type: "I", title: "目的不適合推論",    article: "金商法 第40条第1号", status: "active" },
+  { id: "V-M1-01", type: "V", title: "適合性欠如（基本）",  severity: "high",     article: "金商法 第40条第1号", status: "active" },
+  { id: "V-M1-02", type: "V", title: "知識・経験不足違反",  severity: "medium",   article: "金商法 第40条第1号", status: "active" },
+  { id: "V-M1-03", type: "V", title: "資産状況不適合違反",  severity: "high",     article: "金商法 第40条第1号", status: "active" },
+  { id: "V-M1-04", type: "V", title: "投機商品販売禁止違反", severity: "critical", article: "金商法 第40条第1号", status: "active" },
+  { id: "V-M1-05", type: "V", title: "目的不適合禁止違反",  severity: "medium",   article: "金商法 第40条第1号", status: "active" },
+  { id: "V-M1-06", type: "V", title: "高齢者保護違反",      severity: "high",     article: "内閣府令 第117条",   status: "active" },
+  { id: "V-M1-07", type: "V", title: "断定的判断提供禁止",  severity: "critical", article: "金商法 第40条第2号", status: "active" },
+  { id: "V-M2-01", type: "V", title: "確実性誤解誘発禁止",  severity: "high",     article: "金商法 第40条第2号", status: "review" },
+  { id: "V-M2-02", type: "V", title: "書面交付義務違反",    severity: "high",     article: "金商法 第37条の3",   status: "active" },
+  { id: "V-M1-10", type: "V", title: "事前書面未交付禁止",  severity: "critical", article: "金商法 第37条の3",   status: "active" },
 ];
 
 // ── Main ──────────────────────────────────────────────────────────────────
 
 export default function SwrlWorkbench() {
   const [selectedArticleId, setSelectedArticleId] = useState("art-40-1");
-  const [selectedRuleId, setSelectedRuleId]       = useState("I-01");
+  const [selectedRuleId, setSelectedRuleId]       = useState("I-M1-01");
   const [step, setStep]                           = useState(3);
   const [extracting, setExtracting]               = useState(false);
   const [showIrCollapsed, setShowIrCollapsed]     = useState(false);

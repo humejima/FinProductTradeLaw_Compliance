@@ -6,7 +6,7 @@ import { Zap, AlertTriangle, CheckCircle2, ArrowRight, RefreshCcw } from "lucide
 import { cn } from "@/lib/utils";
 
 const IMPACT_ITEMS = [
-  { id: "IMP-001", changeType: "ルール修正",  target: "V-04", description: "高齢顧客定義を75歳→70歳に変更",                  affected: { solicitations: 14, customers: 8, violations: 3 }, risk: "High",   status: "analysis_complete" },
+  { id: "IMP-001", changeType: "ルール修正",  target: "V-M1-04", description: "高齢顧客定義を75歳→70歳に変更",                  affected: { solicitations: 14, customers: 8, violations: 3 }, risk: "High",   status: "analysis_complete" },
   { id: "IMP-002", changeType: "条文改正",    target: "第40条", description: "内閣府令117条の追加説明要件を強化",              affected: { solicitations: 31, customers: 15, violations: 7 }, risk: "Critical", status: "pending" },
   { id: "IMP-003", changeType: "FIBOクラス", target: "fsa:SuitabilityAssessment", description: "m1Usage フィールドを更新",      affected: { solicitations: 0,  customers: 0,  violations: 0 }, risk: "Low",    status: "analysis_complete" },
   { id: "IMP-004", changeType: "ルール追加",  target: "V-11 (新規)", description: "デジタル資産勧誘の適合性チェックを追加",    affected: { solicitations: 5,  customers: 4,  violations: 0 }, risk: "Medium", status: "pending" },

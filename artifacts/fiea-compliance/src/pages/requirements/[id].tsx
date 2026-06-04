@@ -148,7 +148,7 @@ const REQ_META: Record<string, {
   outputs: string;
   fiboMappings: { label: string; relation: string; fibo: string; confidence: number; tier: "主" | "関連" }[];
 }> = {
-  "REQ-M1-001": {
+  "Req-M1-01": {
     brId: "BR-01",
     category: "投資者保護",
     mainFunction: "顧客属性バンド変数の取得・記録",
@@ -161,7 +161,7 @@ const REQ_META: Record<string, {
       { label: "顧客属性",       relation: "sub",   fibo: "fnd-aap:ClientProfile",              confidence: 0.85, tier: "関連" },
     ],
   },
-  "REQ-M1-002": {
+  "Req-M1-02": {
     brId: "BR-02",
     category: "リスク管理",
     mainFunction: "商品リスクプロファイルの管理",
@@ -174,7 +174,7 @@ const REQ_META: Record<string, {
       { label: "商品リスク区分", relation: "sub",   fibo: "fsa:ProductRiskGrade",           confidence: 0.80, tier: "関連" },
     ],
   },
-  "REQ-M1-003": {
+  "Req-M1-03": {
     brId: "BR-01",
     category: "投資者保護",
     mainFunction: "高齢顧客の追加確認プロセス管理",
@@ -187,7 +187,7 @@ const REQ_META: Record<string, {
       { label: "書面交付",         relation: "sub",   fibo: "fnd-aap:WrittenDisclosure",          confidence: 0.79, tier: "関連" },
     ],
   },
-  "REQ-M1-004": {
+  "Req-M1-04": {
     brId: "BR-03",
     category: "情報提供",
     mainFunction: "説明記録の作成・保存",
@@ -200,7 +200,7 @@ const REQ_META: Record<string, {
       { label: "顧客",         relation: "sub",   fibo: "be-le-lp:LegalPerson",               confidence: 0.95, tier: "関連" },
     ],
   },
-  "REQ-M1-005": {
+  "Req-M1-05": {
     brId: "BR-01",
     category: "投資者保護",
     mainFunction: "低知識顧客×複雑商品への拡充説明",
@@ -213,7 +213,7 @@ const REQ_META: Record<string, {
       { label: "複雑商品",     relation: "sub",   fibo: "fbc-fi-fi:ComplexProduct",   confidence: 0.75, tier: "関連" },
     ],
   },
-  "REQ-M1-006": {
+  "Req-M1-06": {
     brId: "BR-04",
     category: "自動判定",
     mainFunction: "SWRL推論エンジンによる適合性自動判定",

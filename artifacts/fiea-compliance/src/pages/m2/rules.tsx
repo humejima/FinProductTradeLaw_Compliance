@@ -115,7 +115,7 @@ function buildAnnotated(lines: string[], reqId: string, version: string): SLine[
 
 const RULES = [
   {
-    id: "V-08",
+    id: "V-M2-01",
     version: "v1.2",
     title: "説明記録なし → ExplanationDeficiency（High）",
     severity: "High",
@@ -126,7 +126,7 @@ const RULES = [
     action: "ActionRequireExplanationRecord — 説明記録の即時作成・保存",
     color: "border-l-orange-500",
     headerBg: "bg-orange-50/60",
-    reqId: "REQ-M2-001 + REQ-M2-002",
+    reqId: "Req-M2-01 + Req-M2-02",
     swrlLines: [
       "SolicitationRecord(?sr)",
       "∧ hasSolicitationStatus(?sr, :Solicited)",
@@ -137,7 +137,7 @@ const RULES = [
     ],
   },
   {
-    id: "V-09",
+    id: "V-M2-02",
     version: "v1.1",
     title: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired（Medium）",
     severity: "Medium",
@@ -148,7 +148,7 @@ const RULES = [
     action: "ActionUpgradeExplanation — 拡充説明（ExplanationEnhanced）への格上げ",
     color: "border-l-amber-500",
     headerBg: "bg-amber-50/60",
-    reqId: "REQ-M2-003 + REQ-M2-004",
+    reqId: "Req-M2-03 + Req-M2-04",
     swrlLines: [
       "SolicitationRecord(?sr)",
       "∧ hasExplanationRecord(?sr, ?er)",

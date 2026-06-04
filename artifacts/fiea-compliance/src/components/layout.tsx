@@ -188,7 +188,7 @@ const M3_MAIN_MENU: NavItem[] = [
     href: "/m3/violations",
     icon: Shield,
     children: [
-      { name: "違反一覧（V-A01〜V-A12）", href: "/m3/violations" },
+      { name: "違反一覧（V-M3-01〜V-M3-12）", href: "/m3/violations" },
     ],
   },
   {
@@ -240,7 +240,7 @@ const M3_ADMIN_MENU: NavItem[] = [
     href: "/m3/rules",
     icon: FileText,
     children: [
-      { name: "V-A01〜V-A12 詳細", href: "/m3/rules", star: true },
+      { name: "V-M3-01〜V-M3-12 詳細", href: "/m3/rules", star: true },
     ],
   },
   {
@@ -444,7 +444,7 @@ const PAGE_NAMES: Record<string, string> = {
   // M3 広告規制
   "/m3":                     "広告規制ダッシュボード（M3）",
   "/m3/advertisements":      "広告一覧",
-  "/m3/violations":          "広告規制違反一覧（V-A01〜V-A12）",
+  "/m3/violations":          "広告規制違反一覧（V-M3-01〜V-M3-12）",
   "/m3/rules":               "SWRLルール詳細（M3）",
   "/m3/audit":               "第37条 監査レポート",
   "/m3/law":                 "法令ダッシュボード（M3）",
