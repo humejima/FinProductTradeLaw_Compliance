@@ -45,7 +45,7 @@ const M_META: Record<string, { label: string; href: string; article: string; act
   M1: { label: "M1 適合性原則",     href: "/",    article: "金商法 第40条",      active: true  },
   M2: { label: "M2 説明義務",       href: "/m2",  article: "金商法 第40条の2",   active: true  },
   M3: { label: "M3 広告規制",        href: "/m3",  article: "金商法 第37条",      active: true  },
-  M4: { label: "M4",                href: "/m4",  article: "—",                 active: false },
+  M4: { label: "M4 利益相反管理",    href: "/m4",  article: "金商法 第36条の2",   active: true  },
   M5: { label: "M5",                href: "/m5",  article: "—",                 active: false },
   M6: { label: "M6",                href: "/m6",  article: "—",                 active: false },
   M7: { label: "M7",                href: "/m7",  article: "—",                 active: false },
@@ -55,6 +55,7 @@ const M_META: Record<string, { label: string; href: string; article: string; act
 function getActiveM(location: string): string {
   if (location === "/m2" || location.startsWith("/m2/")) return "M2";
   if (location === "/m3" || location.startsWith("/m3/")) return "M3";
+  if (location === "/m4" || location.startsWith("/m4/")) return "M4";
   return "M1";
 }
 
@@ -158,6 +159,110 @@ const M2_ADMIN_MENU: NavItem[] = [
       { name: "オント管理",   href: "/m2/ontology/management" },
       { name: "FIBOビュー",   href: "/m2/ontology/fibo" },
       { name: "GraphDB",      href: "/m2/ontology/graph" },
+    ],
+  },
+];
+
+const M4_MAIN_MENU: NavItem[] = [
+  {
+    id: "m4-dashboard",
+    name: "利益相反管理ダッシュ",
+    sub: "M4モニター",
+    href: "/m4",
+    icon: TrendingUp,
+    children: [
+      { name: "KPI・モニター", href: "/m4" },
+    ],
+  },
+  {
+    id: "m4-transactions",
+    name: "関連当事者取引",
+    href: "/m4/transactions",
+    icon: ClipboardList,
+    children: [
+      { name: "取引一覧（RelatedPartyTransaction）", href: "/m4/transactions" },
+    ],
+  },
+  {
+    id: "m4-violations",
+    name: "利益相反違反",
+    href: "/m4/violations",
+    icon: Shield,
+    children: [
+      { name: "違反一覧（V-C01〜V-C12）", href: "/m4/violations" },
+    ],
+  },
+  {
+    id: "m4-inference",
+    name: "推論実行（M4）",
+    href: "/m4/inference",
+    icon: BrainCircuit,
+    children: [
+      { name: "推論コンソール",   href: "/m4/inference",             star: true },
+      { name: "推論実行管理",     href: "/m4/inference/management" },
+      { name: "検知一覧",         href: "/m4/inference/detections" },
+      { name: "XAI推論パス",      href: "/m4/inference/xai",        star: true },
+      { name: "推論パス可視化",   href: "/m4/inference/path-vis" },
+    ],
+  },
+  {
+    id: "m4-response",
+    name: "対応・是正",
+    href: "/m4/violations",
+    icon: ClipboardList,
+    children: [
+      { name: "是正一覧",     href: "/m4/violations" },
+      { name: "アラート管理", href: "/m4/alerts" },
+      { name: "証跡管理",     href: "/m4/audit-trail" },
+      { name: "例外承認",     href: "/m4/exceptions" },
+      { name: "是正措置",     href: "/m4/corrections" },
+      { name: "案件管理",     href: "/m4/cases" },
+    ],
+  },
+];
+
+const M4_ADMIN_MENU: NavItem[] = [
+  {
+    id: "m4-law",
+    name: "法令要件\u2192SWRL生成（M4）",
+    href: "/m4/law",
+    icon: FileText,
+    children: [
+      { name: "法令ダッシュ", href: "/m4/law", star: true },
+      { name: "条文取込", href: "/m4/articles" },
+      { name: "法令要件とSWRLルールマッピング", href: "/m4/requirements", star: true },
+      { name: "パイプライン構造図", href: "/m4/pipeline" },
+      { name: "要件×ルール マトリクス", href: "/m4/matrix" },
+    ],
+  },
+  {
+    id: "m4-rules",
+    name: "SWRLルール（M4）",
+    href: "/m4/rules",
+    icon: FileText,
+    children: [
+      { name: "I-C01〜V-C12 詳細", href: "/m4/rules", star: true },
+    ],
+  },
+  {
+    id: "m4-audit",
+    name: "監査レポート（M4）",
+    href: "/m4/audit",
+    icon: ScanSearch,
+    children: [
+      { name: "第36条の2 監査", href: "/m4/audit" },
+    ],
+  },
+  {
+    id: "m4-ontology",
+    name: "オントロジー（M4）",
+    href: "/m4/ontology/map",
+    icon: Layers,
+    children: [
+      { name: "マップ一覧",   href: "/m4/ontology/map" },
+      { name: "オント管理",   href: "/m4/ontology/management" },
+      { name: "FIBOビュー",   href: "/m4/ontology/fibo" },
+      { name: "GraphDB",      href: "/m4/ontology/graph" },
     ],
   },
 ];
@@ -441,6 +546,31 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/exceptions":  "例外承認（M2）",
   "/m2/corrections": "是正措置（M2）",
   "/m2/cases":       "案件管理（M2）",
+  // M4 利益相反管理
+  "/m4":                     "利益相反管理ダッシュボード（M4）",
+  "/m4/transactions":        "関連当事者取引一覧",
+  "/m4/violations":          "利益相反違反一覧（V-C01〜V-C12）",
+  "/m4/rules":               "SWRLルール詳細（M4）",
+  "/m4/audit":               "第36条の2 監査レポート",
+  "/m4/law":                 "法令ダッシュボード（M4）",
+  "/m4/articles":            "条文取込（M4）",
+  "/m4/requirements":        "法令要件とSWRLルールマッピング（M4）",
+  "/m4/pipeline":            "パイプライン構造図（M4）",
+  "/m4/matrix":              "要件×ルール マトリクス（M4）",
+  "/m4/inference":           "推論コンソール（M4）",
+  "/m4/inference/management":"推論実行管理（M4）",
+  "/m4/inference/detections":"検知一覧（M4）",
+  "/m4/inference/xai":       "XAI推論パス（M4）",
+  "/m4/inference/path-vis":  "推論パス可視化（M4）",
+  "/m4/ontology/map":        "オントロジー マップ一覧（M4）",
+  "/m4/ontology/management": "オント管理（M4）",
+  "/m4/ontology/fibo":       "FIBOビュー（M4）",
+  "/m4/ontology/graph":      "GraphDB（M4）",
+  "/m4/alerts":              "アラート管理（M4）",
+  "/m4/audit-trail":         "証跡管理（M4）",
+  "/m4/exceptions":          "例外承認（M4）",
+  "/m4/corrections":         "是正措置（M4）",
+  "/m4/cases":               "案件管理（M4）",
   // M3 広告規制
   "/m3":                     "広告規制ダッシュボード（M3）",
   "/m3/advertisements":      "広告一覧",
@@ -484,6 +614,7 @@ function isSectionActive(item: NavItem, location: string): boolean {
 function getMenus(activeM: string) {
   if (activeM === "M2") return { main: M2_MAIN_MENU, admin: M2_ADMIN_MENU };
   if (activeM === "M3") return { main: M3_MAIN_MENU, admin: M3_ADMIN_MENU };
+  if (activeM === "M4") return { main: M4_MAIN_MENU, admin: M4_ADMIN_MENU };
   return { main: MAIN_MENU, admin: ADMIN_MENU };
 }
 
