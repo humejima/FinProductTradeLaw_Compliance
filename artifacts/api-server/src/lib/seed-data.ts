@@ -1440,6 +1440,142 @@ for (const a of initAlerts) {
   alertStore.set(a.id, a);
 }
 
+// ── ExplanationRecord (M2 説明義務 — fsa:ExplanationRecord) ──────────────────
+// 新規: M2固有エンティティ。SolicitationRecordと1:1対応の説明実施記録。
+// Customer / Instrument / SolicitationRecord / Violation は M1ストアを共用。
+export type ExplanationRecord = {
+  id: string;
+  explanationId: string;
+  solicitationId: string;       // → SolicitationRecord.id
+  customerId: string;
+  customerName: string;
+  instrumentId: string;
+  instrumentName: string;
+  explanationDate: string;
+  explanationLevel: "ExplanationStandard" | "ExplanationEnhanced";
+  staffId: string;
+  comprehensionConfirmed: boolean;  // 理解度確認済（内閣府令117条）
+  documentDelivered: boolean;       // 第37条の3 書面交付済
+  deliveryMethod: string;           // InPerson / Phone / Online / Written
+  notes: string | null;
+  createdAt: string;
+};
+
+export const explanationRecordStore = new Map<string, ExplanationRecord>();
+
+const initExplanationRecords: ExplanationRecord[] = [
+  // sol-002: 鈴木美咲 × 日経225先物 — KnowledgeLow × Standard → V-09対象
+  {
+    id: "exp-001", explanationId: "EXP-20260305-001",
+    solicitationId: "sol-002", customerId: "cust-002", customerName: "鈴木 美咲",
+    instrumentId: "inst-005", instrumentName: "日経225先物",
+    explanationDate: "2026-03-05", explanationLevel: "ExplanationStandard",
+    staffId: "REP-002", comprehensionConfirmed: false, documentDelivered: true,
+    deliveryMethod: "Phone",
+    notes: "電話説明。顧客の理解度確認が不十分。拡充説明（Enhanced）への格上げが必要。",
+    createdAt: "2026-03-05T14:30:00Z",
+  },
+  // sol-003: 佐藤健一 × 外国株式ETF — 適合・記録完備
+  {
+    id: "exp-002", explanationId: "EXP-20260310-001",
+    solicitationId: "sol-003", customerId: "cust-003", customerName: "佐藤 健一",
+    instrumentId: "inst-004", instrumentName: "外国株式ETF",
+    explanationDate: "2026-03-10", explanationLevel: "ExplanationStandard",
+    staffId: "REP-001", comprehensionConfirmed: true, documentDelivered: true,
+    deliveryMethod: "Online", notes: null,
+    createdAt: "2026-03-10T09:30:00Z",
+  },
+  // sol-005: 伊藤修二 × EB債 — 高齢×元本保全×Standard → 不十分（内閣府令117条）
+  {
+    id: "exp-003", explanationId: "EXP-20260320-001",
+    solicitationId: "sol-005", customerId: "cust-005", customerName: "伊藤 修二",
+    instrumentId: "inst-007", instrumentName: "EB債（他社株転換可能債）",
+    explanationDate: "2026-03-20", explanationLevel: "ExplanationStandard",
+    staffId: "REP-002", comprehensionConfirmed: false, documentDelivered: true,
+    deliveryMethod: "InPerson",
+    notes: "76歳高齢顧客。内閣府令117条に基づく追加確認が必要だが未実施。拡充説明要。",
+    createdAt: "2026-03-20T13:30:00Z",
+  },
+  // sol-006: 渡辺智子 × 為替オプション — プロ投資家・Enhanced・完備
+  {
+    id: "exp-004", explanationId: "EXP-20260325-001",
+    solicitationId: "sol-006", customerId: "cust-006", customerName: "渡辺 智子",
+    instrumentId: "inst-006", instrumentName: "為替オプション",
+    explanationDate: "2026-03-25", explanationLevel: "ExplanationEnhanced",
+    staffId: "REP-001", comprehensionConfirmed: true, documentDelivered: true,
+    deliveryMethod: "Phone", notes: "特定投資家。拡充説明済み・理解度確認完了。",
+    createdAt: "2026-03-25T15:30:00Z",
+  },
+  // sol-020: 鈴木美咲 × 外国株式ETF — Standard・理解確認OK
+  {
+    id: "exp-005", explanationId: "EXP-20260510-001",
+    solicitationId: "sol-020", customerId: "cust-002", customerName: "鈴木 美咲",
+    instrumentId: "inst-004", instrumentName: "外国株式ETF",
+    explanationDate: "2026-05-10", explanationLevel: "ExplanationStandard",
+    staffId: "REP-002", comprehensionConfirmed: true, documentDelivered: true,
+    deliveryMethod: "Phone", notes: null,
+    createdAt: "2026-05-10T14:30:00Z",
+  },
+  // sol-022: 渡辺智子 × 為替オプション — Enhanced・最近
+  {
+    id: "exp-006", explanationId: "EXP-20260525-001",
+    solicitationId: "sol-022", customerId: "cust-006", customerName: "渡辺 智子",
+    instrumentId: "inst-006", instrumentName: "為替オプション",
+    explanationDate: "2026-05-25", explanationLevel: "ExplanationEnhanced",
+    staffId: "REP-003", comprehensionConfirmed: true, documentDelivered: true,
+    deliveryMethod: "Phone", notes: "定期顧客。Enhanced説明・書面交付済み。",
+    createdAt: "2026-05-25T11:30:00Z",
+  },
+  // sol-024: 渡辺智子 × 外国株式ETF — Enhanced・最新
+  {
+    id: "exp-007", explanationId: "EXP-20260601-001",
+    solicitationId: "sol-024", customerId: "cust-006", customerName: "渡辺 智子",
+    instrumentId: "inst-004", instrumentName: "外国株式ETF",
+    explanationDate: "2026-06-01", explanationLevel: "ExplanationEnhanced",
+    staffId: "REP-002", comprehensionConfirmed: true, documentDelivered: true,
+    deliveryMethod: "InPerson", notes: null,
+    createdAt: "2026-06-01T09:30:00Z",
+  },
+];
+
+for (const e of initExplanationRecords) {
+  explanationRecordStore.set(e.id, e);
+}
+
+// V-09デモ用: KnowledgeLow × 複雑商品 × ExplanationStandard → EnhancedExplanationRequired
+const sol025: SolicitationRecord = {
+  id: "sol-025", solicitationId: "SOL-20260603-001",
+  customerId: "cust-002", customerName: "鈴木 美咲",
+  instrumentId: "inst-012", instrumentName: "仕組債（株価連動等）",
+  solicitationDate: "2026-06-03", channel: "InPerson", salesRepId: "REP-001",
+  status: "ViolationDetected", hasExplanationRecord: true,
+  explanationLevel: "ExplanationStandard", assessmentId: "asmnt-025",
+  violationIds: ["vio-013"], createdAt: "2026-06-03T10:00:00Z",
+};
+const exp008: ExplanationRecord = {
+  id: "exp-008", explanationId: "EXP-20260603-001",
+  solicitationId: "sol-025", customerId: "cust-002", customerName: "鈴木 美咲",
+  instrumentId: "inst-012", instrumentName: "仕組債（株価連動等）",
+  explanationDate: "2026-06-03", explanationLevel: "ExplanationStandard",
+  staffId: "REP-001", comprehensionConfirmed: false, documentDelivered: true,
+  deliveryMethod: "InPerson",
+  notes: "KnowledgeLow顧客への複雑商品勧誘。標準説明のみ実施。拡充説明（Enhanced）への格上げ必要。",
+  createdAt: "2026-06-03T10:30:00Z",
+};
+const vio013: Violation = {
+  id: "vio-013", violationId: "VIO-20260603-001",
+  violationCode: "V09-EXPLANATION-INSUFFICIENT", severity: "Medium",
+  solicitationId: "sol-025", customerId: "cust-002", customerName: "鈴木 美咲",
+  instrumentId: "inst-012", instrumentName: "仕組債（株価連動等）",
+  ruleId: "V-09", ruleName: "低知識顧客×複雑商品への不十分な説明",
+  legalBasis: "金商法第40条の2 / 内閣府令117条（理解度確認）",
+  requiredAction: "ActionUpgradeExplanation",
+  detectedAt: "2026-06-03T10:12:00Z", resolvedAt: null, status: "Open", alertId: null,
+};
+solicitationStore.set(sol025.id, sol025);
+explanationRecordStore.set(exp008.id, exp008);
+violationStore.set(vio013.id, vio013);
+
 // Rule fire counters
 export const ruleFireCountStore = new Map<string, number>([
   ["I-01", 4],

@@ -57,6 +57,58 @@ function getActiveM(location: string): string {
   return "M1";
 }
 
+const M2_MAIN_MENU: NavItem[] = [
+  {
+    id: "m2-dashboard",
+    name: "説明義務ダッシュ",
+    sub: "M2モニター",
+    href: "/m2",
+    icon: TrendingUp,
+    children: [
+      { name: "KPI・モニター", href: "/m2" },
+    ],
+  },
+  {
+    id: "m2-explanations",
+    name: "説明記録管理",
+    href: "/m2/explanations",
+    icon: ClipboardList,
+    children: [
+      { name: "説明記録一覧", href: "/m2/explanations" },
+    ],
+  },
+  {
+    id: "m2-violations",
+    name: "説明義務違反",
+    href: "/m2/violations",
+    icon: Shield,
+    children: [
+      { name: "違反一覧（V-08/V-09）", href: "/m2/violations" },
+    ],
+  },
+];
+
+const M2_ADMIN_MENU: NavItem[] = [
+  {
+    id: "m2-rules",
+    name: "SWRLルール（M2）",
+    href: "/m2/rules",
+    icon: FileText,
+    children: [
+      { name: "V-08/V-09 詳細", href: "/m2/rules", star: true },
+    ],
+  },
+  {
+    id: "m2-audit",
+    name: "監査レポート（M2）",
+    href: "/m2/audit",
+    icon: ScanSearch,
+    children: [
+      { name: "第40条の2 監査", href: "/m2/audit" },
+    ],
+  },
+];
+
 const MAIN_MENU: NavItem[] = [
   {
     id: "dashboard",
@@ -208,6 +260,11 @@ const PAGE_NAMES: Record<string, string> = {
   "/manual": "操作マニュアル",
   "/design": "基本設計書",
   "/screen-flow": "画面遷移図",
+  "/m2": "説明義務ダッシュボード",
+  "/m2/explanations": "説明記録一覧",
+  "/m2/violations": "説明義務違反一覧（V-08/V-09）",
+  "/m2/rules": "SWRLルール詳細（V-08/V-09）",
+  "/m2/audit": "第40条の2 監査レポート",
 };
 
 function isChildActive(href: string, location: string): boolean {
@@ -225,7 +282,11 @@ function isSectionActive(item: NavItem, location: string): boolean {
 
 function getInitialExpanded(location: string): Set<string> {
   const expanded = new Set<string>();
-  for (const item of [...MAIN_MENU, ...ADMIN_MENU]) {
+  const activeM = getActiveM(location);
+  const allMenus = activeM === "M2"
+    ? [...M2_MAIN_MENU, ...M2_ADMIN_MENU]
+    : [...MAIN_MENU, ...ADMIN_MENU];
+  for (const item of allMenus) {
     if (isSectionActive(item, location)) expanded.add(item.id);
   }
   return expanded;
@@ -234,6 +295,8 @@ function getInitialExpanded(location: string): Set<string> {
 export default function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const { data: dashboard } = useGetDashboard();
+  const activeM = getActiveM(location);
+  const activeMeta = M_META[activeM];
 
   const [expandedSections, setExpandedSections] = useState<Set<string>>(() =>
     getInitialExpanded(location)
@@ -242,12 +305,15 @@ export default function Layout({ children }: LayoutProps) {
   useEffect(() => {
     setExpandedSections((prev) => {
       const next = new Set(prev);
-      for (const item of [...MAIN_MENU, ...ADMIN_MENU]) {
+      const allMenus = activeM === "M2"
+        ? [...M2_MAIN_MENU, ...M2_ADMIN_MENU]
+        : [...MAIN_MENU, ...ADMIN_MENU];
+      for (const item of allMenus) {
         if (isSectionActive(item, location)) next.add(item.id);
       }
       return next;
     });
-  }, [location]);
+  }, [location, activeM]);
 
   const toggleSection = (id: string) => {
     setExpandedSections((prev) => {
@@ -362,9 +428,6 @@ export default function Layout({ children }: LayoutProps) {
     );
   };
 
-  const activeM = getActiveM(location);
-  const activeMeta = M_META[activeM];
-
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800">
       {/* Sidebar */}
@@ -445,7 +508,7 @@ export default function Layout({ children }: LayoutProps) {
               </span>
             </div>
             <div className="space-y-0.5">
-              {MAIN_MENU.map((item) => (
+              {(activeM === "M2" ? M2_MAIN_MENU : MAIN_MENU).map((item) => (
                 <SectionItem key={item.id} item={item} />
               ))}
             </div>
@@ -459,7 +522,7 @@ export default function Layout({ children }: LayoutProps) {
               </span>
             </div>
             <div className="space-y-0.5">
-              {ADMIN_MENU.map((item) => (
+              {(activeM === "M2" ? M2_ADMIN_MENU : ADMIN_MENU).map((item) => (
                 <SectionItem key={item.id} item={item} />
               ))}
             </div>

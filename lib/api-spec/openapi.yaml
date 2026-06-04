@@ -34,6 +34,13 @@ tags:
     description: GraphDB可視化
   - name: fibo
     description: FIBOオントロジー
+  # ── M2 説明義務 ─────────────────────────────────────────────────────────────
+  - name: m2-dashboard
+    description: M2 説明義務ダッシュボード
+  - name: m2-explanations
+    description: M2 説明記録管理（fsa:ExplanationRecord）
+  - name: m2-violations
+    description: M2 説明義務違反（V-08/V-09）
 
 paths:
   /healthz:
@@ -549,6 +556,74 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/FiboClass"
+
+  # ── M2 説明義務 ────────────────────────────────────────────────────────────────
+  # Customer / Instrument / Solicitation / Violation スキーマはM1と共用。
+  # ExplanationRecord のみ M2固有エンティティとして新規定義。
+
+  /m2/dashboard:
+    get:
+      operationId: getM2Dashboard
+      tags: [m2-dashboard]
+      summary: M2 説明義務ダッシュボード統計
+      responses:
+        "200":
+          description: M2 dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/M2DashboardStats"
+
+  /m2/explanations:
+    get:
+      operationId: listM2Explanations
+      tags: [m2-explanations]
+      summary: 説明記録一覧（SolicitationRecord × ExplanationRecord 結合）
+      responses:
+        "200":
+          description: Explanation summary list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExplanationSummary"
+
+  /m2/explanations/{solId}:
+    get:
+      operationId: getM2ExplanationDetail
+      tags: [m2-explanations]
+      summary: 説明記録詳細
+      parameters:
+        - name: solId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Explanation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExplanationDetail"
+        "404":
+          description: Not found
+
+  /m2/violations:
+    get:
+      operationId: listM2Violations
+      tags: [m2-violations]
+      summary: 説明義務違反一覧（V-08/V-09 — violationStoreをM1と共用）
+      responses:
+        "200":
+          description: V-08/V-09 violations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SuitabilityViolation"
 
 components:
   schemas:
@@ -1252,3 +1327,175 @@ components:
           type: string
         m1Usage:
           type: string
+
+    # ── M2 スキーマ（ExplanationRecord M2固有 / 他はM1共用）─────────────────────
+
+    ExplanationRecord:
+      type: object
+      required:
+        - id
+        - explanationId
+        - solicitationId
+        - customerId
+        - customerName
+        - instrumentId
+        - instrumentName
+        - explanationDate
+        - explanationLevel
+        - staffId
+        - comprehensionConfirmed
+        - documentDelivered
+        - deliveryMethod
+        - createdAt
+      properties:
+        id:
+          type: string
+        explanationId:
+          type: string
+        solicitationId:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        instrumentId:
+          type: string
+        instrumentName:
+          type: string
+        explanationDate:
+          type: string
+        explanationLevel:
+          type: string
+          enum: [ExplanationStandard, ExplanationEnhanced]
+        staffId:
+          type: string
+        comprehensionConfirmed:
+          type: boolean
+        documentDelivered:
+          type: boolean
+        deliveryMethod:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ExplanationSummary:
+      type: object
+      required:
+        - id
+        - solicitationId
+        - solicitationDate
+        - customerId
+        - customerName
+        - instrumentId
+        - instrumentName
+        - channel
+        - salesRepId
+        - hasExplanationRecord
+        - solicitationStatus
+        - violationRules
+        - hasV08
+        - hasV09
+      properties:
+        id:
+          type: string
+        solicitationId:
+          type: string
+        solicitationDate:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        instrumentId:
+          type: string
+        instrumentName:
+          type: string
+        channel:
+          type: string
+        salesRepId:
+          type: string
+        hasExplanationRecord:
+          type: boolean
+        explanationLevel:
+          type: ["string", "null"]
+        explanationId:
+          type: ["string", "null"]
+        explanationDate:
+          type: ["string", "null"]
+        staffId:
+          type: ["string", "null"]
+        comprehensionConfirmed:
+          type: ["boolean", "null"]
+        documentDelivered:
+          type: ["boolean", "null"]
+        deliveryMethod:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        violationRules:
+          type: array
+          items:
+            type: string
+        hasV08:
+          type: boolean
+        hasV09:
+          type: boolean
+        solicitationStatus:
+          type: string
+
+    ExplanationDetail:
+      type: object
+      required: [solicitation]
+      properties:
+        solicitation:
+          $ref: "#/components/schemas/SolicitationRecord"
+        explanationRecord:
+          oneOf:
+            - $ref: "#/components/schemas/ExplanationRecord"
+            - type: "null"
+        violations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuitabilityViolation"
+
+    M2DashboardStats:
+      type: object
+      required:
+        - totalSolicitations
+        - withExplanationRecord
+        - withoutExplanationRecord
+        - explanationCoverageRate
+        - documentDeliveryRate
+        - comprehensionRate
+        - v08Count
+        - v09Count
+        - v08Total
+        - v09Total
+        - recentDeficiencies
+      properties:
+        totalSolicitations:
+          type: integer
+        withExplanationRecord:
+          type: integer
+        withoutExplanationRecord:
+          type: integer
+        explanationCoverageRate:
+          type: integer
+        documentDeliveryRate:
+          type: integer
+        comprehensionRate:
+          type: integer
+        v08Count:
+          type: integer
+        v09Count:
+          type: integer
+        v08Total:
+          type: integer
+        v09Total:
+          type: integer
+        recentDeficiencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuitabilityViolation"

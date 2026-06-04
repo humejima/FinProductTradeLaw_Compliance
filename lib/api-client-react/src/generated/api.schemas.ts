@@ -633,3 +633,83 @@ export interface FiboClass {
   m1Usage?: string;
 }
 
+export type ExplanationRecordExplanationLevel = typeof ExplanationRecordExplanationLevel[keyof typeof ExplanationRecordExplanationLevel];
+
+
+export const ExplanationRecordExplanationLevel = {
+  ExplanationStandard: 'ExplanationStandard',
+  ExplanationEnhanced: 'ExplanationEnhanced',
+} as const;
+
+export interface ExplanationRecord {
+  id: string;
+  explanationId: string;
+  solicitationId: string;
+  customerId: string;
+  customerName: string;
+  instrumentId: string;
+  instrumentName: string;
+  explanationDate: string;
+  explanationLevel: ExplanationRecordExplanationLevel;
+  staffId: string;
+  comprehensionConfirmed: boolean;
+  documentDelivered: boolean;
+  deliveryMethod: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface ExplanationSummary {
+  id: string;
+  solicitationId: string;
+  solicitationDate: string;
+  customerId: string;
+  customerName: string;
+  instrumentId: string;
+  instrumentName: string;
+  channel: string;
+  salesRepId: string;
+  hasExplanationRecord: boolean;
+  /** @nullable */
+  explanationLevel?: string | null;
+  /** @nullable */
+  explanationId?: string | null;
+  /** @nullable */
+  explanationDate?: string | null;
+  /** @nullable */
+  staffId?: string | null;
+  /** @nullable */
+  comprehensionConfirmed?: boolean | null;
+  /** @nullable */
+  documentDelivered?: boolean | null;
+  /** @nullable */
+  deliveryMethod?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  violationRules: string[];
+  hasV08: boolean;
+  hasV09: boolean;
+  solicitationStatus: string;
+}
+
+export interface ExplanationDetail {
+  solicitation: SolicitationRecord;
+  explanationRecord?: ExplanationRecord | null;
+  violations?: SuitabilityViolation[];
+}
+
+export interface M2DashboardStats {
+  totalSolicitations: number;
+  withExplanationRecord: number;
+  withoutExplanationRecord: number;
+  explanationCoverageRate: number;
+  documentDeliveryRate: number;
+  comprehensionRate: number;
+  v08Count: number;
+  v09Count: number;
+  v08Total: number;
+  v09Total: number;
+  recentDeficiencies: SuitabilityViolation[];
+}
+

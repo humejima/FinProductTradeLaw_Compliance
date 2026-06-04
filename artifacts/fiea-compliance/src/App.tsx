@@ -62,6 +62,10 @@ import Instruments from "@/pages/instruments";
 import InstrumentNew from "@/pages/instruments/new";
 import InstrumentDetail from "@/pages/instruments/[id]";
 import M2Dashboard from "@/pages/m2";
+import M2Explanations from "@/pages/m2/explanations";
+import M2Violations from "@/pages/m2/violations";
+import M2Rules from "@/pages/m2/rules";
+import M2Audit from "@/pages/m2/audit";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -132,8 +136,12 @@ function Router() {
         <Route path="/audit/fiea" component={AuditFiea} />
         <Route path="/audit/impact" component={ImpactAnalysis} />
 
-        {/* M2 */}
+        {/* M2 説明義務 */}
         <Route path="/m2" component={M2Dashboard} />
+        <Route path="/m2/explanations" component={M2Explanations} />
+        <Route path="/m2/violations" component={M2Violations} />
+        <Route path="/m2/rules" component={M2Rules} />
+        <Route path="/m2/audit" component={M2Audit} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />
