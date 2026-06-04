@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  Advertisement,
+  AdvertisingViolation,
   AlertUpdate,
   Article,
   BatchInferenceRequest,
@@ -38,6 +40,7 @@ import type {
   InferenceResult,
   InstrumentInput,
   M2DashboardStats,
+  M3DashboardStats,
   Requirement,
   SolicitationInput,
   SolicitationRecord,
@@ -2465,6 +2468,237 @@ export function useListM2Violations<TData = Awaited<ReturnType<typeof listM2Viol
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListM2ViolationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetM3DashboardUrl = () => {
+
+
+
+
+  return `/api/m3/dashboard`
+}
+
+/**
+ * @summary M3 広告規制ダッシュボード統計
+ */
+export const getM3Dashboard = async ( options?: RequestInit): Promise<M3DashboardStats> => {
+
+  return customFetch<M3DashboardStats>(getGetM3DashboardUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetM3DashboardQueryKey = () => {
+    return [
+    `/api/m3/dashboard`
+    ] as const;
+    }
+
+
+export const getGetM3DashboardQueryOptions = <TData = Awaited<ReturnType<typeof getM3Dashboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getM3Dashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetM3DashboardQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getM3Dashboard>>> = ({ signal }) => getM3Dashboard({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getM3Dashboard>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetM3DashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getM3Dashboard>>>
+export type GetM3DashboardQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary M3 広告規制ダッシュボード統計
+ */
+
+export function useGetM3Dashboard<TData = Awaited<ReturnType<typeof getM3Dashboard>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getM3Dashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetM3DashboardQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListM3AdvertisementsUrl = () => {
+
+
+
+
+  return `/api/m3/advertisements`
+}
+
+/**
+ * @summary 広告一覧（fsa:Advertisement）
+ */
+export const listM3Advertisements = async ( options?: RequestInit): Promise<Advertisement[]> => {
+
+  return customFetch<Advertisement[]>(getListM3AdvertisementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListM3AdvertisementsQueryKey = () => {
+    return [
+    `/api/m3/advertisements`
+    ] as const;
+    }
+
+
+export const getListM3AdvertisementsQueryOptions = <TData = Awaited<ReturnType<typeof listM3Advertisements>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM3Advertisements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListM3AdvertisementsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listM3Advertisements>>> = ({ signal }) => listM3Advertisements({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listM3Advertisements>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListM3AdvertisementsQueryResult = NonNullable<Awaited<ReturnType<typeof listM3Advertisements>>>
+export type ListM3AdvertisementsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary 広告一覧（fsa:Advertisement）
+ */
+
+export function useListM3Advertisements<TData = Awaited<ReturnType<typeof listM3Advertisements>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM3Advertisements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListM3AdvertisementsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListM3ViolationsUrl = () => {
+
+
+
+
+  return `/api/m3/violations`
+}
+
+/**
+ * @summary 広告規制違反一覧（V-A01〜V-A12）
+ */
+export const listM3Violations = async ( options?: RequestInit): Promise<AdvertisingViolation[]> => {
+
+  return customFetch<AdvertisingViolation[]>(getListM3ViolationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListM3ViolationsQueryKey = () => {
+    return [
+    `/api/m3/violations`
+    ] as const;
+    }
+
+
+export const getListM3ViolationsQueryOptions = <TData = Awaited<ReturnType<typeof listM3Violations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM3Violations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListM3ViolationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listM3Violations>>> = ({ signal }) => listM3Violations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listM3Violations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListM3ViolationsQueryResult = NonNullable<Awaited<ReturnType<typeof listM3Violations>>>
+export type ListM3ViolationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary 広告規制違反一覧（V-A01〜V-A12）
+ */
+
+export function useListM3Violations<TData = Awaited<ReturnType<typeof listM3Violations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listM3Violations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListM3ViolationsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

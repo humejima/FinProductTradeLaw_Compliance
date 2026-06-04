@@ -85,6 +85,30 @@ import M2AuditTrail from "@/pages/m2/audit-trail";
 import M2Exceptions from "@/pages/m2/exceptions";
 import M2Corrections from "@/pages/m2/corrections";
 import M2Cases from "@/pages/m2/cases";
+import M3Dashboard from "@/pages/m3";
+import M3Advertisements from "@/pages/m3/advertisements";
+import M3Violations from "@/pages/m3/violations";
+import M3Rules from "@/pages/m3/rules";
+import M3Audit from "@/pages/m3/audit";
+import M3Law from "@/pages/m3/law";
+import M3Articles from "@/pages/m3/articles";
+import M3Requirements from "@/pages/m3/requirements";
+import M3Pipeline from "@/pages/m3/pipeline";
+import M3Matrix from "@/pages/m3/matrix";
+import M3InferenceConsole from "@/pages/m3/inference";
+import M3InferenceManagement from "@/pages/m3/inference/management";
+import M3InferenceDetections from "@/pages/m3/inference/detections";
+import M3XaiView from "@/pages/m3/inference/xai";
+import M3PathVisPage from "@/pages/m3/inference/path-vis";
+import M3OntologyMap from "@/pages/m3/ontology/map";
+import M3OntologyManagement from "@/pages/m3/ontology/management";
+import M3FiboView from "@/pages/m3/ontology/fibo";
+import M3GraphDB from "@/pages/m3/ontology/graph";
+import M3Alerts from "@/pages/m3/alerts";
+import M3AuditTrail from "@/pages/m3/audit-trail";
+import M3Exceptions from "@/pages/m3/exceptions";
+import M3Corrections from "@/pages/m3/corrections";
+import M3Cases from "@/pages/m3/cases";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -180,6 +204,32 @@ function Router() {
         <Route path="/m2/exceptions" component={M2Exceptions} />
         <Route path="/m2/corrections" component={M2Corrections} />
         <Route path="/m2/cases" component={M2Cases} />
+
+        {/* M3 広告規制 */}
+        <Route path="/m3" component={M3Dashboard} />
+        <Route path="/m3/advertisements" component={M3Advertisements} />
+        <Route path="/m3/violations" component={M3Violations} />
+        <Route path="/m3/rules" component={M3Rules} />
+        <Route path="/m3/audit" component={M3Audit} />
+        <Route path="/m3/law" component={M3Law} />
+        <Route path="/m3/articles" component={M3Articles} />
+        <Route path="/m3/requirements" component={M3Requirements} />
+        <Route path="/m3/pipeline" component={M3Pipeline} />
+        <Route path="/m3/matrix" component={M3Matrix} />
+        <Route path="/m3/inference" component={M3InferenceConsole} />
+        <Route path="/m3/inference/management" component={M3InferenceManagement} />
+        <Route path="/m3/inference/detections" component={M3InferenceDetections} />
+        <Route path="/m3/inference/xai" component={M3XaiView} />
+        <Route path="/m3/inference/path-vis" component={M3PathVisPage} />
+        <Route path="/m3/ontology/map" component={M3OntologyMap} />
+        <Route path="/m3/ontology/management" component={M3OntologyManagement} />
+        <Route path="/m3/ontology/fibo" component={M3FiboView} />
+        <Route path="/m3/ontology/graph" component={M3GraphDB} />
+        <Route path="/m3/alerts" component={M3Alerts} />
+        <Route path="/m3/audit-trail" component={M3AuditTrail} />
+        <Route path="/m3/exceptions" component={M3Exceptions} />
+        <Route path="/m3/corrections" component={M3Corrections} />
+        <Route path="/m3/cases" component={M3Cases} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />

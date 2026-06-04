@@ -713,3 +713,122 @@ export interface M2DashboardStats {
   recentDeficiencies: SuitabilityViolation[];
 }
 
+export type AdvertisingViolationSeverity = typeof AdvertisingViolationSeverity[keyof typeof AdvertisingViolationSeverity];
+
+
+export const AdvertisingViolationSeverity = {
+  Medium: 'Medium',
+  High: 'High',
+  Critical: 'Critical',
+} as const;
+
+export type AdvertisingViolationStatus = typeof AdvertisingViolationStatus[keyof typeof AdvertisingViolationStatus];
+
+
+export const AdvertisingViolationStatus = {
+  Open: 'Open',
+  InReview: 'InReview',
+  Resolved: 'Resolved',
+} as const;
+
+export interface AdvertisingViolation {
+  violationId: string;
+  violationCode: string;
+  violationType: string;
+  severity: AdvertisingViolationSeverity;
+  detectedAt: string;
+  advertisementId: string;
+  advertisementType: string;
+  requiredAction: string;
+  status: AdvertisingViolationStatus;
+  productName: string;
+  /** @nullable */
+  resolvedAt?: string | null;
+  legalBasis: string;
+  description: string;
+}
+
+export interface M3DashboardStats {
+  totalAdvertisements: number;
+  approvedAds: number;
+  pendingAds: number;
+  violationCount: number;
+  criticalCount: number;
+  highCount: number;
+  openCount: number;
+  complianceRate: number;
+  recentViolations: AdvertisingViolation[];
+  violationsByRule: RuleFireCount[];
+}
+
+export type AdvertisementAdvertisementType = typeof AdvertisementAdvertisementType[keyof typeof AdvertisementAdvertisementType];
+
+
+export const AdvertisementAdvertisementType = {
+  Web: 'Web',
+  Print: 'Print',
+  SNS: 'SNS',
+  DM: 'DM',
+  TV: 'TV',
+} as const;
+
+export type AdvertisementTargetAudienceFlag = typeof AdvertisementTargetAudienceFlag[keyof typeof AdvertisementTargetAudienceFlag];
+
+
+export const AdvertisementTargetAudienceFlag = {
+  General: 'General',
+  Qualified: 'Qualified',
+  Professional: 'Professional',
+} as const;
+
+export type AdvertisementReviewApprovalStatus = typeof AdvertisementReviewApprovalStatus[keyof typeof AdvertisementReviewApprovalStatus];
+
+
+export const AdvertisementReviewApprovalStatus = {
+  Approved: 'Approved',
+  Pending: 'Pending',
+  Rejected: 'Rejected',
+  NotSubmitted: 'NotSubmitted',
+} as const;
+
+export type AdvertisementFeeDisplayCompleteness = typeof AdvertisementFeeDisplayCompleteness[keyof typeof AdvertisementFeeDisplayCompleteness];
+
+
+export const AdvertisementFeeDisplayCompleteness = {
+  Complete: 'Complete',
+  Partial: 'Partial',
+  Missing: 'Missing',
+} as const;
+
+export type AdvertisementRiskDisplayCompleteness = typeof AdvertisementRiskDisplayCompleteness[keyof typeof AdvertisementRiskDisplayCompleteness];
+
+
+export const AdvertisementRiskDisplayCompleteness = {
+  Complete: 'Complete',
+  Partial: 'Partial',
+  Missing: 'Missing',
+} as const;
+
+export interface Advertisement {
+  advertisementId: string;
+  advertisementType: AdvertisementAdvertisementType;
+  targetAudienceFlag: AdvertisementTargetAudienceFlag;
+  publicationDate: string;
+  reviewApprovalStatus: AdvertisementReviewApprovalStatus;
+  /** @nullable */
+  reviewDate?: string | null;
+  /** @nullable */
+  reviewedBy?: string | null;
+  prohibitedExpressionDetected: boolean;
+  feeDisplayCompleteness: AdvertisementFeeDisplayCompleteness;
+  riskDisplayCompleteness: AdvertisementRiskDisplayCompleteness;
+  performanceClaimPresent: boolean;
+  pastPerformanceDisclaimer: boolean;
+  guaranteedReturnExpression: boolean;
+  performanceDataCoverageComplete: boolean;
+  displayFormatCompliant: boolean;
+  productName: string;
+  productRiskGrade: string;
+  violations: string[];
+}
+

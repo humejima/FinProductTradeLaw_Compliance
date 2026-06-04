@@ -858,3 +858,85 @@ export const ListM2ViolationsResponseItem = zod.object({
 export const ListM2ViolationsResponse = zod.array(ListM2ViolationsResponseItem)
 
 
+/**
+ * @summary M3 広告規制ダッシュボード統計
+ */
+export const GetM3DashboardResponse = zod.object({
+  "totalAdvertisements": zod.number(),
+  "approvedAds": zod.number(),
+  "pendingAds": zod.number(),
+  "violationCount": zod.number(),
+  "criticalCount": zod.number(),
+  "highCount": zod.number(),
+  "openCount": zod.number(),
+  "complianceRate": zod.number(),
+  "recentViolations": zod.array(zod.object({
+  "violationId": zod.string(),
+  "violationCode": zod.string(),
+  "violationType": zod.string(),
+  "severity": zod.enum(['Medium', 'High', 'Critical']),
+  "detectedAt": zod.string(),
+  "advertisementId": zod.string(),
+  "advertisementType": zod.string(),
+  "requiredAction": zod.string(),
+  "status": zod.enum(['Open', 'InReview', 'Resolved']),
+  "productName": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "legalBasis": zod.string(),
+  "description": zod.string()
+})),
+  "violationsByRule": zod.array(zod.object({
+  "ruleId": zod.string(),
+  "ruleName": zod.string(),
+  "count": zod.number()
+}))
+})
+
+
+/**
+ * @summary 広告一覧（fsa:Advertisement）
+ */
+export const ListM3AdvertisementsResponseItem = zod.object({
+  "advertisementId": zod.string(),
+  "advertisementType": zod.enum(['Web', 'Print', 'SNS', 'DM', 'TV']),
+  "targetAudienceFlag": zod.enum(['General', 'Qualified', 'Professional']),
+  "publicationDate": zod.string(),
+  "reviewApprovalStatus": zod.enum(['Approved', 'Pending', 'Rejected', 'NotSubmitted']),
+  "reviewDate": zod.string().nullish(),
+  "reviewedBy": zod.string().nullish(),
+  "prohibitedExpressionDetected": zod.boolean(),
+  "feeDisplayCompleteness": zod.enum(['Complete', 'Partial', 'Missing']),
+  "riskDisplayCompleteness": zod.enum(['Complete', 'Partial', 'Missing']),
+  "performanceClaimPresent": zod.boolean(),
+  "pastPerformanceDisclaimer": zod.boolean(),
+  "guaranteedReturnExpression": zod.boolean(),
+  "performanceDataCoverageComplete": zod.boolean(),
+  "displayFormatCompliant": zod.boolean(),
+  "productName": zod.string(),
+  "productRiskGrade": zod.string(),
+  "violations": zod.array(zod.string())
+})
+export const ListM3AdvertisementsResponse = zod.array(ListM3AdvertisementsResponseItem)
+
+
+/**
+ * @summary 広告規制違反一覧（V-A01〜V-A12）
+ */
+export const ListM3ViolationsResponseItem = zod.object({
+  "violationId": zod.string(),
+  "violationCode": zod.string(),
+  "violationType": zod.string(),
+  "severity": zod.enum(['Medium', 'High', 'Critical']),
+  "detectedAt": zod.string(),
+  "advertisementId": zod.string(),
+  "advertisementType": zod.string(),
+  "requiredAction": zod.string(),
+  "status": zod.enum(['Open', 'InReview', 'Resolved']),
+  "productName": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "legalBasis": zod.string(),
+  "description": zod.string()
+})
+export const ListM3ViolationsResponse = zod.array(ListM3ViolationsResponseItem)
+
+

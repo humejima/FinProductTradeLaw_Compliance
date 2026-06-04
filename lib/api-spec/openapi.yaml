@@ -41,6 +41,13 @@ tags:
     description: M2 説明記録管理（fsa:ExplanationRecord）
   - name: m2-violations
     description: M2 説明義務違反（V-08/V-09）
+  # ── M3 広告規制 ─────────────────────────────────────────────────────────────
+  - name: m3-dashboard
+    description: M3 広告規制ダッシュボード
+  - name: m3-advertisements
+    description: M3 広告一覧（fsa:Advertisement）
+  - name: m3-violations
+    description: M3 広告規制違反（V-A01〜V-A12）
 
 paths:
   /healthz:
@@ -624,6 +631,53 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SuitabilityViolation"
+
+  # ── M3 広告規制 ────────────────────────────────────────────────────────────────
+  # FinancialInstrument / CustomerAccountHolder は M1/M2 と共用。
+  # Advertisement / AdvertisingViolation を M3 固有エンティティとして新規定義。
+
+  /m3/dashboard:
+    get:
+      operationId: getM3Dashboard
+      tags: [m3-dashboard]
+      summary: M3 広告規制ダッシュボード統計
+      responses:
+        "200":
+          description: M3 dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/M3DashboardStats"
+
+  /m3/advertisements:
+    get:
+      operationId: listM3Advertisements
+      tags: [m3-advertisements]
+      summary: 広告一覧（fsa:Advertisement）
+      responses:
+        "200":
+          description: Advertisement list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Advertisement"
+
+  /m3/violations:
+    get:
+      operationId: listM3Violations
+      tags: [m3-violations]
+      summary: 広告規制違反一覧（V-A01〜V-A12）
+      responses:
+        "200":
+          description: Advertising violations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdvertisingViolation"
 
 components:
   schemas:
@@ -1499,3 +1553,153 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SuitabilityViolation"
+
+    # ── M3 広告規制スキーマ ───────────────────────────────────────────────────
+
+    M3DashboardStats:
+      type: object
+      required:
+        - totalAdvertisements
+        - approvedAds
+        - pendingAds
+        - violationCount
+        - criticalCount
+        - highCount
+        - openCount
+        - complianceRate
+        - recentViolations
+        - violationsByRule
+      properties:
+        totalAdvertisements:
+          type: integer
+        approvedAds:
+          type: integer
+        pendingAds:
+          type: integer
+        violationCount:
+          type: integer
+        criticalCount:
+          type: integer
+        highCount:
+          type: integer
+        openCount:
+          type: integer
+        complianceRate:
+          type: number
+        recentViolations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdvertisingViolation"
+        violationsByRule:
+          type: array
+          items:
+            $ref: "#/components/schemas/RuleFireCount"
+
+    Advertisement:
+      type: object
+      required:
+        - advertisementId
+        - advertisementType
+        - targetAudienceFlag
+        - publicationDate
+        - reviewApprovalStatus
+        - prohibitedExpressionDetected
+        - feeDisplayCompleteness
+        - riskDisplayCompleteness
+        - performanceClaimPresent
+        - pastPerformanceDisclaimer
+        - guaranteedReturnExpression
+        - performanceDataCoverageComplete
+        - displayFormatCompliant
+        - productName
+        - productRiskGrade
+        - violations
+      properties:
+        advertisementId:
+          type: string
+        advertisementType:
+          type: string
+          enum: [Web, Print, SNS, DM, TV]
+        targetAudienceFlag:
+          type: string
+          enum: [General, Qualified, Professional]
+        publicationDate:
+          type: string
+        reviewApprovalStatus:
+          type: string
+          enum: [Approved, Pending, Rejected, NotSubmitted]
+        reviewDate:
+          type: ["string", "null"]
+        reviewedBy:
+          type: ["string", "null"]
+        prohibitedExpressionDetected:
+          type: boolean
+        feeDisplayCompleteness:
+          type: string
+          enum: [Complete, Partial, Missing]
+        riskDisplayCompleteness:
+          type: string
+          enum: [Complete, Partial, Missing]
+        performanceClaimPresent:
+          type: boolean
+        pastPerformanceDisclaimer:
+          type: boolean
+        guaranteedReturnExpression:
+          type: boolean
+        performanceDataCoverageComplete:
+          type: boolean
+        displayFormatCompliant:
+          type: boolean
+        productName:
+          type: string
+        productRiskGrade:
+          type: string
+        violations:
+          type: array
+          items:
+            type: string
+
+    AdvertisingViolation:
+      type: object
+      required:
+        - violationId
+        - violationCode
+        - violationType
+        - severity
+        - detectedAt
+        - advertisementId
+        - advertisementType
+        - requiredAction
+        - status
+        - productName
+        - legalBasis
+        - description
+      properties:
+        violationId:
+          type: string
+        violationCode:
+          type: string
+        violationType:
+          type: string
+        severity:
+          type: string
+          enum: [Medium, High, Critical]
+        detectedAt:
+          type: string
+        advertisementId:
+          type: string
+        advertisementType:
+          type: string
+        requiredAction:
+          type: string
+        status:
+          type: string
+          enum: [Open, InReview, Resolved]
+        productName:
+          type: string
+        resolvedAt:
+          type: ["string", "null"]
+        legalBasis:
+          type: string
+        description:
+          type: string
