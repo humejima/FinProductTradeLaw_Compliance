@@ -24,7 +24,7 @@ export default function M4InferenceConsole() {
           推論コンソール（M4）
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          利益相反管理SWRLルールの推論実行・結果確認・違反検知 — I-C01〜I-C05 / V-C01〜V-C12
+          利益相反管理SWRLルールの推論実行・結果確認・違反検知 — I-M4-01〜I-M4-05 / V-M4-01〜V-M4-12
         </p>
       </div>
 

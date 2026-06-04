@@ -2,8 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ShieldCheck } from "lucide-react";
 
 const EXCEPTIONS = [
-  { id: "EXC-M4-001", ruleId: "V-C03", reason: "顧客が書面による承認済みのため開示義務を例外承認", approver: "CRO", date: "2026-05-16", status: "承認済" },
-  { id: "EXC-M4-002", ruleId: "V-C11", reason: "規制当局指導による暫定的緩和措置（3ヶ月以内に措置実施予定）", approver: "CEO", date: "2026-05-21", status: "審査中" },
+  { id: "EXC-M4-001", ruleId: "V-M4-03", reason: "顧客が書面による承認済みのため開示義務を例外承認", approver: "CRO", date: "2026-05-16", status: "承認済" },
+  { id: "EXC-M4-002", ruleId: "V-M4-11", reason: "規制当局指導による暫定的緩和措置（3ヶ月以内に措置実施予定）", approver: "CEO", date: "2026-05-21", status: "審査中" },
 ];
 
 export default function M4Exceptions() {

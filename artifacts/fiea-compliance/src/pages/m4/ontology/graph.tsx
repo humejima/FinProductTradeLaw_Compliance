@@ -15,11 +15,11 @@ const NODES = [
 const EDGES: { from: string; to: string; label: string; dash?: boolean }[] = [
   { from: "CustomerAccountHolder", to: "RelatedPartyTx",        label: "involvedCustomer" },
   { from: "FinancialInstrument",   to: "RelatedPartyTx",        label: "involvedInstrument" },
-  { from: "RelatedPartyTx",        to: "ConflictOfInterestSit", label: "→ SWRL I-C01" },
-  { from: "ConflictOfInterestSit", to: "InformationBarrier",    label: "→ SWRL I-C02" },
-  { from: "ConflictOfInterestSit", to: "ConflictDisclosure",    label: "→ SWRL I-C03" },
-  { from: "InformationBarrier",    to: "IBViolation",            label: "→ SWRL V-C02/06" },
-  { from: "ConflictOfInterestSit", to: "COIViolation",          label: "→ SWRL V-C01〜V-C12", dash: true },
+  { from: "RelatedPartyTx",        to: "ConflictOfInterestSit", label: "→ SWRL I-M4-01" },
+  { from: "ConflictOfInterestSit", to: "InformationBarrier",    label: "→ SWRL I-M4-02" },
+  { from: "ConflictOfInterestSit", to: "ConflictDisclosure",    label: "→ SWRL I-M4-03" },
+  { from: "InformationBarrier",    to: "IBViolation",            label: "→ SWRL V-M4-02/06" },
+  { from: "ConflictOfInterestSit", to: "COIViolation",          label: "→ SWRL V-M4-01〜V-M4-12", dash: true },
   { from: "COIViolation",          to: "IBViolation",            label: "subClassOf", dash: true },
 ];
 

@@ -21,17 +21,17 @@ const PHASE_CARDS = [
   {
     phase: "① 識別", icon: <Eye className="w-4 h-4" />,
     color: "border-violet-200 bg-violet-50 text-violet-700",
-    items: ["I-C01: COI発生判定", "V-C01: 未識別検出", "V-C07: 管理規程未整備"],
+    items: ["I-M4-01: COI発生判定", "V-M4-01: 未識別検出", "V-M4-07: 管理規程未整備"],
   },
   {
     phase: "② 防止・緩和", icon: <Lock className="w-4 h-4" />,
     color: "border-blue-200 bg-blue-50 text-blue-700",
-    items: ["I-C02: 情報遮断要否", "V-C02: 遮断措置なし", "V-C06: チャイニーズウォール違反", "V-C09: DD分離未実施", "V-C11: 形式開示のみ"],
+    items: ["I-M4-02: 情報遮断要否", "V-M4-02: 遮断措置なし", "V-M4-06: チャイニーズウォール違反", "V-M4-09: DD分離未実施", "V-M4-11: 形式開示のみ"],
   },
   {
     phase: "③ 開示", icon: <Eye className="w-4 h-4" />,
     color: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    items: ["I-C03: 開示義務判定", "I-C04: 同意取得要否", "V-C03: 未開示", "V-C04: 同意未取得", "V-C05: 顧客不利益", "V-C08: 誠実義務違反", "V-C12: 不当配分"],
+    items: ["I-M4-03: 開示義務判定", "I-M4-04: 同意取得要否", "V-M4-03: 未開示", "V-M4-04: 同意未取得", "V-M4-05: 顧客不利益", "V-M4-08: 誠実義務違反", "V-M4-12: 不当配分"],
   },
 ];
 
@@ -64,9 +64,9 @@ export default function M4Dashboard() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: "SWRLルール総数", value: m4SwrlRules.length, sub: `I-Rule: ${iRules.length} / V-Rule: ${vRules.length}`, color: "text-violet-600", border: "border-violet-200 bg-violet-50" },
-          { label: "重大違反ルール", value: criticalRules.length, sub: "V-C01/02/04/06/07", color: "text-red-600", border: "border-red-200 bg-red-50" },
-          { label: "高重篤度ルール", value: highRules.length, sub: "V-C03/05/08/09/12", color: "text-orange-600", border: "border-orange-200 bg-orange-50" },
-          { label: "中重篤度ルール", value: mediumRules.length, sub: "V-C10/11", color: "text-amber-600", border: "border-amber-200 bg-amber-50" },
+          { label: "重大違反ルール", value: criticalRules.length, sub: "V-M4-01/02/04/06/07", color: "text-red-600", border: "border-red-200 bg-red-50" },
+          { label: "高重篤度ルール", value: highRules.length, sub: "V-M4-03/05/08/09/12", color: "text-orange-600", border: "border-orange-200 bg-orange-50" },
+          { label: "中重篤度ルール", value: mediumRules.length, sub: "V-M4-10/11", color: "text-amber-600", border: "border-amber-200 bg-amber-50" },
         ].map((k) => (
           <Card key={k.label} className={cn("border shadow-sm", k.border)}>
             <CardContent className="p-3">

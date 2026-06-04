@@ -3,11 +3,11 @@ import { ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const DETECTIONS = [
-  { runId: "RUN-M4-001", ruleId: "V-C07", txId: "—",      severity: "Critical", date: "2026-06-04" },
-  { runId: "RUN-M4-001", ruleId: "V-C01", txId: "TX-001", severity: "Critical", date: "2026-06-04" },
-  { runId: "RUN-M4-001", ruleId: "V-C04", txId: "TX-001", severity: "Critical", date: "2026-06-04" },
-  { runId: "RUN-M4-001", ruleId: "V-C03", txId: "TX-001", severity: "High",     date: "2026-06-04" },
-  { runId: "RUN-M4-001", ruleId: "V-C08", txId: "TX-001", severity: "High",     date: "2026-06-04" },
+  { runId: "RUN-M4-001", ruleId: "V-M4-07", txId: "—",      severity: "Critical", date: "2026-06-04" },
+  { runId: "RUN-M4-001", ruleId: "V-M4-01", txId: "TX-001", severity: "Critical", date: "2026-06-04" },
+  { runId: "RUN-M4-001", ruleId: "V-M4-04", txId: "TX-001", severity: "Critical", date: "2026-06-04" },
+  { runId: "RUN-M4-001", ruleId: "V-M4-03", txId: "TX-001", severity: "High",     date: "2026-06-04" },
+  { runId: "RUN-M4-001", ruleId: "V-M4-08", txId: "TX-001", severity: "High",     date: "2026-06-04" },
 ];
 
 const SEV_CLS: Record<string, string> = {

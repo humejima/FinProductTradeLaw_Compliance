@@ -10,12 +10,12 @@ export default function M4PathVisPage() {
     { id: "vio",    label: "ConflictOfInterestViolation", x: 520, y: 160, color: "#ef4444" },
   ];
   const edges = [
-    { from: "tx",      to: "coi",     label: "I-C01" },
-    { from: "coi",     to: "ibReq",   label: "I-C02" },
-    { from: "coi",     to: "consent", label: "I-C04" },
-    { from: "coi",     to: "vio",     label: "V-C01〜V-C12" },
-    { from: "ibReq",   to: "vio",     label: "V-C02/06" },
-    { from: "consent", to: "vio",     label: "V-C04" },
+    { from: "tx",      to: "coi",     label: "I-M4-01" },
+    { from: "coi",     to: "ibReq",   label: "I-M4-02" },
+    { from: "coi",     to: "consent", label: "I-M4-04" },
+    { from: "coi",     to: "vio",     label: "V-M4-01〜V-M4-12" },
+    { from: "ibReq",   to: "vio",     label: "V-M4-02/06" },
+    { from: "consent", to: "vio",     label: "V-M4-04" },
   ];
 
   return (
