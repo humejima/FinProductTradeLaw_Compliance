@@ -433,30 +433,30 @@ function NodeCard({ id, colorKey, title, sub, badge, code, href, onRef }: NodeCa
     <div
       ref={(el) => onRef(id, el)}
       className={cn(
-        "rounded-xl border-2 p-3 shadow-sm transition-shadow hover:shadow-md",
+        "rounded-lg border p-2 shadow-sm transition-shadow hover:shadow-md",
         c.bg, c.border,
         "w-full",
       )}
     >
-      <div className="flex items-start justify-between gap-2 mb-1">
-        <div className="font-mono font-bold text-[10px] text-slate-400">{id}</div>
+      <div className="flex items-start justify-between gap-1 mb-0.5">
+        <div className="font-mono font-bold text-[9px] text-slate-400 truncate">{id}</div>
         {badge && (
-          <Badge variant="outline" className={cn("text-[9px] flex-shrink-0", c.badge)}>
+          <Badge variant="outline" className={cn("text-[8px] flex-shrink-0 px-1 py-0 leading-tight", c.badge)}>
             {badge}
           </Badge>
         )}
       </div>
-      <p className={cn("text-[11px] font-semibold leading-tight mb-1", c.text)}>{title}</p>
-      {sub && <p className="text-[9px] text-slate-400 truncate">{sub}</p>}
+      <p className={cn("text-[10px] font-semibold leading-tight mb-0.5", c.text)}>{title}</p>
+      {sub && <p className="text-[8px] text-slate-400 truncate">{sub}</p>}
       {code && (
-        <pre className="mt-2 text-[8.5px] font-mono text-slate-300 bg-slate-800 rounded p-1.5 leading-relaxed overflow-hidden line-clamp-3 whitespace-pre-wrap">
+        <pre className="mt-1 text-[7.5px] font-mono text-slate-300 bg-slate-800 rounded p-1 leading-relaxed overflow-hidden line-clamp-3 whitespace-pre-wrap">
           {code}
         </pre>
       )}
       {href && (
         <Link href={href}>
-          <div className="mt-2 flex items-center gap-1 text-[9px] text-blue-500 hover:text-blue-700 cursor-pointer">
-            <ExternalLink className="w-2.5 h-2.5" /> 詳細
+          <div className="mt-1 flex items-center gap-0.5 text-[8px] text-blue-500 hover:text-blue-700 cursor-pointer">
+            <ExternalLink className="w-2 h-2" /> 詳細
           </div>
         </Link>
       )}
@@ -499,7 +499,7 @@ export default function SwrlPipeline() {
   const { data: reqs      = [] } = useListRequirements();
   const { data: rules     = [] } = useListSwrlRules();
 
-  const [selectedArticleId, setSelectedArticleId] = useState<string>("art-40");
+  const [selectedArticleId, setSelectedArticleId] = useState<string>("all");
   const [zoom, setZoom] = useState(1);
   const [exporting, setExporting] = useState(false);
 
@@ -514,8 +514,9 @@ export default function SwrlPipeline() {
   }, []);
 
   // ── Filter data ──────────────────────────────────────────────────────────────
+  const isAll        = selectedArticleId === "all";
   const article      = articles.find((a) => a.id === selectedArticleId);
-  const filteredReqs = reqs.filter((r) => r.articleId === selectedArticleId);
+  const filteredReqs = isAll ? reqs : reqs.filter((r) => r.articleId === selectedArticleId);
 
   const reqRuleIds   = new Set(filteredReqs.flatMap((r) => r.ruleIds));
   const filteredRules = rules.filter((r) => reqRuleIds.has(r.ruleId));
@@ -527,7 +528,9 @@ export default function SwrlPipeline() {
   const edges = useMemo<ConnEdge[]>(() => {
     const list: ConnEdge[] = [];
     filteredReqs.forEach((req) => {
-      list.push({ fromId: selectedArticleId, toId: req.id, color: COL.req.dot });
+      // In "all" mode each req connects from its own article node
+      const artId = isAll ? req.articleId : selectedArticleId;
+      list.push({ fromId: artId, toId: req.id, color: COL.req.dot });
       req.ruleIds.forEach((ruleId) => {
         const rule = rules.find((r) => r.ruleId === ruleId);
         if (!rule) return;
@@ -536,9 +539,16 @@ export default function SwrlPipeline() {
         list.push({ fromId: rule.id, toId: `swrl-${rule.id}`, color: COL.swrl.dot });
       });
     });
-    return list;
+    // Deduplicate edges
+    const seen = new Set<string>();
+    return list.filter((e) => {
+      const k = `${e.fromId}-${e.toId}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedArticleId, filteredReqs, rules]);
+  }, [selectedArticleId, filteredReqs, rules, isAll]);
 
   // ── SVG paths ────────────────────────────────────────────────────────────────
   const paths = useSvgLines(nodeRefsStore, edges, containerRef, zoom);
@@ -606,6 +616,17 @@ export default function SwrlPipeline() {
       {/* ── Article selector ── */}
       <div className="flex items-center gap-2 mb-4 flex-shrink-0 flex-wrap">
         <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">条文を選択:</span>
+        <button
+          onClick={() => { setSelectedArticleId("all"); nodeRefsStore.current = []; }}
+          className={cn(
+            "text-[11px] font-medium px-3 py-1.5 rounded-lg border transition-all",
+            isAll
+              ? "bg-slate-800 text-white border-slate-800 shadow-sm"
+              : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
+          )}
+        >
+          全条文
+        </button>
         {articles.map((a) => (
           <button
             key={a.id}
@@ -620,7 +641,7 @@ export default function SwrlPipeline() {
             {a.articleNumber}
           </button>
         ))}
-        {article && (
+        {!isAll && article && (
           <span className="text-[11px] text-slate-400 ml-1">{article.title}</span>
         )}
       </div>
@@ -690,21 +711,34 @@ export default function SwrlPipeline() {
                 }}
               >
                 {/* ── Col 1: 条文 ── */}
-                <div>
-                  <ColHeader icon={FileText} label="条文" count={1} color="bg-amber-500" />
-                  {article ? (
-                    <NodeCard
-                      id={article.id}
-                      colorKey="article"
-                      title={article.articleNumber ?? article.id}
-                      sub={article.title}
-                      badge="条文"
-                      href={`/articles/${article.id}`}
-                      onRef={registerRef}
-                    />
-                  ) : (
-                    <div className="text-slate-400 text-xs italic">条文を選択してください</div>
-                  )}
+                <div className="space-y-1.5">
+                  <ColHeader icon={FileText} label="条文" count={isAll ? articles.length : 1} color="bg-amber-500" />
+                  {isAll
+                    ? articles.map((a) => (
+                        <NodeCard
+                          key={a.id}
+                          id={a.id}
+                          colorKey="article"
+                          title={a.articleNumber ?? a.id}
+                          sub={a.title}
+                          href={`/articles/${a.id}`}
+                          onRef={registerRef}
+                        />
+                      ))
+                    : article
+                      ? (
+                          <NodeCard
+                            id={article.id}
+                            colorKey="article"
+                            title={article.articleNumber ?? article.id}
+                            sub={article.title}
+                            badge="条文"
+                            href={`/articles/${article.id}`}
+                            onRef={registerRef}
+                          />
+                        )
+                      : <div className="text-slate-400 text-xs italic">条文を選択してください</div>
+                  }
                 </div>
 
                 {/* gap 1 */}
@@ -818,16 +852,16 @@ export default function SwrlPipeline() {
                       <div
                         key={rule.id}
                         ref={(el) => registerRef(`swrl-${rule.id}`, el as HTMLDivElement | null)}
-                        className="rounded-xl border-2 border-slate-700 bg-slate-900 p-3 shadow-sm"
+                        className="rounded-lg border border-slate-700 bg-slate-900 p-2 shadow-sm"
                       >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="font-mono text-[10px] font-bold text-slate-300">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-mono text-[9px] font-bold text-slate-300">
                             {rule.ruleId}
                           </span>
                           <Badge
                             variant="outline"
                             className={cn(
-                              "text-[8px] font-mono",
+                              "text-[7px] font-mono px-1 py-0 leading-tight",
                               rule.ruleType === "I-Rule"
                                 ? "bg-teal-900 text-teal-300 border-teal-700"
                                 : "bg-red-900 text-red-300 border-red-700"
@@ -836,13 +870,13 @@ export default function SwrlPipeline() {
                             {rule.ruleType}
                           </Badge>
                         </div>
-                        <pre className="text-[8px] font-mono text-slate-400 leading-relaxed whitespace-pre-wrap overflow-hidden"
-                          style={{ maxHeight: 72, textOverflow: "ellipsis" }}>
-                          {(rule.ruleBody ?? "").slice(0, 180)}
-                          {(rule.ruleBody ?? "").length > 180 ? "…" : ""}
+                        <pre className="text-[7.5px] font-mono text-slate-400 leading-relaxed whitespace-pre-wrap overflow-hidden"
+                          style={{ maxHeight: 56, textOverflow: "ellipsis" }}>
+                          {(rule.ruleBody ?? "").slice(0, 160)}
+                          {(rule.ruleBody ?? "").length > 160 ? "…" : ""}
                         </pre>
                         {rule.ruleHead && (
-                          <div className="mt-1.5 pt-1.5 border-t border-slate-700 text-[8px] font-mono text-blue-400">
+                          <div className="mt-1 pt-1 border-t border-slate-700 text-[7.5px] font-mono text-blue-400">
                             → {rule.ruleHead}
                           </div>
                         )}
@@ -873,7 +907,7 @@ export default function SwrlPipeline() {
         ))}
         <div className="ml-auto flex items-center gap-1.5 text-[10px] text-slate-400">
           <ArrowRight className="w-3 h-3" />
-          <span>ノードをクリックで詳細画面へ</span>
+          <span>{isAll ? "条文タブをクリックすると対応する要件・ルールを絞り込めます" : "ノードをクリックで詳細画面へ"}</span>
         </div>
       </div>
     </div>
