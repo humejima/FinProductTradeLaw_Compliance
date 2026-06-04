@@ -48,7 +48,7 @@ const ARTICLES = [
 const PIPELINE = [
   { label: "条文取込",                icon: BookOpen,    color: "bg-blue-50 border-blue-200 text-blue-700",   href: "/m2/articles"          },
   { label: "法令要件\n抽出",          icon: Scale,       color: "bg-violet-50 border-violet-200 text-violet-700", href: "/m2/requirements"   },
-  { label: "SWRLルール\n生成",        icon: Zap,         color: "bg-amber-50 border-amber-200 text-amber-700", href: "/m2/swrl-workbench"  },
+  { label: "V-08/V-09\n詳細",         icon: Zap,         color: "bg-amber-50 border-amber-200 text-amber-700", href: "/m2/rules"           },
   { label: "違反検知\n（V-08/V-09）", icon: AlertTriangle, color: "bg-red-50 border-red-200 text-red-700",     href: "/m2/violations"      },
   { label: "コンプライアンス\n是正",  icon: CheckCircle2, color: "bg-green-50 border-green-200 text-green-700", href: "/m2/audit"          },
 ];

@@ -174,8 +174,8 @@ export default function M2Requirements() {
                         <div className="flex items-center gap-2">
                           <AlertTriangle className="w-3.5 h-3.5 text-slate-400" />
                           <span className="text-[11px] text-slate-400">未割当（V-10候補）</span>
-                          <Link href="/m2/swrl-workbench">
-                            <span className="ml-2 text-[11px] text-blue-600 hover:underline cursor-pointer">生成ワークベンチへ →</span>
+                          <Link href="/m2/rules">
+                            <span className="ml-2 text-[11px] text-blue-600 hover:underline cursor-pointer">V-08/V-09 詳細へ →</span>
                           </Link>
                         </div>
                       </div>
@@ -196,9 +196,9 @@ export default function M2Requirements() {
 
       {/* Action link */}
       <div className="flex justify-end">
-        <Link href="/m2/swrl-workbench">
+        <Link href="/m2/rules">
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-[12px] font-semibold hover:bg-blue-700 transition-colors cursor-pointer">
-            SWRLルール生成ワークベンチへ <ArrowRight className="w-4 h-4" />
+            V-08/V-09 詳細へ <ArrowRight className="w-4 h-4" />
           </span>
         </Link>
       </div>

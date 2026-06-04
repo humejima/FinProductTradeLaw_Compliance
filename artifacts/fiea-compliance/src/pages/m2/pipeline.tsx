@@ -487,7 +487,7 @@ export default function M2Pipeline() {
                   <NodeCard key={`swrl-${rule.id}`} id={`swrl-${rule.id}`} colorKey="swrl"
                     title={`${rule.ruleId} Body`}
                     code={rule.ruleBody}
-                    href="/m2/swrl-workbench"
+                    href="/m2/rules"
                     onRef={registerRef}
                   />
                 ))}
