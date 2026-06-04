@@ -99,6 +99,20 @@ const M2_MAIN_MENU: NavItem[] = [
       { name: "推論パス可視化",   href: "/m2/inference/path-vis" },
     ],
   },
+  {
+    id: "m2-response",
+    name: "対応・是正",
+    href: "/m2/violations",
+    icon: ClipboardList,
+    children: [
+      { name: "是正一覧",   href: "/m2/violations" },
+      { name: "アラート管理", href: "/m2/alerts" },
+      { name: "証跡管理",   href: "/m2/audit-trail" },
+      { name: "例外承認",   href: "/m2/exceptions" },
+      { name: "是正措置",   href: "/m2/corrections" },
+      { name: "案件管理",   href: "/m2/cases" },
+    ],
+  },
 ];
 
 const M2_ADMIN_MENU: NavItem[] = [
@@ -317,6 +331,11 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/ontology/management": "オント管理（M2）",
   "/m2/ontology/fibo":       "FIBOビュー（M2）",
   "/m2/ontology/graph":      "GraphDB（M2）",
+  "/m2/alerts":      "アラート管理（M2）",
+  "/m2/audit-trail": "証跡管理（M2）",
+  "/m2/exceptions":  "例外承認（M2）",
+  "/m2/corrections": "是正措置（M2）",
+  "/m2/cases":       "案件管理（M2）",
 };
 
 function isChildActive(href: string, location: string): boolean {
