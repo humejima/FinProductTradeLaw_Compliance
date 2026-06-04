@@ -133,6 +133,18 @@ const M2_ADMIN_MENU: NavItem[] = [
       { name: "推論パス可視化",   href: "/m2/inference/path-vis" },
     ],
   },
+  {
+    id: "m2-ontology",
+    name: "オントロジー（M2）",
+    href: "/m2/ontology/map",
+    icon: Layers,
+    children: [
+      { name: "マップ一覧",   href: "/m2/ontology/map" },
+      { name: "オント管理",   href: "/m2/ontology/management" },
+      { name: "FIBOビュー",   href: "/m2/ontology/fibo" },
+      { name: "GraphDB",      href: "/m2/ontology/graph" },
+    ],
+  },
 ];
 
 const MAIN_MENU: NavItem[] = [
@@ -301,6 +313,10 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/inference/detections": "検知一覧（M2）",
   "/m2/inference/xai": "XAI推論パス（M2）",
   "/m2/inference/path-vis": "推論パス可視化（M2）",
+  "/m2/ontology/map":        "オントロジー マップ一覧（M2）",
+  "/m2/ontology/management": "オント管理（M2）",
+  "/m2/ontology/fibo":       "FIBOビュー（M2）",
+  "/m2/ontology/graph":      "GraphDB（M2）",
 };
 
 function isChildActive(href: string, location: string): boolean {
