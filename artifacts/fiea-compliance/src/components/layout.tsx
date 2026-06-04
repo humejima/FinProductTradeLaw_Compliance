@@ -86,6 +86,19 @@ const M2_MAIN_MENU: NavItem[] = [
       { name: "違反一覧（V-08/V-09）", href: "/m2/violations" },
     ],
   },
+  {
+    id: "m2-inference",
+    name: "推論実行（M2）",
+    href: "/m2/inference",
+    icon: BrainCircuit,
+    children: [
+      { name: "推論コンソール",   href: "/m2/inference",             star: true },
+      { name: "推論実行管理",     href: "/m2/inference/management" },
+      { name: "検知一覧",         href: "/m2/inference/detections" },
+      { name: "XAI推論パス",      href: "/m2/inference/xai",        star: true },
+      { name: "推論パス可視化",   href: "/m2/inference/path-vis" },
+    ],
+  },
 ];
 
 const M2_ADMIN_MENU: NavItem[] = [
@@ -118,19 +131,6 @@ const M2_ADMIN_MENU: NavItem[] = [
     icon: ScanSearch,
     children: [
       { name: "第40条の2 監査", href: "/m2/audit" },
-    ],
-  },
-  {
-    id: "m2-inference",
-    name: "推論実行（M2）",
-    href: "/m2/inference",
-    icon: BrainCircuit,
-    children: [
-      { name: "推論コンソール",   href: "/m2/inference",             star: true },
-      { name: "推論実行管理",     href: "/m2/inference/management" },
-      { name: "検知一覧",         href: "/m2/inference/detections" },
-      { name: "XAI推論パス",      href: "/m2/inference/xai",        star: true },
-      { name: "推論パス可視化",   href: "/m2/inference/path-vis" },
     ],
   },
   {
