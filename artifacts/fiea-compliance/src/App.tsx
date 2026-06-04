@@ -69,7 +69,6 @@ import M2Audit from "@/pages/m2/audit";
 import M2Law from "@/pages/m2/law";
 import M2Articles from "@/pages/m2/articles";
 import M2Requirements from "@/pages/m2/requirements";
-import M2SwrlWorkbench from "@/pages/m2/swrl-workbench";
 import M2Pipeline from "@/pages/m2/pipeline";
 import M2Matrix from "@/pages/m2/matrix";
 import ManualPage from "@/pages/manual";
@@ -151,7 +150,6 @@ function Router() {
         <Route path="/m2/law" component={M2Law} />
         <Route path="/m2/articles" component={M2Articles} />
         <Route path="/m2/requirements" component={M2Requirements} />
-        <Route path="/m2/swrl-workbench" component={M2SwrlWorkbench} />
         <Route path="/m2/pipeline" component={M2Pipeline} />
         <Route path="/m2/matrix" component={M2Matrix} />
 

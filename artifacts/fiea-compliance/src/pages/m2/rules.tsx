@@ -175,8 +175,6 @@ export default function M2Rules() {
         <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-2">
           <Link href="/m2/law"><span className="hover:text-blue-600 cursor-pointer">法令ダッシュ</span></Link>
           <ChevronRight className="w-3 h-3" />
-          <Link href="/m2/swrl-workbench"><span className="hover:text-blue-600 cursor-pointer">SWRLルール生成</span></Link>
-          <ChevronRight className="w-3 h-3" />
           <span className="text-slate-600 font-semibold">V-08 / V-09 詳細</span>
         </div>
         <h1 className="text-xl font-bold text-slate-800">SWRLルール詳細（V-08 / V-09）</h1>
