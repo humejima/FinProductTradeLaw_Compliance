@@ -198,31 +198,31 @@ function NodeCard({ id, colorKey, title, sub, badge, note, code, href, onRef }: 
   return (
     <div
       ref={(el) => onRef(id, el)}
-      className={cn("rounded-xl border-2 p-3 shadow-sm hover:shadow-md transition-shadow w-full", c.bg, c.border)}
+      className={cn("rounded-lg border p-2 shadow-sm hover:shadow-md transition-shadow w-full", c.bg, c.border)}
     >
-      <div className="flex items-start justify-between gap-2 mb-1">
-        <div className="font-mono font-bold text-[10px] text-slate-400">{id}</div>
+      <div className="flex items-start justify-between gap-1 mb-0.5">
+        <div className="font-mono font-bold text-[9px] text-slate-400 truncate">{id}</div>
         {badge && (
-          <Badge variant="outline" className={cn("text-[9px] flex-shrink-0", c.badge)}>{badge}</Badge>
+          <Badge variant="outline" className={cn("text-[8px] flex-shrink-0 px-1 py-0 leading-tight", c.badge)}>{badge}</Badge>
         )}
       </div>
-      <p className={cn("text-[11px] font-semibold leading-tight mb-1", c.text)}>{title}</p>
-      {sub && <p className="text-[9px] text-slate-500 leading-snug">{sub}</p>}
+      <p className={cn("text-[10px] font-semibold leading-tight mb-0.5", c.text)}>{title}</p>
+      {sub && <p className="text-[8px] text-slate-500 leading-snug">{sub}</p>}
       {note && (
-        <div className="mt-1.5 flex items-center gap-1 px-2 py-0.5 bg-amber-50 border border-amber-200 rounded-md">
-          <PackageOpen className="w-2.5 h-2.5 text-amber-500 flex-shrink-0" />
-          <span className="text-[8px] text-amber-700 font-semibold">入力: {note}</span>
+        <div className="mt-1 flex items-center gap-1 px-1.5 py-0.5 bg-amber-50 border border-amber-200 rounded-md">
+          <PackageOpen className="w-2 h-2 text-amber-500 flex-shrink-0" />
+          <span className="text-[7.5px] text-amber-700 font-semibold">入力: {note}</span>
         </div>
       )}
       {code && (
-        <pre className="mt-2 text-[8px] font-mono text-green-300 bg-slate-800 rounded p-1.5 leading-relaxed overflow-hidden whitespace-pre-wrap line-clamp-4">
+        <pre className="mt-1 text-[7.5px] font-mono text-green-300 bg-slate-800 rounded p-1 leading-relaxed overflow-hidden whitespace-pre-wrap line-clamp-4">
           {code}
         </pre>
       )}
       {href && (
         <Link href={href}>
-          <div className="mt-1.5 flex items-center gap-1 text-[9px] text-blue-500 hover:text-blue-700 cursor-pointer">
-            <ExternalLink className="w-2.5 h-2.5" /> 詳細
+          <div className="mt-1 flex items-center gap-0.5 text-[8px] text-blue-500 hover:text-blue-700 cursor-pointer">
+            <ExternalLink className="w-2 h-2" /> 詳細
           </div>
         </Link>
       )}
