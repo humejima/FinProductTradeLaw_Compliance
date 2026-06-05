@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
@@ -7,6 +8,7 @@ import {
   Network, GitBranch, Box, ArrowRight, ArrowDown, ChevronRight,
   Globe, Lock, Clock, Cpu, HardDrive, Zap, Users, AlertTriangle,
   CheckCircle2, Info, BookOpen, BarChart2, Code2, Link2, History,
+  FileDown, Loader2,
 } from "lucide-react";
 
 const TABS = [
@@ -788,13 +790,235 @@ function SitemapOverviewSVG() {
   );
 }
 
+// ── PDF出力 ───────────────────────────────────────────────────────────────────
+
+function buildPdfHtml(): string {
+  const now = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+  const esc = (s: string) =>
+    String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  const SEV_COLOR: Record<string, string> = { high: "#ea580c", medium: "#ca8a04", critical: "#dc2626", "": "#3b82f6" };
+  const METHOD_BG: Record<string, string> = { GET: "#dcfce7", POST: "#dbeafe", PUT: "#fef9c3", DELETE: "#fee2e2" };
+  const METHOD_FG: Record<string, string> = { GET: "#166534", POST: "#1e3a8a", PUT: "#713f12", DELETE: "#7f1d1d" };
+
+  const fiboRows = FIBO_CLASSES.map((c) =>
+    `<tr><td class="mono">${esc(c.id)}</td><td class="mono b">${esc(c.name)}</td><td>${esc(c.kind)}</td><td>${esc(c.desc)}</td></tr>`
+  ).join("");
+
+  const fiboMetaRows = Object.entries(FIBO_META).map(([id, m]) =>
+    `<tr><td class="mono">${esc(id)}</td><td class="mono">${esc(m.module)}</td><td class="mono">${esc(m.neo4j)}</td><td class="mono">${esc(m.props)}</td></tr>`
+  ).join("");
+
+  const iRules = INFERENCE_RULES.filter((r) => r.kind === "I");
+  const vRules = INFERENCE_RULES.filter((r) => r.kind === "V");
+
+  const ruleRows = (rules: typeof INFERENCE_RULES) => rules.map((r) =>
+    `<tr>
+      <td class="mono b" style="color:${r.kind === "I" ? "#1d4ed8" : "#dc2626"}">${esc(r.id)}</td>
+      <td>${esc(r.title)}</td>
+      <td style="color:${SEV_COLOR[r.severity] ?? "#64748b"};font-weight:700">${r.severity ? r.severity.toUpperCase() : "推論"}</td>
+      <td>${esc(r.cond)}</td>
+      <td class="mono small">${esc(r.article)}</td>
+    </tr>`
+  ).join("");
+
+  const apiRows = API_ENDPOINTS.map((e) =>
+    `<tr>
+      <td><span class="method" style="background:${METHOD_BG[e.method]};color:${METHOD_FG[e.method]}">${esc(e.method)}</span></td>
+      <td class="mono small">${esc(e.path)}</td>
+      <td>${esc(e.desc)}</td>
+      <td class="small">${esc(e.tag)}</td>
+    </tr>`
+  ).join("");
+
+  const screenRows = SCREENS.map((s) =>
+    `<tr>
+      <td class="mono small">${esc(s.no)}</td>
+      <td class="mono small">${esc(s.path)}</td>
+      <td class="b small">${esc(s.title)}</td>
+      <td class="small">${esc(s.cat)}</td>
+      <td class="small">${esc(s.desc)}</td>
+    </tr>`
+  ).join("");
+
+  const nonfunc = [
+    { cat: "性能", items: ["SWRL推論（全件）：30秒以内", "APIレスポンス（P99）：500ms以内", "同時接続：50ユーザー"] },
+    { cat: "可用性", items: ["稼働率：99.5%（計画停止を除く）", "バックアップ：日次フルバックアップ", "復旧目標（RTO）：4時間以内"] },
+    { cat: "セキュリティ", items: ["認証：セッション認証 + CSRF保護", "通信：TLS 1.3必須", "監査ログ：全操作記録・改ざん防止"] },
+    { cat: "法令準拠", items: ["金商法第40条（適合性原則）対応", "内閣府令117条（高齢顧客プロトコル）対応", "金商法第37〜38条（説明義務・不招請勧誘禁止）対応"] },
+    { cat: "拡張性", items: ["FIBOクラス追加：Neo4j + OpenAPI spec変更のみ", "SWRLルール追加：管理コンソールから動的追加可能", "M規制カテゴリ拡張：M5〜M8対応準備済み"] },
+    { cat: "データ保全", items: ["Neo4j：ACIDトランザクション保証", "PostgreSQL：バージョン管理・論理削除", "証跡データ：5年保存要件準拠"] },
+  ];
+
+  const nonfuncHtml = nonfunc.map((n) => `
+    <div style="margin-bottom:10px">
+      <div style="font-weight:700;font-size:10pt;color:#1e293b;border-left:3px solid #3b82f6;padding-left:8px;margin-bottom:4px">${esc(n.cat)}</div>
+      <ul style="margin:0;padding-left:18px">
+        ${n.items.map((i) => `<li style="font-size:9pt;color:#334155;margin-bottom:2px">${esc(i)}</li>`).join("")}
+      </ul>
+    </div>`).join("");
+
+  const changelog = [
+    { ver: "v1.1", date: "2026-06-05", items: ["M3 広告規制（第37・38条）SWRLルール 17件追加", "M4 利益相反管理（第36条の2・第40条）SWRLルール 17件追加", "商品リスクプロファイル 6軸スコア設定UI", "FIBOオントロジー 商品リスクノード追加（:ProductRiskProfile）"] },
+    { ver: "v1.0", date: "2026-06-01", items: ["FIBOオントロジー 14クラス設計・Neo4j同期", "SWRLルール I-07 + V-10 = 17件定義", "勧誘記録取込・SWRL推論エンジン・違反検知フロー", "XAI推論パス（TRUE/FALSE/SKIP 条件明細）", "是正措置・例外承認・証跡管理フロー", "38画面 / 10カテゴリ UI実装"] },
+  ];
+
+  const changelogHtml = changelog.map((c) => `
+    <div style="margin-bottom:14px;border:1px solid #e2e8f0;border-radius:6px;overflow:hidden">
+      <div style="background:#f8fafc;padding:6px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e2e8f0">
+        <span style="font-family:monospace;font-weight:900;color:#1d4ed8;font-size:10pt">${esc(c.ver)}</span>
+        <span style="font-size:9pt;color:#64748b;font-family:monospace">${esc(c.date)}</span>
+      </div>
+      <ul style="margin:0;padding:10px 12px 10px 28px">
+        ${c.items.map((i) => `<li style="font-size:9pt;color:#334155;margin-bottom:2px">${esc(i)}</li>`).join("")}
+      </ul>
+    </div>`).join("");
+
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<title>基本設計書 v1.1 — 金商法ナレッジDB</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif; font-size:10pt; color:#1e293b; background:#fff; }
+  h2  { font-size:13pt; font-weight:800; color:#1e293b; border-left:4px solid #1d4ed8; padding-left:10px; margin:28px 0 12px; }
+  h3  { font-size:11pt; font-weight:700; color:#334155; margin:16px 0 6px; }
+  table { width:100%; border-collapse:collapse; margin-bottom:14px; font-size:9pt; }
+  th { background:#f1f5f9; color:#475569; font-weight:700; padding:6px 8px; border:1px solid #e2e8f0; text-align:left; font-size:8.5pt; }
+  td { padding:5px 8px; border:1px solid #e2e8f0; vertical-align:top; line-height:1.4; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  .mono  { font-family:"Courier New",monospace; }
+  .b     { font-weight:700; }
+  .small { font-size:8.5pt; }
+  .method { display:inline-block; font-family:monospace; font-size:8pt; font-weight:700; padding:1px 6px; border-radius:3px; }
+  .cover { padding:60px 50px 40px; border-bottom:3px solid #1d4ed8; margin-bottom:32px; }
+  .cover-badge { display:inline-block; background:#dbeafe; color:#1d4ed8; font-size:8pt; font-weight:700; padding:3px 10px; border-radius:20px; letter-spacing:.05em; margin-bottom:14px; }
+  .cover-title { font-size:22pt; font-weight:900; color:#1e293b; line-height:1.25; margin-bottom:8px; }
+  .cover-sub   { font-size:11pt; color:#475569; margin-bottom:24px; }
+  .cover-meta  { font-size:9pt; color:#64748b; display:flex; gap:24px; flex-wrap:wrap; }
+  .cover-meta span b { color:#334155; }
+  .kv-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .kv { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; }
+  .kv-label { font-size:8pt; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+  .kv-val   { font-size:10pt; color:#1e293b; font-weight:600; }
+  @page { size:A4; margin:15mm 12mm; }
+  @media print { h2 { page-break-after:avoid; } table { page-break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="cover-badge">金融商品取引法コンプライアンス ナレッジDB</div>
+  <div class="cover-title">基本設計書 v1.1</div>
+  <div class="cover-sub">FIBO × SWRL コンプライアンスプラットフォーム — システム基本設計書</div>
+  <div class="cover-meta">
+    <span><b>出力日時：</b>${esc(now)}</span>
+    <span><b>バージョン：</b>v1.1</span>
+    <span><b>作成日：</b>2026年6月</span>
+    <span><b>対象法令：</b>金融商品取引法 第37〜40条・第36条の2・内閣府令117条</span>
+  </div>
+</div>
+
+<h2>1. システム概要</h2>
+<div style="background:#eff6ff;border-left:4px solid #3b82f6;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:16px;font-size:10pt;color:#1e3a8a;line-height:1.6">
+金融商品取引法（FIEA）第40条「適合性原則」をはじめとする法令要件をFIBOオントロジーとSWRL推論ルールとして形式化し、勧誘記録の自動コンプライアンス審査・違反検知・証跡管理を行うナレッジベース型コンプライアンス支援システム。
+</div>
+<div class="kv-grid">
+  <div class="kv"><div class="kv-label">対象法令</div><div class="kv-val">金融商品取引法（FIEA）<br/><span style="font-size:9pt;color:#475569">内閣府令117条、金商法第37〜40条、第40条の2</span></div></div>
+  <div class="kv"><div class="kv-label">主要技術</div><div class="kv-val">React 18 + Vite / Express 5<br/><span style="font-size:9pt;color:#475569">Neo4j (FIBO) + PostgreSQL / SWRL推論エンジン</span></div></div>
+  <div class="kv"><div class="kv-label">オントロジー</div><div class="kv-val">FIBO 国際金融オントロジー<br/><span style="font-size:9pt;color:#475569">+ FSA拡張クラス 14クラス / 103ノード / 145リレーション</span></div></div>
+  <div class="kv"><div class="kv-label">推論ルール</div><div class="kv-val">I-ルール 7件（推論生成）<br/><span style="font-size:9pt;color:#475569">V-ルール 10件（違反検知）/ Total 17 SWRLルール</span></div></div>
+</div>
+
+<h2>2. システム構成（技術スタック）</h2>
+<table>
+  <thead><tr><th>レイヤー</th><th>コンポーネント</th><th>技術</th><th>役割</th></tr></thead>
+  <tbody>
+    <tr><td>フロントエンド</td><td>Web UI</td><td class="mono">React 18 + Vite + Tailwind CSS + shadcn/ui</td><td>コンプライアンスダッシュボード・推論コンソール</td></tr>
+    <tr><td>APIゲートウェイ</td><td>REST API</td><td class="mono">Express 5 + Zod バリデーション</td><td>全機能のHTTP APIエンドポイント</td></tr>
+    <tr><td>推論エンジン</td><td>SWRL Engine</td><td class="mono">Pellet OWL Reasoner（互換）</td><td>I/V-Rule発火・適合性違反検知</td></tr>
+    <tr><td>ナレッジDB</td><td>グラフDB</td><td class="mono">Neo4j (FIBO オントロジー)</td><td>103ノード・145リレーション・SPARQL/Cypher</td></tr>
+    <tr><td>リレーショナルDB</td><td>RDBMS</td><td class="mono">PostgreSQL + Drizzle ORM</td><td>勧誘記録・違反記録・操作ログ</td></tr>
+    <tr><td>型定義</td><td>API契約</td><td class="mono">OpenAPI 3.1 + Orval自動生成</td><td>フロント/バック型安全連携</td></tr>
+  </tbody>
+</table>
+
+<h2>3. データモデル（FIBOクラス一覧）</h2>
+<table>
+  <thead><tr><th>ID</th><th>クラス名</th><th>種別</th><th>説明</th></tr></thead>
+  <tbody>${fiboRows}</tbody>
+</table>
+<h3>Neo4j ノードプロパティ対応表</h3>
+<table>
+  <thead><tr><th>クラスID</th><th>FIBOモジュール</th><th>Neo4jラベル</th><th>主要プロパティ</th></tr></thead>
+  <tbody>${fiboMetaRows}</tbody>
+</table>
+
+<h2>4. 推論エンジン（SWRLルール一覧）</h2>
+<h3>I-Rules — 中間推論ルール（${iRules.length}件）</h3>
+<table>
+  <thead><tr><th>ルールID</th><th>名称</th><th>種別</th><th>条件</th><th>根拠条文</th></tr></thead>
+  <tbody>${ruleRows(iRules)}</tbody>
+</table>
+<h3>V-Rules — 違反検出ルール（${vRules.length}件）</h3>
+<table>
+  <thead><tr><th>ルールID</th><th>名称</th><th>深刻度</th><th>検出条件</th><th>根拠条文</th></tr></thead>
+  <tbody>${ruleRows(vRules)}</tbody>
+</table>
+
+<h2>5. API設計（エンドポイント一覧）</h2>
+<table>
+  <thead><tr><th>メソッド</th><th>パス</th><th>説明</th><th>タグ</th></tr></thead>
+  <tbody>${apiRows}</tbody>
+</table>
+
+<h2>6. 画面一覧（全${SCREENS.length}画面）</h2>
+<table>
+  <thead><tr><th>No</th><th>パス</th><th>画面名</th><th>カテゴリ</th><th>概要</th></tr></thead>
+  <tbody>${screenRows}</tbody>
+</table>
+
+<h2>7. 非機能要件</h2>
+${nonfuncHtml}
+
+<h2>8. 変更履歴</h2>
+${changelogHtml}
+
+<div style="text-align:center;padding:24px 0 8px;font-size:9pt;color:#94a3b8;border-top:1px solid #e2e8f0;margin-top:32px">
+  金商法ナレッジDB 基本設計書 v1.1 — FIBO × SWRL Console | 金融商品取引法第40条（適合性原則）対応システム | FSA準拠 | 機密文書<br/>
+  出力日時：${esc(now)}
+</div>
+</body>
+</html>`;
+}
+
+function exportPdf(setExporting: (v: boolean) => void) {
+  setExporting(true);
+  const html = buildPdfHtml();
+  const win = window.open("", "_blank", "width=1000,height=800");
+  if (!win) {
+    alert("ポップアップがブロックされています。ブラウザのポップアップ許可を確認してください。");
+    setExporting(false);
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.addEventListener("load", () => {
+    setTimeout(() => { win.print(); setExporting(false); }, 500);
+  });
+  setTimeout(() => setExporting(false), 5000);
+}
+
+// ── メインコンポーネント ───────────────────────────────────────────────────────
+
 export default function DesignPage() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [exporting, setExporting] = useState(false);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1">
             <h1 className="text-3xl font-bold tracking-tight text-foreground">基本設計書</h1>
@@ -804,9 +1028,21 @@ export default function DesignPage() {
             金商法ナレッジDB — システム基本設計 / FIBO × SWRL コンプライアンスプラットフォーム
           </p>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-          <Info className="w-3.5 h-3.5" />
-          <span>作成日: 2026年6月</span>
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <Info className="w-3.5 h-3.5" />
+            <span>作成日: 2026年6月</span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2 text-xs border-slate-300 hover:bg-slate-50"
+            disabled={exporting}
+            onClick={() => exportPdf(setExporting)}
+          >
+            {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
+            {exporting ? "準備中..." : "PDF出力"}
+          </Button>
         </div>
       </div>
 
