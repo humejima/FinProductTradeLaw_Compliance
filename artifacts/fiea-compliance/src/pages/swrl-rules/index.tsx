@@ -509,20 +509,32 @@ export default function SwrlRules() {
               <span className="text-[9px] font-semibold text-blue-400 uppercase tracking-wider">Head — THEN 結論</span>
             </div>
             {/* section: Head */}
-            {parseCodeLines(rule.ruleBody ?? "", rule.ruleHead ?? "").head.map((line, i) => (
-              <div
-                key={i}
-                className="grid border-b border-slate-100 last:border-0 bg-blue-50/40"
-                style={{ gridTemplateColumns: "2fr 3fr" }}
-              >
-                <div className="px-3 py-0.5 font-mono text-[10px] text-blue-800 border-l-2 border-blue-400 leading-tight break-all">
-                  {line.raw}
+            {parseCodeLines(rule.ruleBody ?? "", rule.ruleHead ?? "").head.map((line, i) => {
+              const isViolationCode = line.raw.includes("violationCode");
+              return (
+                <div
+                  key={i}
+                  className={cn(
+                    "grid border-b border-slate-100 last:border-0",
+                    isViolationCode ? "bg-red-50/40" : "bg-blue-50/40"
+                  )}
+                  style={{ gridTemplateColumns: "2fr 3fr" }}
+                >
+                  <div className={cn(
+                    "px-3 py-0.5 font-mono text-[10px] border-l-2 leading-tight break-all",
+                    isViolationCode ? "text-red-600 border-red-400 font-semibold" : "text-blue-800 border-blue-400"
+                  )}>
+                    {line.raw}
+                  </div>
+                  <div className={cn(
+                    "px-3 py-0.5 text-[10px] font-medium border-l border-slate-200 leading-tight",
+                    isViolationCode ? "text-red-600" : "text-blue-700"
+                  )}>
+                    {line.jp || <span className="text-slate-300 italic">—</span>}
+                  </div>
                 </div>
-                <div className="px-3 py-0.5 text-[10px] text-blue-700 font-medium border-l border-slate-200 leading-tight">
-                  {line.jp || <span className="text-slate-300 italic">—</span>}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </CardContent>
