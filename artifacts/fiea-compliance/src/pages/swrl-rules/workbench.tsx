@@ -986,8 +986,15 @@ export default function SwrlWorkbench() {
               <>
                 {/* SWRL body */}
                 <div className="bg-slate-900 rounded-lg p-3 overflow-x-auto">
-                  <pre className="text-[11px] font-mono text-slate-100 leading-relaxed whitespace-pre-wrap break-all">
-                    {rule.swrlBody}
+                  <pre className="text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all">
+                    {rule.swrlBody.split("\n").map((line, i) => (
+                      <span
+                        key={i}
+                        className={line.includes("→") ? "text-red-400" : "text-slate-100"}
+                      >
+                        {line}{"\n"}
+                      </span>
+                    ))}
                   </pre>
                 </div>
 
