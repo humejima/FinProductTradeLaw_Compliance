@@ -477,23 +477,32 @@ export default function SwrlRules() {
             <div className="px-4 pt-2 pb-0.5 text-[9px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-100">
               # Body — IF 条件
             </div>
-            {parseCodeLines(rule.ruleBody ?? "", rule.ruleHead ?? "").body.map((line, i) => (
-              <div
-                key={i}
-                className={cn(
-                  "grid border-b border-slate-100 last:border-0",
-                  i % 2 === 0 ? "bg-slate-50" : "bg-white",
-                )}
-                style={{ gridTemplateColumns: "2fr 3fr" }}
-              >
-                <div className="px-3 py-0.5 font-mono text-[10px] text-emerald-800 border-l-2 border-emerald-300 leading-tight break-all">
-                  {line.raw}
+            {parseCodeLines(rule.ruleBody ?? "", rule.ruleHead ?? "").body.map((line, i) => {
+              const isHead = line.raw.trimStart().startsWith("->");
+              return (
+                <div
+                  key={i}
+                  className={cn(
+                    "grid border-b border-slate-100 last:border-0",
+                    isHead ? "bg-red-50/40" : i % 2 === 0 ? "bg-slate-50" : "bg-white",
+                  )}
+                  style={{ gridTemplateColumns: "2fr 3fr" }}
+                >
+                  <div className={cn(
+                    "px-3 py-0.5 font-mono text-[10px] border-l-2 leading-tight break-all",
+                    isHead ? "text-red-600 border-red-400 font-semibold" : "text-emerald-800 border-emerald-300"
+                  )}>
+                    {line.raw}
+                  </div>
+                  <div className={cn(
+                    "px-3 py-0.5 text-[10px] border-l border-slate-200 leading-tight",
+                    isHead ? "text-red-600 font-medium" : "text-slate-600"
+                  )}>
+                    {line.jp || <span className="text-slate-300 italic">—</span>}
+                  </div>
                 </div>
-                <div className="px-3 py-0.5 text-[10px] text-slate-600 border-l border-slate-200 leading-tight">
-                  {line.jp || <span className="text-slate-300 italic">—</span>}
-                </div>
-              </div>
-            ))}
+              );
+            })}
             {/* arrow separator */}
             <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 border-y border-blue-100">
               <span className="text-blue-600 font-bold text-xs font-mono">→</span>
