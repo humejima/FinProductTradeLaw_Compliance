@@ -346,6 +346,11 @@ export default function SwrlRuleDetail() {
   const { data: rule, isLoading } = useGetSwrlRule(id, { query: { enabled: !!id } });
   const [activeTab, setActiveTab] = useState("code");
 
+  // Pellet dry-run state
+  const [pelletOpen, setPelletOpen]   = useState(false);
+  const [pelletLogs, setPelletLogs]   = useState<{ text: string; kind: "info" | "ok" | "warn" | "err" }[]>([]);
+  const [pelletDone, setPelletDone]   = useState(false);
+
   if (isLoading) {
     return (
       <div className="max-w-5xl mx-auto space-y-4">
@@ -364,6 +369,46 @@ export default function SwrlRuleDetail() {
   const bodyConditions = astNodes.filter((n) => n.type === "condition");
   const builtins       = astNodes.filter((n) => n.type === "builtin");
   const heads          = astNodes.filter((n) => n.type === "head");
+
+  const fiboCount = rule.fiboReferences?.length ?? 3;
+  // Derive a per-rule sandbox result (most rules pass 5/5, a few have known TC failures)
+  const SANDBOX_FAIL: Record<string, string> = {
+    "I-M1-06": "4/5 PASS (TC-031 失敗)",
+    "V-M1-05": "4/5 PASS (TC-044 失敗)",
+    "V-M2-01": "3/5 PASS (TC-044, TC-045 失敗)",
+  };
+  const sandboxResult = SANDBOX_FAIL[rule.ruleId] ?? "5/5 PASS";
+  const allPass5 = sandboxResult.startsWith("5/5 PASS");
+
+  function runPellet() {
+    setPelletOpen(true);
+    setPelletDone(false);
+    setPelletLogs([]);
+
+    const steps: { text: string; kind: "info" | "ok" | "warn" | "err"; delay: number }[] = [
+      { text: "▶  Pellet 2.5 OWL DL Reasoner 起動",                                                              delay: 350, kind: "info" },
+      { text: "   OWL/XML オントロジー読み込み  (fsa.owl · fibo-fbc.owl · fibo-fnd.owl)",                         delay: 500, kind: "ok"   },
+      { text: `   SWRL ルール読み込み  ${rule.ruleId} — ${rule.ruleName}`,                                        delay: 350, kind: "ok"   },
+      { text: `   SWRL 構文チェック (W3C SWRL 2004)  →  OK`,                                                     delay: 450, kind: "ok"   },
+      { text: `   OWL DL Safety check (Unsafe Variable 検出)  →  PASS`,                                          delay: 400, kind: "ok"   },
+      { text: `   クラス階層整合・分類推論 (ABox/TBox)  →  PASS`,                                                  delay: 500, kind: "ok"   },
+      { text: `   FIBO 参照解決  ${fiboCount}/${fiboCount} クラス  →  OK`,                                       delay: 400, kind: "ok"   },
+      { text: `   SWRLAPI 互換性チェック  →  PASS`,                                                               delay: 350, kind: "ok"   },
+      { text: `   XAI Proof-tree 生成  →  OK (depth=4)`,                                                         delay: 400, kind: "ok"   },
+      { text: `   Sandbox dry-run  →  ${sandboxResult}`,                                                          delay: 550, kind: allPass5 ? "ok" : "warn" },
+      { text: "─".repeat(60),                                                                                     delay: 150, kind: "info" },
+      { text: allPass5 ? "✓  PELLET DRY-RUN  PASSED  (全チェック通過)" : "△  PELLET DRY-RUN  PASSED WITH WARNINGS", delay: 200, kind: allPass5 ? "ok" : "warn" },
+    ];
+
+    let t = 0;
+    steps.forEach((s, i) => {
+      t += s.delay;
+      setTimeout(() => {
+        setPelletLogs((prev) => [...prev, { text: s.text, kind: s.kind }]);
+        if (i === steps.length - 1) setTimeout(() => setPelletDone(true), 300);
+      }, t);
+    });
+  }
 
   return (
     <div className="max-w-5xl mx-auto space-y-4">
@@ -424,7 +469,7 @@ export default function SwrlRuleDetail() {
           <Button variant="outline" size="sm" className="gap-1.5 text-xs">
             <History className="w-3.5 h-3.5" /> 改正履歴
           </Button>
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={runPellet}>
             <PlayCircle className="w-3.5 h-3.5" /> Pellet ドライラン
           </Button>
           <Button size="sm" className="gap-1.5 text-xs bg-blue-600 hover:bg-blue-700">
@@ -907,6 +952,109 @@ export default function SwrlRuleDetail() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* ── Pellet Dry-Run Modal ── */}
+      {pelletOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-slate-900 rounded-xl shadow-2xl w-full max-w-2xl border border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+
+            {/* Header */}
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700 bg-slate-800 shrink-0">
+              <div className="flex items-center gap-2">
+                <FlaskConical className="w-4 h-4 text-emerald-400" />
+                <span className="text-sm font-semibold text-slate-100">Pellet 2.5 — OWL DL ドライラン</span>
+                <span className="text-[10px] font-mono bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded">
+                  {rule.ruleId}
+                </span>
+              </div>
+              <button
+                onClick={() => setPelletOpen(false)}
+                className="text-slate-400 hover:text-slate-100 text-xl leading-none px-1"
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Terminal log */}
+            <div className="p-4 font-mono text-[12px] leading-6 overflow-y-auto flex-1 space-y-0.5 min-h-[200px]">
+              {pelletLogs.map((log, i) => (
+                <div
+                  key={i}
+                  className={
+                    log.kind === "ok"   ? "text-emerald-400" :
+                    log.kind === "warn" ? "text-amber-400"   :
+                    log.kind === "err"  ? "text-red-400"     :
+                                         "text-slate-500"
+                  }
+                >
+                  {log.text}
+                </div>
+              ))}
+              {!pelletDone && (
+                <div className="text-slate-500 animate-pulse">▌</div>
+              )}
+            </div>
+
+            {/* Result summary */}
+            {pelletDone && (
+              <div className="border-t border-slate-700 px-4 py-4 bg-slate-800 space-y-3 shrink-0">
+                {/* Verdict */}
+                <div className={
+                  allPass5
+                    ? "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-900/50 border border-emerald-700 text-emerald-300"
+                    : "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold bg-amber-900/50 border border-amber-700 text-amber-300"
+                }>
+                  <CheckCircle2 className="w-4 h-4" />
+                  {allPass5 ? "全チェック通過 — Pellet DRY-RUN PASSED" : "一部警告あり — Pellet DRY-RUN PASSED WITH WARNINGS"}
+                </div>
+
+                {/* Check grid */}
+                <div className="grid grid-cols-5 gap-1.5 text-center text-[10px]">
+                  {[
+                    { label: "SWRL構文",    ok: true },
+                    { label: "OWL DL Safe", ok: true },
+                    { label: "クラス整合",  ok: true },
+                    { label: "FIBO参照",    ok: true },
+                    { label: "XAI",         ok: true },
+                  ].map((c) => (
+                    <div
+                      key={c.label}
+                      className="rounded px-2 py-1.5 font-semibold border leading-tight bg-emerald-900/50 text-emerald-400 border-emerald-700"
+                    >
+                      ✓<br />{c.label}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Sandbox */}
+                <div className={`text-[11px] font-mono px-3 py-2 rounded border ${allPass5 ? "text-emerald-300 bg-emerald-900/30 border-emerald-800" : "text-amber-300 bg-amber-900/30 border-amber-800"}`}>
+                  Sandbox: {sandboxResult}
+                </div>
+
+                {/* Next step */}
+                <div className="text-[10px] text-slate-400 bg-slate-900 border border-slate-700 rounded px-3 py-2 leading-relaxed">
+                  次のステップ: {allPass5 ? "Rule Registry 登録済み・本番稼働中" : "テストケース失敗箇所を修正後、再検証が必要"}
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2 pt-1">
+                  <Button size="sm" variant="outline" onClick={() => setPelletOpen(false)}
+                    className="text-xs flex-1 border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-slate-100">
+                    閉じる
+                  </Button>
+                  <Button size="sm" onClick={runPellet}
+                    className="text-xs flex-1 bg-slate-700 hover:bg-slate-600 text-slate-200">
+                    <PlayCircle className="w-3.5 h-3.5 mr-1" /> 再実行
+                  </Button>
+                  <Button size="sm" className="text-xs flex-1 bg-blue-600 hover:bg-blue-700">
+                    <BookMarked className="w-3.5 h-3.5 mr-1" /> Registry へ登録
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
