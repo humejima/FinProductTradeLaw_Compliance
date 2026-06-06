@@ -24,6 +24,7 @@ import PathVisPage from "@/pages/inference/path-vis";
 import Violations from "@/pages/violations";
 import ViolationDetail from "@/pages/violations/[id]";
 import AuditTrail from "@/pages/violations/audit-trail";
+import DecisionFlow from "@/pages/violations/decision-flow";
 import ExceptionApproval from "@/pages/violations/exceptions";
 import Corrections from "@/pages/violations/corrections";
 import CaseManagement from "@/pages/violations/cases";
@@ -171,6 +172,7 @@ function Router() {
         {/* L1-D Response */}
         <Route path="/violations" component={Violations} />
         <Route path="/violations/audit-trail" component={AuditTrail} />
+        <Route path="/violations/decision-flow" component={DecisionFlow} />
         <Route path="/violations/exceptions" component={ExceptionApproval} />
         <Route path="/violations/corrections" component={Corrections} />
         <Route path="/violations/cases" component={CaseManagement} />
