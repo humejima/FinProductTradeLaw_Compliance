@@ -237,11 +237,11 @@ export default function DecisionFlowPage() {
                     )}
                   </div>
 
-                  {/* 中央：ダイアモンド型判定ノード */}
+                  {/* 中央：判定ノード（横書き） */}
                   <div className="flex-1 flex justify-center px-2">
                     <div
                       className={cn(
-                        "relative border-2 rounded-md px-4 py-2.5 text-xs font-medium text-center transition-all",
+                        "flex items-center gap-2 border-2 rounded-md px-4 py-2 text-xs font-medium whitespace-nowrap transition-all",
                         isTriggered
                           ? `${s.light} ${s.border} ring-2 ${s.ring} ${s.text}`
                           : isPassed
@@ -250,8 +250,8 @@ export default function DecisionFlowPage() {
                           ? "bg-slate-50 border-slate-200 text-slate-400"
                           : "bg-white border-slate-300 text-slate-600"
                       )}
-                      style={{ clipPath: "polygon(12px 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0% 50%)" }}
                     >
+                      <span className="text-slate-400 text-[10px] shrink-0">◇</span>
                       <span className={cn(isSkipped && "opacity-50")}>
                         {step.question}
                       </span>
