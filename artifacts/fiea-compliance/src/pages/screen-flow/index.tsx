@@ -2,11 +2,12 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { id: "sitemap", label: "Ch.1 サイトマップ" },
-  { id: "mapping", label: "Ch.2 8領域マッピング" },
+  { id: "sitemap",  label: "Ch.1 サイトマップ" },
+  { id: "mapping",  label: "Ch.2 8領域マッピング" },
   { id: "pipeline", label: "Ch.3 SWRL自動生成" },
-  { id: "detail", label: "Ch.4 規制詳細 M1–M8" },
-  { id: "mockup", label: "Ch.5 UIモックアップ" },
+  { id: "detail",   label: "Ch.4 規制詳細 M1–M8" },
+  { id: "mockup",   label: "Ch.5 UIモックアップ" },
+  { id: "decision", label: "Ch.6 デシジョンフロー" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -1196,6 +1197,185 @@ function MockupTab() {
   );
 }
 
+// ── Chapter 6: Decision Flow ────────────────────────────────────────────────
+const DECISION_FLOWS = [
+  {
+    id: "explanation",
+    title: '金商法「説明義務」SWRLモデル',
+    subtitle: "一般向けフロー",
+    tag: "第37条の3",
+    tagColor: "bg-sky-100 text-sky-700 border-sky-200",
+    summary: "説明義務を中心に、適合性チェックを前段に統合。勧誘可否 → 契約前説明・書面交付 → 説明記録確認 → 顧客別十分性 → 適合判定の順に評価する。",
+    points: ["事前に必要情報を出す", "説明した証跡を残す", "相手に合わせて説明を深くする"],
+    violations: [
+      { id: "V-01", label: "勧誘停止",     color: "bg-red-600" },
+      { id: "V-02", label: "上席承認",     color: "bg-red-500" },
+      { id: "V-03", label: "再確認",       color: "bg-red-400" },
+      { id: "V-04", label: "高齢者確認",   color: "bg-red-400" },
+      { id: "V-05", label: "即時エスカレーション", color: "bg-red-600" },
+      { id: "V-06", label: "不適合",       color: "bg-red-500" },
+      { id: "V-07", label: "再確認",       color: "bg-red-400" },
+      { id: "V-08", label: "説明記録欠如", color: "bg-red-600" },
+      { id: "V-09", label: "要説明強化",   color: "bg-orange-500" },
+    ],
+    imgSrc: "/flow-explanation.jpeg",
+    imgAlt: "説明義務SWRLモデルフロー図",
+  },
+  {
+    id: "advertising",
+    title: '金商法「広告規制」SWRLモデル',
+    subtitle: "一般向けフロー",
+    tag: "第37条",
+    tagColor: "bg-violet-100 text-violet-700 border-violet-200",
+    summary: "広告かどうか → 審査 → 表示内容 → 実績表示 → 判定。社内審査・禁止表現・手数料/リスク表示・過去実績・電子広告の見やすさを段階的にチェックする。",
+    points: ["広告・広告類似行為は「多数の者に対して同様の内容を行う情報の提供」を指す", "手数料・元本損失・リスク原因と理由・顧客の不利益となる重要事項の表示が必要", "違反（赤）は掲載停止・差戻しの対象。記録保存し説明可能性を確保する"],
+    violations: [
+      { id: "V-A01", label: "未承認公開・掲載停止", color: "bg-red-600" },
+      { id: "V-A02/A11", label: "誤認・保証的表現違反", color: "bg-red-600" },
+      { id: "V-A03/A08", label: "手数料表示不足・不一致", color: "bg-red-500" },
+      { id: "V-A04/A07", label: "リスク表示不足",   color: "bg-red-500" },
+      { id: "V-A05", label: "免責文言を追記",       color: "bg-orange-400" },
+      { id: "V-A09", label: "再審査（軽微修正）",   color: "bg-orange-500" },
+      { id: "V-A10", label: "表示形式を修正",       color: "bg-orange-400" },
+      { id: "V-A12", label: "選択的表示を修正",     color: "bg-orange-400" },
+    ],
+    imgSrc: "/flow-advertising.jpeg",
+    imgAlt: "広告規制SWRLモデルフロー図",
+  },
+  {
+    id: "conflict",
+    title: '金商法「利益相反管理」SWRLモデル',
+    subtitle: "一般向けフロー",
+    tag: "第36条の2",
+    tagColor: "bg-amber-100 text-amber-700 border-amber-200",
+    summary: "識別 → 防止・軽減 → 開示・同意 → 判定。利益相反の可能性確認から始まり、情報遮断・ディーリングデスク分離・顧客開示・同意取得・誠実義務遵守を段階的に評価する。",
+    points: ["利益相反なしと判断できれば通常管理で継続可", "インサイダー情報アクセスがある場合は情報遮断措置が必要", "体制不備（V-C07管理規程・V-C10記録保存）は別途対応"],
+    violations: [
+      { id: "V-C01", label: "未識別",           color: "bg-red-600" },
+      { id: "V-C02", label: "情報遮断措置なし", color: "bg-red-600" },
+      { id: "V-C03", label: "未開示",           color: "bg-red-600" },
+      { id: "V-C04", label: "同意未取得",       color: "bg-red-600" },
+      { id: "V-C05/C08/C12", label: "誠実義務違反・不当配分", color: "bg-red-600" },
+      { id: "V-C06", label: "チャイニーズウォール違反", color: "bg-red-500" },
+      { id: "V-C09", label: "部門分離未実施",   color: "bg-red-500" },
+      { id: "V-C11", label: "形式的開示のみ",   color: "bg-orange-500" },
+    ],
+    imgSrc: "/flow-conflict.jpeg",
+    imgAlt: "利益相反管理SWRLモデルフロー図",
+  },
+];
+
+function DecisionFlowTab() {
+  const [selected, setSelected] = useState<string>("explanation");
+  const flow = DECISION_FLOWS.find((f) => f.id === selected)!;
+
+  return (
+    <div className="space-y-4">
+      {/* タブ選択 */}
+      <div className="flex gap-2 flex-wrap">
+        {DECISION_FLOWS.map((f) => (
+          <button
+            key={f.id}
+            onClick={() => setSelected(f.id)}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs font-semibold border transition-all",
+              selected === f.id
+                ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                : "bg-white text-slate-600 border-slate-200 hover:border-blue-300 hover:text-blue-600"
+            )}
+          >
+            {f.title.replace(/^金商法/, "").replace(/SWRLモデル$/, "").trim()}
+          </button>
+        ))}
+      </div>
+
+      {/* メインコンテンツ：画像 + サマリー */}
+      <div className="grid grid-cols-[auto_1fr] gap-5 items-start">
+
+        {/* フロー図画像 */}
+        <div className="rounded-xl border border-slate-200 shadow-sm overflow-hidden bg-white">
+          <img
+            src={flow.imgSrc}
+            alt={flow.imgAlt}
+            className="block"
+            style={{ maxHeight: "780px", width: "auto" }}
+          />
+        </div>
+
+        {/* 右パネル：タイトル・サマリー・違反コード一覧 */}
+        <div className="space-y-4 min-w-0">
+          {/* タイトル */}
+          <div className="bg-slate-900 text-white rounded-xl p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-2 mb-1">
+              <h2 className="text-base font-bold leading-snug">{flow.title}</h2>
+              <span className={cn("shrink-0 text-[10px] font-bold border rounded px-2 py-0.5", flow.tagColor)}>
+                {flow.tag}
+              </span>
+            </div>
+            <div className="text-slate-400 text-xs">{flow.subtitle}</div>
+          </div>
+
+          {/* フロー概要 */}
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <div className="text-[11px] font-bold text-blue-700 uppercase tracking-wide mb-2">フロー概要</div>
+            <p className="text-xs text-slate-700 leading-relaxed">{flow.summary}</p>
+          </div>
+
+          {/* 検出する違反コード */}
+          <div className="bg-white border border-slate-200 rounded-xl p-4">
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-3">
+              検出する違反コード（{flow.violations.length}件）
+            </div>
+            <div className="space-y-1.5">
+              {flow.violations.map((v) => (
+                <div key={v.id} className="flex items-center gap-2">
+                  <div className={cn("shrink-0 text-white text-[9px] font-bold font-mono px-1.5 py-0.5 rounded", v.color)}>
+                    {v.id}
+                  </div>
+                  <span className="text-xs text-slate-600">{v.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ポイント */}
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wide mb-2">一般向けのポイント</div>
+            <ul className="space-y-1.5">
+              {flow.points.map((p, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-slate-700">
+                  <span className="shrink-0 w-4 h-4 rounded-full bg-amber-400 text-white text-[9px] font-bold flex items-center justify-center mt-0.5">
+                    {i + 1}
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 凡例 */}
+          <div className="bg-white border border-slate-200 rounded-xl p-4">
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">凡例（判定結果）</div>
+            <div className="space-y-1.5">
+              {[
+                { color: "bg-red-600",    label: "赤", desc: "停止・重大違反／掲載停止" },
+                { color: "bg-orange-500", label: "橙", desc: "承認・強化・是正・追記" },
+                { color: "bg-green-600",  label: "緑", desc: "継続可・適合" },
+              ].map((l) => (
+                <div key={l.label} className="flex items-center gap-2 text-xs text-slate-600">
+                  <div className={cn("w-3 h-3 rounded shrink-0", l.color)} />
+                  <span className="font-semibold">{l.label} =</span>
+                  <span>{l.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Root ───────────────────────────────────────────────────────────────────
 export default function ScreenFlowPage() {
   const [activeTab, setActiveTab] = useState<TabId>("sitemap");
@@ -1242,11 +1422,12 @@ export default function ScreenFlowPage() {
       </div>
 
       {/* Content */}
-      {activeTab === "sitemap" && <SitemapTab />}
-      {activeTab === "mapping" && <MappingTab />}
+      {activeTab === "sitemap"  && <SitemapTab />}
+      {activeTab === "mapping"  && <MappingTab />}
       {activeTab === "pipeline" && <PipelineTab />}
-      {activeTab === "detail" && <DetailTab />}
-      {activeTab === "mockup" && <MockupTab />}
+      {activeTab === "detail"   && <DetailTab />}
+      {activeTab === "mockup"   && <MockupTab />}
+      {activeTab === "decision" && <DecisionFlowTab />}
     </div>
   );
 }
