@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearch } from "wouter";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -1378,7 +1379,16 @@ function DecisionFlowTab() {
 
 // ── Root ───────────────────────────────────────────────────────────────────
 export default function ScreenFlowPage() {
-  const [activeTab, setActiveTab] = useState<TabId>("sitemap");
+  const search = useSearch();
+  const initialTab = (new URLSearchParams(search).get("tab") as TabId | null) ?? "sitemap";
+  const [activeTab, setActiveTab] = useState<TabId>(
+    TABS.some((t) => t.id === initialTab) ? initialTab : "sitemap"
+  );
+
+  useEffect(() => {
+    const tab = new URLSearchParams(search).get("tab") as TabId | null;
+    if (tab && TABS.some((t) => t.id === tab)) setActiveTab(tab);
+  }, [search]);
 
   return (
     <div className="space-y-5">
