@@ -6,26 +6,39 @@ import { Settings2, Play, Clock, CheckCircle2, AlertTriangle, Zap } from "lucide
 import { cn } from "@/lib/utils";
 
 const JOB_HISTORY = [
-  { id: "M2-JOB-0012", startTime: "2026-06-04 15:00", endTime: "2026-06-04 15:00:01", rules: 3, records: 18, violations: 2, status: "completed" },
-  { id: "M2-JOB-0011", startTime: "2026-06-04 14:00", endTime: "2026-06-04 14:00:02", rules: 3, records: 25, violations: 4, status: "completed" },
-  { id: "M2-JOB-0010", startTime: "2026-06-04 13:00", endTime: "2026-06-04 13:00:01", rules: 3, records: 12, violations: 1, status: "completed" },
-  { id: "M2-JOB-0009", startTime: "2026-06-04 12:00", endTime: "2026-06-04 12:00:02", rules: 3, records: 31, violations: 6, status: "completed" },
-  { id: "M2-JOB-0008", startTime: "2026-06-04 11:00", endTime: "—",                   rules: 3, records: 0,  violations: 0, status: "failed"    },
+  { id: "M2-JOB-0012", startTime: "2026-06-04 15:00", endTime: "2026-06-04 15:00:01", rules: 17, records: 18, violations: 2, status: "completed" },
+  { id: "M2-JOB-0011", startTime: "2026-06-04 14:00", endTime: "2026-06-04 14:00:02", rules: 17, records: 25, violations: 4, status: "completed" },
+  { id: "M2-JOB-0010", startTime: "2026-06-04 13:00", endTime: "2026-06-04 13:00:01", rules: 17, records: 12, violations: 1, status: "completed" },
+  { id: "M2-JOB-0009", startTime: "2026-06-04 12:00", endTime: "2026-06-04 12:00:02", rules: 17, records: 31, violations: 6, status: "completed" },
+  { id: "M2-JOB-0008", startTime: "2026-06-04 11:00", endTime: "—",                   rules: 17, records: 0,  violations: 0, status: "failed"    },
 ];
 
 const RULE_SUMMARY = [
-  { id: "I-M2-01", type: "I-Rule", label: "低知識顧客判定",           active: true },
-  { id: "I-M2-02", type: "I-Rule", label: "複雑商品判定（FIBO参照）", active: true },
-  { id: "I-M2-03", type: "I-Rule", label: "高齢顧客判定（age≥70）",   active: true },
-  { id: "V-M2-01",    type: "V-Rule", label: "説明記録なし → ExplanationDeficiency", active: true },
-  { id: "V-M2-02",    type: "V-Rule", label: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired", active: true },
-  { id: "V-M2-03",    type: "V-Rule", label: "高齢者×家族同席なし（⚠️ ドラフト）", active: false },
+  // I-Rules（中間推論）5本
+  { id: "I-M2-01", type: "I-Rule", label: "説明義務発生判定（標準説明要求）",       active: true },
+  { id: "I-M2-02", type: "I-Rule", label: "強化説明要求判定（低知識×複雑商品）",    active: true },
+  { id: "I-M2-03", type: "I-Rule", label: "高齢者強化説明要求判定（75歳以上）",     active: true },
+  { id: "I-M2-04", type: "I-Rule", label: "確認書取得義務発生判定（仕組み債・複雑投信）", active: true },
+  { id: "I-M2-05", type: "I-Rule", label: "特定投資家の説明義務適用除外判定",        active: true },
+  // V-Rules（違反検出）12本
+  { id: "V-M2-01", type: "V-Rule", label: "取引開始前書面の未交付（High）",                        active: true },
+  { id: "V-M2-02", type: "V-Rule", label: "契約前書面の未提供・期限切れ（Critical）",              active: true },
+  { id: "V-M2-03", type: "V-Rule", label: "契約前書面の必須記載項目欠如（Critical）",              active: true },
+  { id: "V-M2-04", type: "V-Rule", label: "電子交付の手続要件違反（High・2025年改正）",            active: true },
+  { id: "V-M2-05", type: "V-Rule", label: "実質的説明義務違反（説明未実施・書面のみ/Critical）",   active: true },
+  { id: "V-M2-06", type: "V-Rule", label: "強化説明不足（低知識×複雑商品への標準説明/High）",      active: true },
+  { id: "V-M2-07", type: "V-Rule", label: "高齢者向け強化説明の未実施・不足（High）",              active: true },
+  { id: "V-M2-08", type: "V-Rule", label: "確認書の未取得（仕組み債・複雑投信/High）",             active: true },
+  { id: "V-M2-09", type: "V-Rule", label: "契約締結時書面の未交付（High）",                        active: true },
+  { id: "V-M2-10", type: "V-Rule", label: "契約締結時書面の遅延交付（Medium）",                    active: true },
+  { id: "V-M2-11", type: "V-Rule", label: "特定投資家除外要件の未充足（High）",                    active: true },
+  { id: "V-M2-12", type: "V-Rule", label: "電子交付の形式要件違反（重要事項の強調表示等/Medium）", active: true },
 ];
 
 export default function M2InferenceManagement() {
   const [schedule, setSchedule] = useState("毎時0分");
 
-  const iRules = RULE_SUMMARY.filter((r) => r.type === "I-Rule").length;
+  const iRules = RULE_SUMMARY.filter((r) => r.type === "I-Rule" && r.active).length;
   const vRules = RULE_SUMMARY.filter((r) => r.type === "V-Rule" && r.active).length;
 
   return (
@@ -35,7 +48,9 @@ export default function M2InferenceManagement() {
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2 mb-1">
             <Settings2 className="w-6 h-6 text-blue-600" /> M2 推論実行管理
           </h1>
-          <p className="text-sm text-slate-500">説明義務SWRLルールエンジンのスケジュール・実行履歴・ルール状態管理</p>
+          <p className="text-sm text-slate-500">
+            説明義務SWRLルールエンジン（I-M2-01〜05 / V-M2-01〜12）のスケジュール・実行履歴・ルール状態管理
+          </p>
         </div>
         <Button size="sm" className="text-xs bg-blue-600 hover:bg-blue-700 text-white h-8">
           <Play className="w-3.5 h-3.5 mr-1" />今すぐ実行
@@ -45,10 +60,10 @@ export default function M2InferenceManagement() {
       {/* Stats */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: "ロード済みルール", value: RULE_SUMMARY.filter(r => r.active).length, color: "text-blue-600",   bg: "bg-blue-50" },
-          { label: "I-Rule（分類推論）",value: iRules,  color: "text-teal-600",   bg: "bg-teal-50" },
-          { label: "V-Rule（違反検知）",value: vRules,  color: "text-rose-600",   bg: "bg-rose-50" },
-          { label: "平均実行時間",       value: "1.1s",  color: "text-violet-600", bg: "bg-violet-50" },
+          { label: "ロード済みルール",  value: RULE_SUMMARY.filter(r => r.active).length, color: "text-blue-600",   bg: "bg-blue-50" },
+          { label: "I-Rule（中間推論）", value: iRules,  color: "text-teal-600",   bg: "bg-teal-50" },
+          { label: "V-Rule（違反検出）", value: vRules,  color: "text-rose-600",   bg: "bg-rose-50" },
+          { label: "平均実行時間",        value: "1.3s",  color: "text-violet-600", bg: "bg-violet-50" },
         ].map((s) => (
           <Card key={s.label} className="bg-white border-border shadow-sm">
             <CardContent className="p-3 flex items-center gap-3">
@@ -66,24 +81,22 @@ export default function M2InferenceManagement() {
       <Card className="bg-white border-border shadow-sm">
         <CardHeader className="pb-2 border-b border-border/60">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Zap className="w-4 h-4 text-blue-600" /> ロード済みルール（M2モジュール）
+            <Zap className="w-4 h-4 text-blue-600" /> ロード済みルール（M2モジュール: {RULE_SUMMARY.length}本）
           </CardTitle>
         </CardHeader>
         <CardContent className="p-3">
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             {RULE_SUMMARY.map((rule) => (
               <div key={rule.id} className={cn(
                 "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[11px]",
                 rule.active ? "bg-white border-slate-200" : "bg-slate-50 border-slate-200 opacity-60"
               )}>
                 <Badge variant="outline" className={cn(
-                  "font-mono text-[9px]",
+                  "font-mono text-[9px] shrink-0",
                   rule.type === "I-Rule" ? "bg-teal-50 text-teal-700 border-teal-200" : "bg-red-50 text-red-700 border-red-200"
                 )}>{rule.id}</Badge>
                 <span className={cn("flex-1", rule.active ? "text-slate-700" : "text-slate-400")}>{rule.label}</span>
-                {rule.active
-                  ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                  : <Badge variant="outline" className="text-[8px] text-amber-600 border-amber-200 bg-amber-50">⚠️ ドラフト</Badge>}
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               </div>
             ))}
           </div>
