@@ -188,13 +188,13 @@ function RuleRow({ rule, odd }: { rule: any; odd: boolean }) {
       )}
     >
       {/* ID + type */}
-      <td className="px-4 py-3 whitespace-nowrap">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-bold text-blue-700">{rule.ruleId}</span>
+      <td className="px-3 py-1.5 whitespace-nowrap">
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-[12px] font-bold text-blue-700">{rule.ruleId}</span>
           <Badge
             variant="outline"
             className={cn(
-              "text-[9px] font-semibold px-1.5",
+              "text-[8px] font-semibold px-1 py-0",
               isV ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-blue-50 text-blue-600 border-blue-200",
             )}
           >
@@ -204,54 +204,54 @@ function RuleRow({ rule, odd }: { rule: any; odd: boolean }) {
       </td>
 
       {/* ルール名 + description */}
-      <td className="px-4 py-3 min-w-[220px]">
-        <div className="font-medium text-sm text-foreground leading-tight">{rule.ruleName}</div>
-        <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1 max-w-[280px]">
+      <td className="px-3 py-1.5 min-w-[200px]">
+        <div className="font-medium text-[12px] text-foreground leading-tight">{rule.ruleName}</div>
+        <div className="text-[10px] text-muted-foreground mt-0 line-clamp-1 max-w-[280px] leading-tight">
           {rule.description}
         </div>
       </td>
 
       {/* 重要度 */}
-      <td className="px-4 py-3 whitespace-nowrap">
+      <td className="px-3 py-1.5 whitespace-nowrap">
         {isV && rule.severity ? (
-          <Badge variant="outline" className={cn("text-[10px] font-semibold", SEV_CLS[rule.severity])}>
+          <Badge variant="outline" className={cn("text-[9px] font-semibold px-1.5 py-0", SEV_CLS[rule.severity])}>
             {SEV_JP[rule.severity] ?? rule.severity}
           </Badge>
         ) : (
-          <span className="text-[11px] text-muted-foreground/50">—</span>
+          <span className="text-[10px] text-muted-foreground/50">—</span>
         )}
       </td>
 
       {/* 法的根拠 */}
-      <td className="px-4 py-3 max-w-[200px]">
-        <span className="text-[11px] text-slate-500 line-clamp-2 leading-snug">
+      <td className="px-3 py-1.5 max-w-[180px]">
+        <span className="text-[10px] text-slate-500 line-clamp-1 leading-snug">
           {rule.legalBasis ?? "—"}
         </span>
       </td>
 
       {/* 発火数 */}
-      <td className="px-4 py-3 whitespace-nowrap text-center">
+      <td className="px-3 py-1.5 whitespace-nowrap text-center">
         <div className="flex items-center justify-center gap-1">
           <Activity className="w-3 h-3 text-primary/60" />
-          <span className="font-mono text-sm font-semibold text-foreground">{rule.fireCount ?? 0}</span>
+          <span className="font-mono text-[12px] font-semibold text-foreground">{rule.fireCount ?? 0}</span>
         </div>
       </td>
 
       {/* アクション */}
-      <td className="px-4 py-3 whitespace-nowrap">
-        <div className="flex items-center gap-2">
+      <td className="px-3 py-1.5 whitespace-nowrap">
+        <div className="flex items-center gap-1.5">
           {/* プレビューボタン */}
           <div className="relative">
             <button
               onMouseEnter={() => setShowPreview(true)}
               onMouseLeave={() => setShowPreview(false)}
-              className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="p-1 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               title="プレビュー"
             >
-              <Info className="w-3.5 h-3.5" />
+              <Info className="w-3 h-3" />
             </button>
             {showPreview && (
-              <div className="absolute right-0 top-8 z-50">
+              <div className="absolute right-0 top-7 z-50">
                 <RulePreview rule={rule} />
               </div>
             )}
@@ -259,8 +259,8 @@ function RuleRow({ rule, odd }: { rule: any; odd: boolean }) {
 
           {/* 詳細リンク */}
           <Link href={`/swrl-rules/${rule.id}`}>
-            <div className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors cursor-pointer">
-              詳細 <ChevronRight className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-0.5 px-2 py-1 rounded bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary/90 transition-colors cursor-pointer">
+              詳細 <ChevronRight className="w-3 h-3" />
             </div>
           </Link>
         </div>
@@ -425,14 +425,14 @@ export default function SwrlRules() {
         {/* テーブル */}
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-muted/50 text-muted-foreground font-medium border-b border-border text-[11px] uppercase tracking-wide">
+            <thead className="bg-muted/50 text-muted-foreground font-medium border-b border-border text-[10px] uppercase tracking-wide">
               <tr>
-                <th className="px-4 py-3 whitespace-nowrap">ルールID / 種別</th>
-                <th className="px-4 py-3">ルール名 / 概要</th>
-                <th className="px-4 py-3 whitespace-nowrap">重要度</th>
-                <th className="px-4 py-3">法的根拠</th>
-                <th className="px-4 py-3 text-center whitespace-nowrap">発火数</th>
-                <th className="px-4 py-3 whitespace-nowrap">アクション</th>
+                <th className="px-3 py-2 whitespace-nowrap">ルールID / 種別</th>
+                <th className="px-3 py-2">ルール名 / 概要</th>
+                <th className="px-3 py-2 whitespace-nowrap">重要度</th>
+                <th className="px-3 py-2">法的根拠</th>
+                <th className="px-3 py-2 text-center whitespace-nowrap">発火数</th>
+                <th className="px-3 py-2 whitespace-nowrap">アクション</th>
               </tr>
             </thead>
             <tbody>
