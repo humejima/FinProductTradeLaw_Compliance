@@ -55,15 +55,39 @@ const EXP_JP: Record<string, string> = {
 };
 const CAT_JP: Record<string, string> = {
   CatEquity:     "株式",
-  CatDerivative: "デリバティブ",
-  CatStructured: "仕組み商品（債券含）",
+  CatDerivative: "外貨・デリバティブ",
+  CatStructured: "仕組み商品",
   CatCrypto:     "暗号資産",
-  CatBond:       "公社債",
-  CatForeignEquity:"外国株式",
-  CatForeignBond:"外国債券",
-  CatFund:       "投資信託",
-  CatFX:         "外貨預金・FX",
+  CatBond:       "公社債・預金",
+  CatFund:       "投資信託・ETF",
 };
+
+const CAT_COLOR: Record<string, string> = {
+  CatBond:       "bg-blue-50 text-blue-700",
+  CatFund:       "bg-sky-50 text-sky-700",
+  CatEquity:     "bg-emerald-50 text-emerald-700",
+  CatDerivative: "bg-orange-50 text-orange-700",
+  CatStructured: "bg-red-50 text-red-700",
+  CatCrypto:     "bg-purple-50 text-purple-700",
+};
+
+// 14商品定義（商品リスクレベル設定と対応）
+const PRODUCTS = [
+  { id: "P-00001", label: "円普通・定期預金",            apiCat: "CatBond"       },
+  { id: "P-00002", label: "国内公募国債・地方債",         apiCat: "CatBond"       },
+  { id: "P-00003", label: "国内公募社債（投資適格）",     apiCat: "CatBond"       },
+  { id: "P-00004", label: "外貨預金（主要通貨）",         apiCat: "CatDerivative" },
+  { id: "P-00005", label: "公社債投信（国内債中心）",     apiCat: "CatFund"       },
+  { id: "P-00006", label: "バランス型投信",               apiCat: "CatFund"       },
+  { id: "P-00007", label: "国内株式投信",                 apiCat: "CatFund"       },
+  { id: "P-00008", label: "海外株式投信（為替ヘッジ無）", apiCat: "CatFund"       },
+  { id: "P-00009", label: "上場株式（国内）",             apiCat: "CatEquity"     },
+  { id: "P-00010", label: "ETF（インデックス型）",        apiCat: "CatFund"       },
+  { id: "P-00011", label: "仕組預金（ノックイン型など）", apiCat: "CatStructured" },
+  { id: "P-00012", label: "仕組債（株価連動等）",         apiCat: "CatStructured" },
+  { id: "P-00013", label: "外貨建て仕組債",               apiCat: "CatStructured" },
+  { id: "P-00014", label: "店頭為替デリバティブ",         apiCat: "CatDerivative" },
+];
 
 // ── Inferred Class 日本語マップ ────────────────────────────────────────────────
 
@@ -223,18 +247,57 @@ export default function CustomerDetail() {
 
         {/* ─── 商品別投資経験 ─── */}
         <SectionHeader title="■ 商品別投資経験" />
+        {/* 列ヘッダー */}
+        <div className="grid grid-cols-[32px_160px_200px_1fr] bg-slate-100 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
+          <div className="px-2 py-2 border-r border-slate-200 text-center">ID</div>
+          <div className="px-3 py-2 border-r border-slate-200">商品名</div>
+          <div className="px-3 py-2 border-r border-slate-200">カテゴリ</div>
+          <div className="px-3 py-2">投資経験</div>
+        </div>
         <div className="bg-white">
-          {customer.experienceBands && customer.experienceBands.length > 0 ? (
-            customer.experienceBands.map((exp) => (
-              <FormRow
-                key={exp.category}
-                label={CAT_JP[exp.category] ?? exp.category}
-                value={EXP_JP[exp.band] ?? exp.band}
-              />
-            ))
-          ) : (
-            <div className="px-6 py-4 text-sm text-slate-400 italic">投資経験データなし</div>
-          )}
+          {(() => {
+            const catMap: Record<string, string> = {};
+            (customer.experienceBands ?? []).forEach((e) => { catMap[e.category] = e.band; });
+            return PRODUCTS.map((product) => {
+              const band = catMap[product.apiCat];
+              const expLabel = band ? (EXP_JP[band] ?? band) : "投資経験なし";
+              const isNone = !band || band === "ExpNone";
+              return (
+                <div key={product.id} className="grid grid-cols-[32px_160px_200px_1fr] border-b border-slate-100 last:border-b-0 min-h-[40px] items-center">
+                  <div className="flex items-center justify-center border-r border-slate-100 h-full bg-slate-50/60">
+                    <span className="text-[9px] font-mono text-slate-400">{product.id}</span>
+                  </div>
+                  <div className="px-3 py-2 text-[12px] font-medium text-slate-700 border-r border-slate-100">{product.label}</div>
+                  <div className="px-3 py-2 border-r border-slate-100 flex items-center">
+                    <span className={cn("text-[9px] font-semibold px-2 py-0.5 rounded", CAT_COLOR[product.apiCat])}>
+                      {CAT_JP[product.apiCat]}
+                    </span>
+                  </div>
+                  <div className="px-3 py-2 flex items-center">
+                    <span className={cn(
+                      "text-[12px]",
+                      isNone ? "text-slate-400" : "text-slate-800 font-medium"
+                    )}>
+                      {expLabel}
+                    </span>
+                    {!isNone && (
+                      <span className={cn(
+                        "ml-2 text-[9px] font-semibold px-1.5 py-0.5 rounded",
+                        band === "ExpGe3Y" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+                      )}>
+                        {band === "ExpGe3Y" ? "★★★" : "★★"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            });
+          })()}
+        </div>
+        <div className="bg-slate-50 border-t border-slate-200 px-4 py-2">
+          <p className="text-[10px] text-slate-400">
+            ※ 同一カテゴリ内の複数商品は最上位値をSWRL推論エンジンに使用。★★=3年未満 ★★★=3年以上
+          </p>
         </div>
       </div>
 
