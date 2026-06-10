@@ -8,103 +8,166 @@ import {
   ZoomIn, ZoomOut, RotateCcw, ExternalLink, ChevronRight, PackageOpen,
 } from "lucide-react";
 
-// ── Static M2 pipeline data ────────────────────────────────────────────────────
+// ── 静的データ（seed-data.ts と同期） ─────────────────────────────────────────
 
 const M2_ARTICLES = [
-  { id: "art-37-3",        code: "第37条の3",     title: "契約締結前書面の交付義務" },
-  { id: "art-40-2",        code: "第40条の2",     title: "説明義務（重要事項の説明）" },
-  { id: "art-cabinet-117", code: "内閣府令117条", title: "高齢顧客への追加説明・確認義務" },
+  { id: "art-37-2",        code: "第37条の2",      title: "取引開始前書面の交付義務" },
+  { id: "art-37-3",        code: "第37条の3",      title: "契約締結前書面の交付・実質的説明義務" },
+  { id: "art-37-4",        code: "第37条の4",      title: "契約締結時書面の交付義務" },
+  { id: "art-45",          code: "第45条",          title: "特定投資家への説明義務適用除外" },
+  { id: "art-cabinet-117", code: "内閣府令117条",  title: "高齢顧客・低知識顧客への強化説明義務" },
 ];
 
-// 法令要件：どのI-Ruleを経由してV-Ruleに到達するか
+// 法令要件: articleIds（複数条文対応）+ I-Rule経由でV-Ruleへ
 const M2_REQUIREMENTS = [
   {
-    id: "req-m2-01", reqId: "Req-M2-01", title: "説明記録の作成・保存",
-    articleId: "art-40-2",
-    iRuleIds: [] as string[],         // 直接V-Ruleへ（分類推論不要）
-    ruleIds: ["V-M2-01"],
+    id: "req-m2-01", reqId: "Req-M2-01",
+    title: "書面交付義務（取引開始前・契約前・契約締結時）",
+    articleIds: ["art-37-2", "art-37-3", "art-37-4"],
+    iRuleIds: ["I-M2-01"] as string[],
+    ruleIds:  ["V-M2-01", "V-M2-02", "V-M2-03", "V-M2-04", "V-M2-09", "V-M2-10", "V-M2-12"],
   },
   {
-    id: "req-m2-02", reqId: "Req-M2-02", title: "契約締結前書面の交付",
-    articleId: "art-37-3",
-    iRuleIds: [] as string[],
-    ruleIds: ["V-M2-01"],
+    id: "req-m2-02", reqId: "Req-M2-02",
+    title: "実質的説明義務（説明水準の充足）",
+    articleIds: ["art-37-3"],
+    iRuleIds: ["I-M2-01", "I-M2-02", "I-M2-03", "I-M2-04"],
+    ruleIds:  ["V-M2-05", "V-M2-06", "V-M2-07", "V-M2-08"],
   },
   {
-    id: "req-m2-03", reqId: "Req-M2-03", title: "知識レベルに応じた適切な説明",
-    articleId: "art-40-2",
-    iRuleIds: ["I-M2-01", "I-M2-02"],  // 低知識顧客判定 + 複雑商品判定
-    ruleIds: ["V-M2-02"],
+    id: "req-m2-03", reqId: "Req-M2-03",
+    title: "特定投資家の説明義務適用除外管理",
+    articleIds: ["art-45"],
+    iRuleIds: ["I-M2-05"],
+    ruleIds:  ["V-M2-11"],
   },
   {
-    id: "req-m2-04", reqId: "Req-M2-04", title: "高齢顧客理解度確認",
-    articleId: "art-cabinet-117",
-    iRuleIds: ["I-M2-02", "I-M2-03"],  // 複雑商品判定 + 高齢顧客判定
-    ruleIds: ["V-M2-04"],
+    id: "req-m2-04", reqId: "Req-M2-04",
+    title: "高齢顧客・低知識顧客の強化説明プロセス管理",
+    articleIds: ["art-cabinet-117"],
+    iRuleIds: ["I-M2-02", "I-M2-03", "I-M2-04"],
+    ruleIds:  ["V-M2-06", "V-M2-07", "V-M2-08"],
   },
   {
-    id: "req-m2-05", reqId: "Req-M2-05", title: "家族同席推奨",
-    articleId: "art-cabinet-117",
-    iRuleIds: ["I-M2-03"],             // 高齢顧客判定
-    ruleIds: ["V-M2-03"],
+    id: "req-m2-05", reqId: "Req-M2-05",
+    title: "特定投資家の照会回答体制整備確認",
+    articleIds: ["art-45"],
+    iRuleIds: ["I-M2-05"],
+    ruleIds:  ["V-M2-11"],
   },
 ];
 
-// I-Rules（分類推論）— M2固有
+// I-Rules（中間推論）— M2固有 5本
 const M2_IRULES = [
   {
     id: "irule-m2-01", ruleId: "I-M2-01",
-    ruleName: "低知識顧客判定（KnowledgeLow分類）",
-    detail: "knowledgeLevel(?c, :KnowledgeLow) → KnowledgeLowCustomer(?c)",
+    ruleName: "説明義務発生判定（標準説明要求）",
+    detail: "SolicitationRecord(?s) ∧ not(isProfessionalInvestor(?c, true))\n→ ExplanationObligation(?s)",
     note: "",
   },
   {
     id: "irule-m2-02", ruleId: "I-M2-02",
-    ruleName: "複雑商品判定（ComplexFinancialInstrument）",
-    detail: "FIBO直接参照 + 商品リスクプロファイルマスタ → ComplexFinancialInstrument(?p)",
-    note: "商品リスクプロファイル",  // 外部入力源
+    ruleName: "強化説明要求判定（低知識×複雑商品）",
+    detail: "ExplanationObligation(?s) ∧ knowledgeLevel ∈ {Low,None} ∧ ComplexFI(?p)\n→ EnhancedExplanationRequired(?s)",
+    note: "商品リスクプロファイル",
   },
   {
     id: "irule-m2-03", ruleId: "I-M2-03",
-    ruleName: "高齢顧客判定（age ≥ 70）",
-    detail: "customerAge(?c, ?age) ^ swrlb:greaterThanOrEqual(?age, 70) → ElderlyCustomer(?c)",
+    ruleName: "高齢者強化説明要求判定（75歳以上）",
+    detail: "ExplanationObligation(?s) ∧ ElderlyCustomerAccountHolder(?c)  // Age75Plus\n→ ElderlyExplanationRequired(?s)",
+    note: "",
+  },
+  {
+    id: "irule-m2-04", ruleId: "I-M2-04",
+    ruleName: "確認書取得義務発生判定（仕組み債・複雑投信）",
+    detail: "ExplanationObligation(?s) ∧ (StructuredProduct(?p) OR ComplexFI(?p))\n→ ComprehensionConfirmationRequired(?s)",
+    note: "",
+  },
+  {
+    id: "irule-m2-05", ruleId: "I-M2-05",
+    ruleName: "特定投資家の説明義務適用除外判定",
+    detail: "isProfessionalInvestor(?c, true) ∧ inquiryResponseSystemEstablished(?c, true)\n→ DisclosureExemptionApplies(?s)",
     note: "",
   },
 ];
 
-// V-Rules（違反検知）
+// V-Rules（違反検出）— M2固有 12本
 const M2_RULES = [
   {
-    id: "rule-v08", ruleId: "V-M2-01",
-    ruleName: "説明記録なし → ExplanationDeficiency",
-    severity: "High",
-    ruleBody: `SolicitationRecord(?sr) ^\nhasSolicitationStatus(?sr, :Solicited) ^\nNOT hasExplanationRecord(?sr, ?er)`,
-    ruleHead: `ExplanationDeficiency(?vio) ^\nhasViolationSeverity(?vio, :High)`,
+    id: "rule-v-m2-01", ruleId: "V-M2-01", severity: "High",
+    ruleName: "取引開始前書面の未交付（第37条の2）",
+    ruleBody: "CustomerAccountHolder(?c) ^\nhasSolicitationRecord(?c, ?s) ^\nnot(hasTransactionInitDoc(?c, ?d))",
+    ruleHead: "DisclosureViolation(?s) ^\nviolationCode(?s, \"VD01-NO-TRANSACTION-INIT-DOC\") ^\nviolationSeverity(?s, :SeverityHigh)",
   },
   {
-    id: "rule-v09", ruleId: "V-M2-02",
-    ruleName: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired",
-    severity: "Medium",
-    ruleBody: `KnowledgeLowCustomer(?c) ^\nComplexFinancialInstrument(?p) ^\nhasExplanationLevel(?er, :ExplanationStandard)`,
-    ruleHead: `EnhancedExplanationRequired(?vio) ^\nhasViolationSeverity(?vio, :Medium)`,
+    id: "rule-v-m2-02", ruleId: "V-M2-02", severity: "Critical",
+    ruleName: "契約前書面の未提供・期限切れ（第37条の3）",
+    ruleBody: "SolicitationRecord(?s) ^\nExplanationObligation(?s) ^\ndocumentDeliveryStatus(?s, :DocNotDelivered)",
+    ruleHead: "DisclosureViolation(?s) ^\nviolationCode(?s, \"VD02A-NO-PRECONTRACT-DOC\") ^\nviolationSeverity(?s, :SeverityCritical)",
   },
   {
-    id: "rule-v10", ruleId: "V-M2-03",
-    ruleName: "高齢者×家族同席なし → FamilyPresenceRequired",
-    severity: "Low",
-    ruleBody: `ElderlyCustomer(?c) ^\nComplexFinancialInstrument(?p) ^\nfamilyPresent(?er, false)`,
-    ruleHead: `FamilyPresenceRequired(?vio) ^\nhasViolationSeverity(?vio, :Low)`,
+    id: "rule-v-m2-03", ruleId: "V-M2-03", severity: "Critical",
+    ruleName: "契約前書面の必須記載項目欠如（第37条の3第1項各号）",
+    ruleBody: "SolicitationRecord(?s) ^\nhasPreContractDocument(?s, ?d) ^\ndisclosureItemCompleteness(?d, :MissingRiskInfo)",
+    ruleHead: "DisclosureViolation(?s) ^\nviolationCode(?s, \"VD03A-MISSING-RISK-INFO\") ^\nviolationSeverity(?s, :SeverityCritical)",
   },
   {
-    id: "rule-v11", ruleId: "V-M2-04",
-    ruleName: "高齢顧客×複雑商品×理解度確認未実施 → ComprehensionCheckRequired",
-    severity: "High",
-    ruleBody: `ElderlyCustomer(?c) ^\nComplexFinancialInstrument(?p) ^\nhasSolicitationRecord(?c, ?sr) ^\ncomprehensionConfirmed(?sr, false)`,
-    ruleHead: `ComprehensionCheckRequired(?vio) ^\nhasViolationSeverity(?vio, :High)`,
+    id: "rule-v-m2-04", ruleId: "V-M2-04", severity: "High",
+    ruleName: "電子交付の手続要件違反（第37条の3第3項・2025年改正）",
+    ruleBody: "SolicitationRecord(?s) ^\nDigitalConsentRecord(?d) ^\nelectronicConsentObtained(?d, false)",
+    ruleHead: "DisclosureViolation(?s) ^\nviolationCode(?s, \"VD04A-ELECTRONIC-CONSENT-MISSING\") ^\nviolationSeverity(?s, :SeverityHigh)",
+  },
+  {
+    id: "rule-v-m2-05", ruleId: "V-M2-05", severity: "Critical",
+    ruleName: "実質的説明義務違反（説明未実施・書面のみ）",
+    ruleBody: "SolicitationRecord(?s) ^\nExplanationObligation(?s) ^\nexplanationLevelAchieved(?s, :ExplNone)",
+    ruleHead: "SubstantiveExplanationViolation(?s) ^\nviolationCode(?s, \"VD05-NO-SUBSTANTIVE-EXPLANATION\") ^\nviolationSeverity(?s, :SeverityCritical)",
+  },
+  {
+    id: "rule-v-m2-06", ruleId: "V-M2-06", severity: "High",
+    ruleName: "強化説明不足（低知識×複雑商品への標準説明のみ）",
+    ruleBody: "SolicitationRecord(?s) ^\nEnhancedExplanationRequired(?s) ^\nexplanationLevelAchieved(?e, :ExplStandard)",
+    ruleHead: "SubstantiveExplanationViolation(?s) ^\nviolationCode(?s, \"VD06-ENHANCED-EXPLANATION-INSUFFICIENT\") ^\nviolationSeverity(?s, :SeverityHigh)",
+  },
+  {
+    id: "rule-v-m2-07", ruleId: "V-M2-07", severity: "High",
+    ruleName: "高齢者向け強化説明の未実施・不足（内閣府令117条）",
+    ruleBody: "SolicitationRecord(?s) ^\nElderlyExplanationRequired(?s) ^\nexplanationLevelAchieved(?e, ?lv) ^\nnotEqual(?lv, :ExplElderlyEnhanced)",
+    ruleHead: "SubstantiveExplanationViolation(?s) ^\nviolationCode(?s, \"VD07A-ELDERLY-EXPLANATION-MISSING\") ^\nviolationSeverity(?s, :SeverityHigh)",
+  },
+  {
+    id: "rule-v-m2-08", ruleId: "V-M2-08", severity: "High",
+    ruleName: "確認書の未取得（仕組み債・複雑投信）",
+    ruleBody: "SolicitationRecord(?s) ^\nComprehensionConfirmationRequired(?s) ^\nnot(comprehensionConfirmationDoc(?e, ?d))",
+    ruleHead: "SubstantiveExplanationViolation(?s) ^\nviolationCode(?s, \"VD08-COMPREHENSION-CONFIRM-MISSING\") ^\nviolationSeverity(?s, :SeverityHigh)",
+  },
+  {
+    id: "rule-v-m2-09", ruleId: "V-M2-09", severity: "High",
+    ruleName: "契約締結時書面の未交付（第37条の4）",
+    ruleBody: "SolicitationRecord(?s) ^\nExplanationObligation(?s) ^\nnot(hasContractConclusionDoc(?s, ?d))",
+    ruleHead: "DisclosureViolation(?s) ^\nviolationCode(?s, \"VD09-NO-CONTRACT-CONCLUSION-DOC\") ^\nviolationSeverity(?s, :SeverityHigh)",
+  },
+  {
+    id: "rule-v-m2-10", ruleId: "V-M2-10", severity: "Medium",
+    ruleName: "契約締結時書面の遅延交付（第37条の4）",
+    ruleBody: "SolicitationRecord(?s) ^\nhasContractConclusionDoc(?s, ?d) ^\nsubtract(?diff, ?dd, ?sd) ^\ngreaterThan(?diff, 2)",
+    ruleHead: "DisclosureViolation(?s) ^\nviolationCode(?s, \"VD10-CONTRACT-DOC-DELAYED\") ^\nviolationSeverity(?s, :SeverityMedium)",
+  },
+  {
+    id: "rule-v-m2-11", ruleId: "V-M2-11", severity: "High",
+    ruleName: "特定投資家除外要件の未充足（第45条）",
+    ruleBody: "isProfessionalInvestor(?c, true) ^\ninquiryResponseSystemEstablished(?c, false)",
+    ruleHead: "ExemptionViolation(?s) ^\nviolationCode(?s, \"VD11-EXEMPTION-WITHOUT-INQUIRY-SYSTEM\") ^\nviolationSeverity(?s, :SeverityHigh)",
+  },
+  {
+    id: "rule-v-m2-12", ruleId: "V-M2-12", severity: "Medium",
+    ruleName: "電子交付の形式要件違反（重要事項の強調表示・文字サイズ等）",
+    ruleBody: "ElectronicDisclosureRecord(?d) ^\nelectronicDeliveryValidity(?d, :FormatNonCompliant)",
+    ruleHead: "DisclosureViolation(?s) ^\nviolationCode(?s, \"VD12-ELECTRONIC-FORMAT-NONCOMPLIANT\") ^\nviolationSeverity(?s, :SeverityMedium)",
   },
 ];
 
-// ── Colour tokens ──────────────────────────────────────────────────────────────
+// ── カラートークン ─────────────────────────────────────────────────────────────
 
 const COL = {
   article: { bg: "bg-blue-50",    border: "border-blue-300",   text: "text-blue-800",   badge: "bg-blue-100 text-blue-700 border-blue-300",     dot: "#3b82f6" },
@@ -116,12 +179,13 @@ const COL = {
 } as const;
 
 const SEV_CLS: Record<string, string> = {
-  High:   "bg-orange-100 text-orange-700 border-orange-200",
-  Medium: "bg-amber-100 text-amber-700 border-amber-200",
-  Low:    "bg-slate-100 text-slate-500 border-slate-200",
+  Critical: "bg-red-100 text-red-700 border-red-300",
+  High:     "bg-orange-100 text-orange-700 border-orange-200",
+  Medium:   "bg-amber-100 text-amber-700 border-amber-200",
+  Low:      "bg-slate-100 text-slate-500 border-slate-200",
 };
 
-// ── SVG connector ──────────────────────────────────────────────────────────────
+// ── SVGコネクタ ───────────────────────────────────────────────────────────────
 
 interface NodeRef { id: string; el: HTMLDivElement | null; }
 type ConnEdge = { fromId: string; toId: string; color: string };
@@ -179,7 +243,7 @@ function useSvgLines(
   return paths;
 }
 
-// ── Node card ──────────────────────────────────────────────────────────────────
+// ── ノードカード ───────────────────────────────────────────────────────────────
 
 interface NodeCardProps {
   id: string;
@@ -187,7 +251,7 @@ interface NodeCardProps {
   title: string;
   sub?: string;
   badge?: string;
-  note?: string;         // e.g. "商品リスクプロファイル"
+  note?: string;
   code?: string;
   href?: string;
   onRef: (id: string, el: HTMLDivElement | null) => void;
@@ -203,7 +267,7 @@ function NodeCard({ id, colorKey, title, sub, badge, note, code, href, onRef }: 
       <div className="flex items-start justify-between gap-1 mb-0.5">
         <div className="font-mono font-bold text-[9px] text-slate-400 truncate">{id}</div>
         {badge && (
-          <Badge variant="outline" className={cn("text-[8px] flex-shrink-0 px-1 py-0 leading-tight", c.badge)}>{badge}</Badge>
+          <Badge variant="outline" className={cn("text-[8px] flex-shrink-0 px-1 py-0 leading-tight", SEV_CLS[badge] ?? c.badge)}>{badge}</Badge>
         )}
       </div>
       <p className={cn("text-[10px] font-semibold leading-tight mb-0.5", c.text)}>{title}</p>
@@ -230,7 +294,7 @@ function NodeCard({ id, colorKey, title, sub, badge, note, code, href, onRef }: 
   );
 }
 
-// ── Column header ──────────────────────────────────────────────────────────────
+// ── カラムヘッダー ──────────────────────────────────────────────────────────────
 
 function ColHeader({ icon: Icon, label, count, color }: { icon: React.ElementType; label: string; count?: number; color: string }) {
   return (
@@ -246,7 +310,7 @@ function ColHeader({ icon: Icon, label, count, color }: { icon: React.ElementTyp
   );
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+// ── メインコンポーネント ───────────────────────────────────────────────────────
 
 export default function M2Pipeline() {
   const [selectedArticleId, setSelectedArticleId] = useState<string>("all");
@@ -261,21 +325,21 @@ export default function M2Pipeline() {
     else nodeRefsStore.current.push({ id, el });
   }, []);
 
-  // ── Filter ────────────────────────────────────────────────────────────────────
-  const isAll          = selectedArticleId === "all";
-  const article        = M2_ARTICLES.find((a) => a.id === selectedArticleId);
-  const filteredReqs   = isAll ? M2_REQUIREMENTS : M2_REQUIREMENTS.filter((r) => r.articleId === selectedArticleId);
+  const isAll        = selectedArticleId === "all";
+  const article      = M2_ARTICLES.find((a) => a.id === selectedArticleId);
+  const filteredReqs = isAll
+    ? M2_REQUIREMENTS
+    : M2_REQUIREMENTS.filter((r) => r.articleIds.includes(selectedArticleId));
   const allIRuleIds    = new Set(filteredReqs.flatMap((r) => r.iRuleIds));
   const allVRuleIds    = new Set(filteredReqs.flatMap((r) => r.ruleIds));
   const filteredIRules = M2_IRULES.filter((r) => allIRuleIds.has(r.ruleId));
   const filteredVRules = M2_RULES.filter((r) => allVRuleIds.has(r.ruleId));
 
-  // ── Edges ─────────────────────────────────────────────────────────────────────
+  // エッジ生成
   const edges = useMemo<ConnEdge[]>(() => {
     const list: ConnEdge[] = [];
     filteredReqs.forEach((req) => {
-      // In "all" mode each req connects from its own articleId node
-      const artFromId = isAll ? req.articleId : selectedArticleId;
+      const artFromId = isAll ? req.articleIds[0] : selectedArticleId;
       list.push({ fromId: artFromId, toId: req.id, color: COL.req.dot });
       req.iRuleIds.forEach((iRuleId) => {
         const ir = M2_IRULES.find((r) => r.ruleId === iRuleId);
@@ -285,19 +349,16 @@ export default function M2Pipeline() {
         const vr = M2_RULES.find((r) => r.ruleId === vRuleId);
         if (!vr) return;
         if (req.iRuleIds.length > 0) {
-          // via I-Rules
           req.iRuleIds.forEach((iRuleId) => {
             const ir = M2_IRULES.find((r) => r.ruleId === iRuleId);
             if (ir) list.push({ fromId: ir.id, toId: vr.id, color: COL.vrule.dot });
           });
         } else {
-          // direct req → V-Rule (no I-Rule)
           list.push({ fromId: req.id, toId: vr.id, color: COL.vrule.dot });
         }
         list.push({ fromId: vr.id, toId: `swrl-${vr.id}`, color: COL.swrl.dot });
       });
     });
-    // Deduplicate edges by key to avoid duplicate React keys in SVG
     const seen = new Set<string>();
     return list.filter((e) => {
       const k = `${e.fromId}→${e.toId}`;
@@ -325,10 +386,10 @@ export default function M2Pipeline() {
             <span className="text-slate-600 font-semibold">パイプライン構造図</span>
           </div>
           <h1 className="text-lg font-bold text-slate-800">
-            M2 パイプライン構造図 — 条文 → 要件 → I-Rules → V-Rules → SWRL
+            M2 パイプライン構造図 — 条文 → 要件 → I-Rules → V-Rules → SWRLコード
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            第37条の3・第40条の2・内閣府令117条 → REQ-M2 → 分類推論 → 違反検知 → SWRLコードの5段階パイプライン
+            第37条の2〜4・第45条・内閣府令117条 → Req-M2 → 分類推論（5本）→ 違反検出（12本）→ SWRLコードの5段階パイプライン
           </p>
         </div>
         <div className="flex items-center gap-1 bg-white border border-border rounded-lg shadow-sm px-1">
@@ -345,13 +406,12 @@ export default function M2Pipeline() {
         </div>
       </div>
 
-      {/* 商品リスクプロファイル notice */}
+      {/* 商品リスクプロファイル通知 */}
       <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-amber-50 border border-amber-200 rounded-xl flex-shrink-0 flex-wrap">
         <PackageOpen className="w-4 h-4 text-amber-600 flex-shrink-0" />
         <span className="text-[11px] text-amber-800 font-medium">
-          <strong>商品リスクプロファイルの管理</strong>（I-M2-02の入力）：
-          ComplexFinancialInstrument 分類は FIBO クラス階層 ＋ 商品マスタのリスクプロファイル設定に基づく。
-          商品リスク設定は
+          <strong>商品リスクプロファイルの管理</strong>（I-M2-02/04の入力）：
+          ComplexFinancialInstrument・StructuredProduct 分類は FIBO クラス階層 ＋ 商品マスタのリスクプロファイル設定に基づく。設定は
         </span>
         <Link href="/fibo/product-risk">
           <span className="text-[11px] text-blue-600 underline cursor-pointer hover:text-blue-800">商品リスク設定ページ（M1共通）</span>
@@ -359,16 +419,14 @@ export default function M2Pipeline() {
         <span className="text-[11px] text-amber-800">で管理。</span>
       </div>
 
-      {/* Article selector */}
+      {/* 条文セレクター */}
       <div className="flex items-center gap-2 mb-4 flex-shrink-0 flex-wrap">
         <span className="text-[11px] font-semibold text-slate-500">対象条文：</span>
         <button
           onClick={() => { setSelectedArticleId("all"); nodeRefsStore.current = []; }}
           className={cn(
             "px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-all",
-            isAll
-              ? "bg-slate-800 text-white border-slate-800 shadow-sm"
-              : "bg-white text-slate-600 border-slate-200 hover:border-slate-400",
+            isAll ? "bg-slate-800 text-white border-slate-800 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:border-slate-400",
           )}
         >
           全条文
@@ -390,13 +448,11 @@ export default function M2Pipeline() {
         {!isAll && article && <span className="text-[11px] text-slate-400 ml-1">— {article.title}</span>}
       </div>
 
-
-
-      {/* Pipeline canvas */}
+      {/* パイプラインキャンバス */}
       <div className="flex-1 min-h-0 overflow-auto bg-slate-50 border border-border rounded-xl">
         <div style={{ transform: `scale(${zoom})`, transformOrigin: "top left", minWidth: `${(COL_W + GAP) * 5}px` }}>
-          <div ref={containerRef} className="relative p-6" style={{ minHeight: "500px" }}>
-            {/* SVG overlay */}
+          <div ref={containerRef} className="relative p-6" style={{ minHeight: "600px" }}>
+            {/* SVGオーバーレイ */}
             <svg className="pointer-events-none absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
               <defs>
                 {(["req","irule","vrule","swrl"] as const).map((k) => (
@@ -417,7 +473,7 @@ export default function M2Pipeline() {
               })}
             </svg>
 
-            {/* 5-column grid */}
+            {/* 5カラムグリッド */}
             <div
               className="relative z-10"
               style={{
@@ -444,7 +500,7 @@ export default function M2Pipeline() {
 
               {/* Col 2: 法令要件 */}
               <div className="space-y-2">
-                <ColHeader icon={Layers} label="法令要件（REQ-M2）" count={filteredReqs.length} color="bg-violet-500" />
+                <ColHeader icon={Layers} label="法令要件（Req-M2）" count={filteredReqs.length} color="bg-violet-500" />
                 {filteredReqs.length === 0
                   ? <p className="text-[10px] text-slate-400 italic">この条文に対応する要件なし</p>
                   : filteredReqs.map((req) => (
@@ -457,9 +513,9 @@ export default function M2Pipeline() {
               </div>
               <div />
 
-              {/* Col 3: I-Rules（分類推論） */}
+              {/* Col 3: I-Rules（中間推論） */}
               <div className="space-y-2">
-                <ColHeader icon={Shield} label="I-Rules（分類推論）" count={filteredIRules.length} color="bg-teal-500" />
+                <ColHeader icon={Shield} label="I-Rules（中間推論）" count={filteredIRules.length} color="bg-teal-500" />
                 {filteredIRules.length === 0
                   ? (
                     <div className="rounded-xl border-2 border-dashed border-teal-200 p-3 text-center">
@@ -478,9 +534,9 @@ export default function M2Pipeline() {
               </div>
               <div />
 
-              {/* Col 4: V-Rules（違反検知） */}
+              {/* Col 4: V-Rules（違反検出） */}
               <div className="space-y-2">
-                <ColHeader icon={Shield} label="V-Rules（違反検知）" count={filteredVRules.length} color="bg-red-500" />
+                <ColHeader icon={Shield} label="V-Rules（違反検出）" count={filteredVRules.length} color="bg-red-500" />
                 {filteredVRules.length === 0
                   ? <p className="text-[10px] text-slate-400 italic">ルールなし</p>
                   : filteredVRules.map((rule) => (
@@ -511,13 +567,13 @@ export default function M2Pipeline() {
         </div>
       </div>
 
-      {/* Legend */}
+      {/* 凡例 */}
       <div className="flex items-center gap-4 mt-3 flex-shrink-0 flex-wrap">
         {[
           { color: COL.article.dot, label: "条文" },
           { color: COL.req.dot,     label: "法令要件" },
-          { color: COL.irule.dot,   label: "I-Rule（分類推論）" },
-          { color: COL.vrule.dot,   label: "V-Rule（違反検知）" },
+          { color: COL.irule.dot,   label: "I-Rule（中間推論）" },
+          { color: COL.vrule.dot,   label: "V-Rule（違反検出）" },
           { color: COL.swrl.dot,    label: "SWRLコード" },
         ].map((l) => (
           <div key={l.label} className="flex items-center gap-1.5 text-[10px] text-slate-500">
@@ -526,7 +582,9 @@ export default function M2Pipeline() {
           </div>
         ))}
         <ArrowRight className="w-3 h-3 text-slate-300 mx-1" />
-        <span className="text-[10px] text-slate-400">{isAll ? "条文タブをクリックすると対応する要件・ルールを絞り込めます" : "条文を切り替えると対応する要件・ルールが絞り込まれます"}</span>
+        <span className="text-[10px] text-slate-400">
+          {isAll ? "条文タブをクリックすると対応する要件・ルールを絞り込めます" : "条文を切り替えると対応する要件・ルールが絞り込まれます"}
+        </span>
       </div>
     </div>
   );
