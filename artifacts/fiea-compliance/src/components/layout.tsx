@@ -137,7 +137,7 @@ const M2_ADMIN_MENU: NavItem[] = [
     href: "/m2/rules",
     icon: FileText,
     children: [
-      { name: "V-08/V-09 詳細", href: "/m2/rules", star: true },
+      { name: "SWRLルール（I/V）一覧", href: "/m2/rules", star: true },
     ],
   },
   {
@@ -527,7 +527,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2": "説明義務ダッシュボード",
   "/m2/explanations": "説明記録一覧",
   "/m2/violations": "説明義務違反一覧（V-08/V-09）",
-  "/m2/rules": "SWRLルール詳細（V-08/V-09）",
+  "/m2/rules": "SWRLルール（I/V）一覧（M2）",
   "/m2/audit": "第40条の2 監査レポート",
   "/m2/law": "法令ダッシュボード（M2）",
   "/m2/articles": "条文取込（M2）",
