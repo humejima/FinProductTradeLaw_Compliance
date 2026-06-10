@@ -127,17 +127,9 @@ const M2_ADMIN_MENU: NavItem[] = [
       { name: "法令ダッシュ", href: "/m2/law", star: true },
       { name: "条文取込", href: "/m2/articles" },
       { name: "法令要件とSWRLルールマッピング", href: "/m2/requirements", star: true },
+      { name: "SWRLルール（I/V）一覧", href: "/m2/rules", star: true },
       { name: "パイプライン構造図", href: "/m2/pipeline" },
       { name: "要件×ルール マトリクス", href: "/m2/matrix" },
-    ],
-  },
-  {
-    id: "m2-rules",
-    name: "SWRLルール（M2）",
-    href: "/m2/rules",
-    icon: FileText,
-    children: [
-      { name: "SWRLルール（I/V）一覧", href: "/m2/rules", star: true },
     ],
   },
   {
