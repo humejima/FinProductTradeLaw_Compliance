@@ -1,322 +1,461 @@
-import { cn } from "@/lib/utils";
-import { Code2, AlertTriangle, BookOpen, ChevronRight, Shield, BookMarked } from "lucide-react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useState, useMemo } from "react";
+import { useListSwrlRules } from "@workspace/api-client-react";
 import { Link } from "wouter";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Search, Code2, FileDown, Loader2, Activity, Shield,
+  ChevronRight, X, SlidersHorizontal, Info,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
-// ── M2 Japanese translation maps ───────────────────────────────────────────────
+// ── 定数 ──────────────────────────────────────────────────────────────────────
 
-const VALUE_JP: Record<string, string> = {
-  ":Solicited":              "Solicited（勧誘済）",
-  ":ExplanationStandard":    "ExplanationStandard（標準説明）",
-  ":ExplanationEnhanced":    "ExplanationEnhanced（拡充説明）",
-  ":KnowledgeLow":           "KnowledgeLow（知識レベル低）",
-  ":KnowledgeMedium":        "KnowledgeMedium（知識レベル中）",
-  ":KnowledgeHigh":          "KnowledgeHigh（知識レベル高）",
-  ":High":                   "High（高）",
-  ":Medium":                 "Medium（中）",
-  ":Low":                    "Low（低）",
+const SEV_CLS: Record<string, string> = {
+  Critical: "bg-red-100 text-red-700 border-red-300",
+  High:     "bg-orange-100 text-orange-700 border-orange-300",
+  Medium:   "bg-amber-100 text-amber-700 border-amber-300",
+  Low:      "bg-slate-100 text-slate-500 border-slate-300",
+};
+const SEV_JP: Record<string, string> = {
+  Critical: "重大", High: "高", Medium: "中", Low: "低",
 };
 
-type PFn = (args: string[]) => string;
+// ── PDF出力 ───────────────────────────────────────────────────────────────────
 
-const PRED_JP: Record<string, PFn> = {
-  // クラス（前件）
-  SolicitationRecord:           ([v]) => `${v} が勧誘記録インスタンスである（M1/FIBO共有クラス）`,
-  ExplanationRecord:            ([v]) => `${v} が説明実施記録インスタンスである（M2独自クラス）`,
-  ComplexFinancialInstrument:   ([v]) => `${v} が複雑な金融商品クラスに属する（FIBO: fibo-fbc-fi-fi:ComplexFinancialInstrument）`,
-  // プロパティ（前件）
-  hasSolicitationStatus:        ([s, v]) => `勧誘記録 ${s} の勧誘ステータスが「${VALUE_JP[v] ?? v}」`,
-  hasExplanationRecord:         ([s, e]) => `勧誘記録 ${s} に対応する説明記録 ${e} が存在する`,
-  hasExplanationLevel:          ([e, v]) => `説明記録 ${e} の説明レベルが「${VALUE_JP[v] ?? v}」`,
-  hasCustomer:                  ([s, c]) => `勧誘記録 ${s} の対象顧客が ${c}`,
-  knowledgeLevel:               ([c, v]) => `顧客 ${c} の金融知識レベルが「${VALUE_JP[v] ?? v}」`,
-  hasInstrument:                ([s, p]) => `勧誘記録 ${s} の対象金融商品が ${p}`,
-  // クラス（後件）
-  ExplanationDeficiency:        ([v]) => `【結論】説明義務違反オブジェクト ${v} を生成する（ExplanationDeficiency）`,
-  EnhancedExplanationRequired:  ([v]) => `【結論】拡充説明必要オブジェクト ${v} を生成する（EnhancedExplanationRequired）`,
-  // 後件プロパティ
-  hasViolationSeverity:         ([v, s]) => `【結論】違反オブジェクト ${v} の深刻度を「${VALUE_JP[s] ?? s}」に設定`,
-  isTriggeredBy:                ([v, s]) => `【結論】違反オブジェクト ${v} の発生元を勧誘記録 ${s} に紐付ける`,
-};
+function buildPdfHtml(rules: any[]): string {
+  const now = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+  const iRules = rules.filter((r) => r.ruleType === "I-Rule");
+  const vRules = rules.filter((r) => r.ruleType === "V-Rule");
+  const SEV_COLOR: Record<string, string> = {
+    Critical: "#dc2626", High: "#ea580c", Medium: "#ca8a04", Low: "#16a34a",
+  };
+  const escHtml = (s: string) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// ── Annotated line types ────────────────────────────────────────────────────────
+  const renderRule = (rule: any, idx: number) => `
+    <div class="rule-card ${idx > 0 ? "page-break-avoid" : ""}">
+      <div class="rule-header">
+        <div class="rule-id-block">
+          <span class="rule-id">${escHtml(rule.ruleId)}</span>
+          ${rule.ruleType === "V-Rule"
+            ? `<span class="badge-severity" style="background:${SEV_COLOR[rule.severity] ?? "#6b7280"}22;color:${SEV_COLOR[rule.severity] ?? "#6b7280"};border:1px solid ${SEV_COLOR[rule.severity] ?? "#6b7280"}44">${SEV_JP[rule.severity] ?? rule.severity}</span>`
+            : `<span class="badge-infer">推論</span>`}
+          <span class="rule-type">${escHtml(rule.ruleType)}</span>
+        </div>
+        <div class="fire-count">発火 ${rule.fireCount ?? 0} 回</div>
+      </div>
+      <div class="rule-name">${escHtml(rule.ruleName)}</div>
+      <div class="rule-desc">${escHtml(rule.description)}</div>
+      ${rule.legalBasis ? `<div class="legal-basis">📋 ${escHtml(rule.legalBasis)}</div>` : ""}
+      <div class="swrl-block">
+        <div class="swrl-section">
+          <div class="swrl-label"># Body (IF 条件)</div>
+          <pre class="swrl-code body">${escHtml(rule.ruleBody ?? "")}</pre>
+        </div>
+        <div class="swrl-arrow">→</div>
+        <div class="swrl-section">
+          <div class="swrl-label"># Head (THEN 結論)</div>
+          <pre class="swrl-code head">${escHtml(rule.ruleHead ?? "")}</pre>
+        </div>
+      </div>
+    </div>`;
 
-type LineKind = "comment" | "source" | "body" | "not-body" | "head" | "blank";
+  const section = (title: string, color: string, list: any[]) => `
+    <div class="section-header" style="border-left:4px solid ${color}">
+      <span class="section-title">${title}</span>
+      <span class="section-count">${list.length} 件</span>
+    </div>
+    ${list.map((r, i) => renderRule(r, i)).join("")}`;
 
-interface SLine {
-  no: number;
-  raw: string;
-  jp: string;
-  kind: LineKind;
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"/>
+<title>M2 説明義務 SWRLルール一覧</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:10pt;color:#1e293b;background:#fff;padding:0}
+.cover{padding:60px 50px 40px;border-bottom:3px solid #1d4ed8;margin-bottom:32px}
+.cover-title{font-size:22pt;font-weight:900;color:#1e293b;margin-bottom:8px}
+.cover-meta{font-size:9pt;color:#64748b;display:flex;gap:24px;flex-wrap:wrap}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8fafc;margin:28px 0 12px;page-break-after:avoid}
+.section-title{font-size:12pt;font-weight:800}
+.section-count{font-size:9pt;color:#64748b;background:#e2e8f0;padding:2px 8px;border-radius:10px}
+.rule-card{border:1px solid #e2e8f0;border-radius:6px;margin-bottom:14px;overflow:hidden;page-break-inside:avoid}
+.rule-header{background:#f1f5f9;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0}
+.rule-id-block{display:flex;align-items:center;gap:8px}
+.rule-id{font-family:monospace;font-size:11pt;font-weight:900;color:#1d4ed8}
+.rule-type{font-size:8pt;color:#64748b;background:#e2e8f0;padding:2px 6px;border-radius:4px}
+.badge-severity{font-size:8pt;font-weight:700;padding:2px 7px;border-radius:4px}
+.badge-infer{font-size:8pt;font-weight:700;padding:2px 7px;border-radius:4px;background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe}
+.fire-count{font-size:8pt;color:#64748b;font-family:monospace}
+.rule-name{padding:8px 14px 2px;font-size:10.5pt;font-weight:700}
+.rule-desc{padding:3px 14px 8px;font-size:9pt;color:#475569;line-height:1.5}
+.legal-basis{padding:4px 14px 6px;font-size:8.5pt;color:#334155;background:#f0fdf4;border-top:1px solid #dcfce7}
+.swrl-block{padding:10px 14px;background:#f8fafc;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}
+.swrl-label{font-size:7.5pt;color:#94a3b8;margin-bottom:4px;font-family:monospace}
+.swrl-code{font-family:"Courier New",monospace;font-size:7.5pt;line-height:1.6;white-space:pre-wrap;word-break:break-all;border-left:2px solid #94a3b8;padding-left:8px}
+.swrl-code.body{border-color:#34d399;color:#064e3b}
+.swrl-code.head{border-color:#60a5fa;color:#1e3a5f}
+.swrl-arrow{font-size:16pt;font-weight:900;color:#94a3b8;padding-top:18px;text-align:center;align-self:center}
+@page{size:A4;margin:15mm 12mm}
+@media print{.rule-card{page-break-inside:avoid}.section-header{page-break-after:avoid}}
+</style></head><body>
+<div class="cover">
+  <div class="cover-title">M2 説明義務 SWRLルール一覧</div>
+  <div class="cover-meta">
+    <span><b>出力日時：</b>${escHtml(now)}</span>
+    <span><b>総ルール数：</b>${rules.length}件（I-Rules:${iRules.length} / V-Rules:${vRules.length}）</span>
+    <span><b>対象条文：</b>金商法第37条の2・第37条の3・第37条の4・第45条 / 内閣府令117条</span>
+  </div>
+</div>
+${section("I-Rules — 中間クラス推論ルール（M2）", "#3b82f6", iRules)}
+${section("V-Rules — 説明義務違反検出ルール（M2）", "#f59e0b", vRules)}
+</body></html>`;
 }
 
-const KIND_STYLE: Record<LineKind, { row: string; badge: string; label: string }> = {
-  comment:  { row: "bg-blue-50 hover:bg-blue-100",         badge: "bg-slate-200 text-slate-600",    label: "コメント" },
-  source:   { row: "bg-blue-50 hover:bg-blue-100",         badge: "bg-indigo-100 text-indigo-700",  label: "参照要件" },
-  body:     { row: "bg-white hover:bg-blue-50",            badge: "bg-blue-100 text-blue-700",      label: "前提" },
-  "not-body":{ row: "bg-red-50 hover:bg-red-100",          badge: "bg-red-100 text-red-700",        label: "否定前提" },
-  head:     { row: "bg-emerald-50 hover:bg-emerald-100",   badge: "bg-emerald-100 text-emerald-700",label: "結論" },
-  blank:    { row: "bg-blue-50/50",                         badge: "bg-slate-100 text-slate-400",    label: "区切り" },
-};
-
-function parsePred(raw: string): string {
-  const t = raw.trim().replace(/^\s*[∧\-]\s*/, "").replace(/\s*\^\s*$/, "");
-  // NOT prefix
-  const notMatch = t.match(/^NOT\s+(.+)$/);
-  if (notMatch) {
-    const inner = parsePred(notMatch[1]);
-    return `【否定】${inner}`;
+function exportPdf(rules: any[], setExporting: (v: boolean) => void) {
+  setExporting(true);
+  const html = buildPdfHtml(rules);
+  const win = window.open("", "_blank", "width=900,height=700");
+  if (!win) {
+    alert("ポップアップがブロックされています。");
+    setExporting(false);
+    return;
   }
-  const m = t.match(/^(?:[a-zA-Z][a-zA-Z0-9\-]*:)?([A-Za-z]\w*)\(([^)]*)\)/);
-  if (m) {
-    const [, pred, argsRaw] = m;
-    const args = argsRaw.split(",").map((a) => a.trim());
-    const fn = PRED_JP[pred];
-    return fn ? fn(args) : `[${pred}](${args.join(", ")})`;
-  }
-  return t || raw;
+  win.document.write(html);
+  win.document.close();
+  win.addEventListener("load", () => setTimeout(() => { win.print(); setExporting(false); }, 400));
+  setTimeout(() => setExporting(false), 4000);
 }
 
-function buildAnnotated(lines: string[], reqId: string, version: string): SLine[] {
-  const result: SLine[] = [];
-  let lineNo = 1;
-  let inHead = false;
+// ── ミニプレビュー（ホバー用） ────────────────────────────────────────────────
 
-  // header comments
-  result.push({ no: lineNo++, raw: `# ${reqId}`, jp: "コメント: ルール識別子", kind: "comment" });
-  result.push({ no: lineNo++, raw: `# source: ${reqId}`, jp: `参照法令要件: ${reqId}  /  ${version}`, kind: "source" });
-
-  for (const raw of lines) {
-    const t = raw.trim();
-    if (t === "") {
-      result.push({ no: lineNo++, raw, jp: "（区切り）", kind: "blank" });
-      inHead = false;
-      continue;
-    }
-    if (t.startsWith("→") || t.startsWith("->")) {
-      inHead = true;
-      const content = t.replace(/^[→\-]>\s*/, "");
-      result.push({ no: lineNo++, raw, jp: parsePred(content), kind: "head" });
-      continue;
-    }
-    if (inHead) {
-      result.push({ no: lineNo++, raw, jp: parsePred(t), kind: "head" });
-      continue;
-    }
-    const isNot = t.replace(/^\s*∧\s*/, "").startsWith("NOT");
-    result.push({ no: lineNo++, raw, jp: parsePred(t), kind: isNot ? "not-body" : "body" });
-  }
-
-  return result;
+function RulePreview({ rule }: { rule: any }) {
+  return (
+    <div className="w-[480px] bg-white border border-slate-200 rounded-xl shadow-xl p-4 space-y-3">
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="font-mono text-sm font-bold text-blue-700">{rule.ruleId}</span>
+        <Badge variant="outline" className={cn("text-[9px]", rule.ruleType === "V-Rule" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200")}>
+          {rule.ruleType}
+        </Badge>
+        {rule.severity && (
+          <Badge variant="outline" className={cn("text-[9px]", SEV_CLS[rule.severity])}>
+            {SEV_JP[rule.severity]}
+          </Badge>
+        )}
+      </div>
+      <p className="text-xs text-slate-600 leading-relaxed">{rule.description}</p>
+      <div className="rounded-lg overflow-hidden border border-slate-100 text-[10px] font-mono">
+        <div className="bg-emerald-50 px-3 py-1 text-emerald-700 font-semibold tracking-wide text-[9px] border-b border-emerald-100">
+          IF (Body)
+        </div>
+        <pre className="px-3 py-2 text-emerald-800 whitespace-pre-wrap break-all leading-snug bg-emerald-50/40 max-h-24 overflow-hidden">
+          {rule.ruleBody}
+        </pre>
+        <div className="bg-blue-50 px-3 py-1 text-blue-700 font-semibold tracking-wide text-[9px] border-y border-blue-100">
+          THEN (Head)
+        </div>
+        <pre className="px-3 py-2 text-blue-800 whitespace-pre-wrap break-all leading-snug bg-blue-50/40 max-h-16 overflow-hidden">
+          {rule.ruleHead}
+        </pre>
+      </div>
+      {rule.legalBasis && (
+        <div className="flex items-start gap-1.5 text-[10px] text-slate-500 bg-slate-50 rounded px-2 py-1.5">
+          <Shield className="w-3 h-3 mt-0.5 shrink-0 text-slate-400" />
+          {rule.legalBasis}
+        </div>
+      )}
+    </div>
+  );
 }
 
-// ── Static rule data ──────────────────────────────────────────────────────────
+// ── 1行コンポーネント ─────────────────────────────────────────────────────────
 
-const RULES = [
-  {
-    id: "V-M2-01",
-    version: "v1.2",
-    title: "説明記録なし → ExplanationDeficiency（High）",
-    severity: "High",
-    severityCls: "bg-orange-100 text-orange-700 border-orange-200",
-    article: "金商法第40条の2 / 第37条の3",
-    description: "勧誘記録に対応する説明実施記録（fsa:ExplanationRecord）が存在しない場合、ExplanationDeficiency（High）を生成する。",
-    fibo: "fsa:ExplanationRecord（M2独自） / fsa:ExplanationDeficiency（SuitabilityViolation サブクラス）",
-    action: "ActionRequireExplanationRecord — 説明記録の即時作成・保存",
-    color: "border-l-orange-500",
-    headerBg: "bg-orange-50/60",
-    reqId: "Req-M2-01 + Req-M2-02",
-    swrlLines: [
-      "SolicitationRecord(?sr)",
-      "∧ hasSolicitationStatus(?sr, :Solicited)",
-      "∧ NOT hasExplanationRecord(?sr, ?er)",
-      "→ ExplanationDeficiency(?vio)",
-      "∧ hasViolationSeverity(?vio, :High)",
-      "∧ isTriggeredBy(?vio, ?sr)",
-    ],
-  },
-  {
-    id: "V-M2-02",
-    version: "v1.1",
-    title: "低知識×複雑商品×標準説明 → EnhancedExplanationRequired（Medium）",
-    severity: "Medium",
-    severityCls: "bg-amber-100 text-amber-700 border-amber-200",
-    article: "金商法第40条の2 / 内閣府令117条",
-    description: "金融知識が低い顧客（KnowledgeLow）に複雑な金融商品（ComplexFinancialInstrument）を標準説明のみで勧誘した場合、EnhancedExplanationRequired（Medium）を生成する。",
-    fibo: "fibo-fbc-fi-fi:ComplexFinancialInstrument（FIBO直接使用）/ fsa:ExplanationRecord（M2独自）",
-    action: "ActionUpgradeExplanation — 拡充説明（ExplanationEnhanced）への格上げ",
-    color: "border-l-amber-500",
-    headerBg: "bg-amber-50/60",
-    reqId: "Req-M2-03 + Req-M2-04",
-    swrlLines: [
-      "SolicitationRecord(?sr)",
-      "∧ hasExplanationRecord(?sr, ?er)",
-      "∧ ExplanationRecord(?er)",
-      "∧ hasExplanationLevel(?er, :ExplanationStandard)",
-      "∧ hasCustomer(?sr, ?c)",
-      "∧ knowledgeLevel(?c, :KnowledgeLow)",
-      "∧ hasInstrument(?sr, ?p)",
-      "∧ ComplexFinancialInstrument(?p)",
-      "→ EnhancedExplanationRequired(?vio)",
-      "∧ hasViolationSeverity(?vio, :Medium)",
-      "∧ isTriggeredBy(?vio, ?sr)",
-    ],
-  },
-];
+function RuleRow({ rule, odd }: { rule: any; odd: boolean }) {
+  const [showPreview, setShowPreview] = useState(false);
+  const isV = rule.ruleType === "V-Rule";
 
-// ── Component ──────────────────────────────────────────────────────────────────
+  return (
+    <tr
+      className={cn(
+        "group border-b border-border transition-colors hover:bg-primary/5",
+        odd ? "bg-muted/20" : "bg-white",
+      )}
+    >
+      <td className="px-3 py-1.5 whitespace-nowrap">
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-[12px] font-bold text-blue-700">{rule.ruleId}</span>
+          <Badge
+            variant="outline"
+            className={cn(
+              "text-[8px] font-semibold px-1 py-0",
+              isV ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-blue-50 text-blue-600 border-blue-200",
+            )}
+          >
+            {isV ? "V" : "I"}
+          </Badge>
+        </div>
+      </td>
+
+      <td className="px-3 py-1.5 min-w-[200px]">
+        <div className="font-medium text-[12px] text-foreground leading-tight">{rule.ruleName}</div>
+        <div className="text-[10px] text-muted-foreground mt-0 line-clamp-1 max-w-[280px] leading-tight">
+          {rule.description}
+        </div>
+      </td>
+
+      <td className="px-3 py-1.5 whitespace-nowrap">
+        {isV && rule.severity ? (
+          <Badge variant="outline" className={cn("text-[9px] font-semibold px-1.5 py-0", SEV_CLS[rule.severity])}>
+            {SEV_JP[rule.severity] ?? rule.severity}
+          </Badge>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/50">—</span>
+        )}
+      </td>
+
+      <td className="px-3 py-1.5 max-w-[180px]">
+        <span className="text-[10px] text-slate-500 line-clamp-1 leading-snug">
+          {rule.legalBasis ?? "—"}
+        </span>
+      </td>
+
+      <td className="px-3 py-1.5 whitespace-nowrap text-center">
+        <div className="flex items-center justify-center gap-1">
+          <Activity className="w-3 h-3 text-primary/60" />
+          <span className="font-mono text-[12px] font-semibold text-foreground">{rule.fireCount ?? 0}</span>
+        </div>
+      </td>
+
+      <td className="px-3 py-1.5 whitespace-nowrap">
+        <div className="flex items-center gap-1.5">
+          <div className="relative">
+            <button
+              onMouseEnter={() => setShowPreview(true)}
+              onMouseLeave={() => setShowPreview(false)}
+              className="p-1 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              title="プレビュー"
+            >
+              <Info className="w-3 h-3" />
+            </button>
+            {showPreview && (
+              <div className="absolute right-0 top-7 z-50">
+                <RulePreview rule={rule} />
+              </div>
+            )}
+          </div>
+          <Link href={`/swrl-rules/${rule.id}`}>
+            <div className="flex items-center gap-0.5 px-2 py-1 rounded bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary/90 transition-colors cursor-pointer">
+              詳細 <ChevronRight className="w-3 h-3" />
+            </div>
+          </Link>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+// ── メインコンポーネント ───────────────────────────────────────────────────────
+
+const SEVERITIES = ["Critical", "High", "Medium", "Low"] as const;
 
 export default function M2Rules() {
+  const { data: allApiRules, isLoading } = useListSwrlRules();
+
+  const m2Rules = useMemo(
+    () => (allApiRules ?? []).filter((r) => r.ruleId.startsWith("I-M2-") || r.ruleId.startsWith("V-M2-")),
+    [allApiRules],
+  );
+
+  const [exporting,  setExporting]  = useState(false);
+  const [activeTab,  setActiveTab]  = useState<"all" | "V-Rule" | "I-Rule">("all");
+  const [query,      setQuery]      = useState("");
+  const [severities, setSeverities] = useState<Set<string>>(new Set());
+
+  function toggleSev(s: string) {
+    setSeverities((prev) => {
+      const n = new Set(prev);
+      n.has(s) ? n.delete(s) : n.add(s);
+      return n;
+    });
+  }
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return m2Rules.filter((r) => {
+      if (activeTab !== "all" && r.ruleType !== activeTab) return false;
+      if (q && ![r.ruleId, r.ruleName, r.description, r.legalBasis].some((s) => s?.toLowerCase().includes(q))) return false;
+      if (severities.size && !severities.has(r.severity)) return false;
+      return true;
+    });
+  }, [m2Rules, activeTab, query, severities]);
+
+  const iCount = m2Rules.filter((r) => r.ruleType === "I-Rule").length;
+  const vCount = m2Rules.filter((r) => r.ruleType === "V-Rule").length;
+  const hasFilter = query || severities.size || activeTab !== "all";
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4 max-w-7xl mx-auto">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-3 max-w-5xl">
-      {/* Page header */}
-      <div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1">
-          <Link href="/m2/law"><span className="hover:text-blue-600 cursor-pointer">法令ダッシュ</span></Link>
-          <ChevronRight className="w-3 h-3" />
-          <span className="text-slate-600 font-semibold">V-08 / V-09 詳細</span>
+    <div className="space-y-4 max-w-7xl mx-auto">
+      {/* ヘッダー */}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight mb-1 flex items-center gap-2">
+            <Code2 className="w-7 h-7 text-blue-600" /> M2 説明義務 SWRLルール一覧
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            金商法第37条の2〜4・第45条 / 内閣府令117条 に基づく説明義務モジュール — I-Rules（推論）と V-Rules（違反検出）
+          </p>
         </div>
-        <h1 className="text-base font-bold text-slate-800">SWRLルール詳細（V-08 / V-09）</h1>
-        <p className="text-[11px] text-slate-500 mt-0.5">M2 説明義務モジュール SWRL知識モデル — 金商法「説明義務」SWRL知識モデルに基づく</p>
+        <button
+          disabled={exporting || m2Rules.length === 0}
+          onClick={() => exportPdf(m2Rules, setExporting)}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:bg-muted transition-colors disabled:opacity-50"
+        >
+          {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
+          {exporting ? "準備中..." : `PDF出力（${m2Rules.length}件）`}
+        </button>
       </div>
 
-      {/* FIBO共用説明 */}
-      <div className="flex items-start gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-[10px] text-blue-800">
-        <ChevronRight className="w-3 h-3 mt-0.5 flex-shrink-0" />
-        <span>
-          <strong>スキーマ共用方針：</strong>
-          fibo-fbc-fi-fi:ComplexFinancialInstrument 等の FIBO クラスは M1 と共用。
-          fsa:ExplanationRecord / fsa:ExplanationDeficiency / fsa:EnhancedExplanationRequired は M2 固有クラスとして FSA独自定義。
-        </span>
-      </div>
+      {/* フィルターパネル */}
+      <div className="border border-border rounded-xl bg-card shadow-sm">
+        <div className="p-3 border-b border-border bg-muted/20 flex flex-wrap items-center gap-3">
+          {/* タブ */}
+          <div className="flex gap-1 bg-muted rounded-lg p-1">
+            {([
+              { id: "all",    label: "全件",              count: m2Rules.length },
+              { id: "V-Rule", label: "V-Rules（違反検出）", count: vCount },
+              { id: "I-Rule", label: "I-Rules（中間推論）", count: iCount },
+            ] as const).map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={cn(
+                  "px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5",
+                  activeTab === t.id ? "bg-white shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t.label}
+                <span className={cn(
+                  "text-[10px] px-1.5 py-0.5 rounded-full font-mono",
+                  activeTab === t.id ? "bg-primary/10 text-primary" : "bg-muted-foreground/20 text-muted-foreground",
+                )}>
+                  {t.count}
+                </span>
+              </button>
+            ))}
+          </div>
 
-      {RULES.map((rule) => {
-        const annotated = buildAnnotated(rule.swrlLines, rule.reqId, rule.version);
-        return (
-          <div key={rule.id} className={cn("rounded-lg border-l-4 border border-slate-200 shadow-sm overflow-hidden", rule.color)}>
+          {/* 検索 */}
+          <div className="relative flex-1 min-w-[180px] max-w-sm">
+            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="ID・ルール名・条文で検索..."
+              className="w-full bg-background border border-border rounded-md pl-8 pr-8 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            {query && (
+              <button onClick={() => setQuery("")} className="absolute right-2.5 top-2">
+                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+              </button>
+            )}
+          </div>
 
-            {/* ── Rule header ── */}
-            <div className={cn("px-4 py-2.5 border-b border-slate-200/60 flex items-center justify-between gap-3 flex-wrap", rule.headerBg)}>
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge className="bg-blue-600 text-white font-mono text-xs px-2 py-0">{rule.id}</Badge>
-                  <Badge variant="outline" className="text-[9px] font-mono bg-red-50 text-red-700 border-red-200">V-Rule</Badge>
-                  <Badge variant="outline" className={cn("text-[9px]", rule.severityCls)}>{rule.severity}</Badge>
-                  <Badge variant="outline" className="text-[9px] font-mono text-slate-400">{rule.version}</Badge>
-                  <span className="text-[12px] font-semibold text-slate-700">{rule.title}</span>
-                </div>
-              </div>
-              <Link href="/m2/violations">
-                <button className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 border border-slate-200 bg-white rounded px-2 py-1">
-                  <BookMarked className="w-3 h-3" /> 検知履歴
+          {/* 重要度フィルター */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wide">重要度</span>
+            <div className="flex gap-1">
+              {SEVERITIES.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => toggleSev(s)}
+                  className={cn(
+                    "px-2 py-1 rounded border text-[10px] font-semibold transition-all",
+                    severities.has(s)
+                      ? SEV_CLS[s] + " ring-1 ring-current"
+                      : "bg-background border-border text-muted-foreground hover:bg-muted",
+                  )}
+                >
+                  {SEV_JP[s]}
                 </button>
-              </Link>
-            </div>
-
-            {/* ── Annotated SWRL code ── */}
-            <Card className="rounded-none border-0 border-b border-blue-100 shadow-none">
-              <CardHeader className="px-3 py-1.5 border-b border-blue-200 bg-blue-100 flex-row items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Code2 className="w-3 h-3 text-blue-600" />
-                  <span className="text-[11px] font-semibold text-blue-800">
-                    {rule.id} — SWRLコード ＋ 行ごとの日本語対訳
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  {(["body", "not-body", "head"] as LineKind[]).map((k) => (
-                    <span key={k} className={cn("px-1 py-0.5 rounded text-[8px] font-semibold", KIND_STYLE[k].badge)}>
-                      {KIND_STYLE[k].label}
-                    </span>
-                  ))}
-                </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                {/* Column headers */}
-                <div className="grid bg-blue-100 border-b border-blue-200" style={{ gridTemplateColumns: "2rem 1fr 1fr" }}>
-                  <div className="px-1 py-1 text-[9px] text-blue-400 font-semibold text-center">#</div>
-                  <div className="px-2 py-1 text-[9px] text-blue-600 font-semibold border-l border-blue-200">SWRLコード</div>
-                  <div className="px-2 py-1 text-[9px] text-blue-600 font-semibold border-l border-blue-200">日本語説明</div>
-                </div>
-                {/* Annotated rows */}
-                {annotated.map((sl) => {
-                  const s = KIND_STYLE[sl.kind];
-                  return (
-                    <div
-                      key={sl.no}
-                      className={cn("grid border-b border-blue-100 last:border-0 transition-colors", s.row)}
-                      style={{ gridTemplateColumns: "2rem 1fr 1fr" }}
-                    >
-                      {/* Line number */}
-                      <div className="px-1 py-1 text-[9px] text-slate-400 font-mono text-right select-none border-r border-blue-100 flex items-center justify-end">
-                        {sl.no}
-                      </div>
-                      {/* SWRL code */}
-                      <div className="px-2 py-1 border-r border-blue-100 min-w-0">
-                        <code className={cn(
-                          "text-[10px] font-mono leading-4 whitespace-pre-wrap break-all",
-                          sl.kind === "comment" || sl.kind === "source" ? "text-slate-400 italic" :
-                          sl.kind === "head"     ? "text-emerald-700" :
-                          sl.kind === "not-body" ? "text-red-700" :
-                          sl.kind === "blank"    ? "text-slate-400" :
-                          "text-slate-700"
-                        )}>
-                          {sl.raw || " "}
-                        </code>
-                      </div>
-                      {/* Japanese translation */}
-                      <div className="px-2 py-1 flex items-center gap-1.5 min-w-0">
-                        <span className={cn("flex-shrink-0 text-[8px] font-semibold px-1 py-0.5 rounded whitespace-nowrap", s.badge)}>
-                          {s.label}
-                        </span>
-                        <span className={cn(
-                          "text-[10px] leading-4",
-                          sl.kind === "comment" || sl.kind === "source" ? "text-slate-500 italic" :
-                          sl.kind === "head"     ? "text-emerald-800 font-medium" :
-                          sl.kind === "not-body" ? "text-red-700 font-medium" :
-                          sl.kind === "blank"    ? "text-slate-400 italic" :
-                          "text-slate-700"
-                        )}>
-                          {sl.jp}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </CardContent>
-            </Card>
-
-            {/* ── Meta cards ── */}
-            <div className="grid grid-cols-3 gap-2 p-3">
-              <Card className="bg-blue-50 border-blue-200 shadow-sm">
-                <CardContent className="p-2 space-y-0.5">
-                  <div className="flex items-center gap-1 text-[9px] text-blue-600 font-semibold uppercase tracking-wider">
-                    <BookOpen className="w-2.5 h-2.5" /> 根拠条文
-                  </div>
-                  <p className="text-[11px] text-blue-900 font-mono">{rule.article}</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-red-50 border-red-200 shadow-sm">
-                <CardContent className="p-2 space-y-0.5">
-                  <div className="flex items-center gap-1 text-[9px] text-red-600 font-semibold uppercase tracking-wider">
-                    <Shield className="w-2.5 h-2.5" /> 発動アクション
-                  </div>
-                  <p className="text-[11px] text-red-800 font-mono">{rule.action}</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-slate-50 border-slate-200 shadow-sm">
-                <CardContent className="p-2 space-y-0.5">
-                  <div className="flex items-center gap-1 text-[9px] text-slate-500 font-semibold uppercase tracking-wider">
-                    <Code2 className="w-2.5 h-2.5" /> FIBOクラス参照
-                  </div>
-                  <p className="text-[10px] text-blue-700 font-mono leading-snug">{rule.fibo}</p>
-                </CardContent>
-              </Card>
+              ))}
             </div>
           </div>
-        );
-      })}
+        </div>
+
+        {/* 件数バー */}
+        <div className="px-4 py-2 flex items-center gap-3 border-b border-border bg-muted/10 text-xs text-muted-foreground">
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <span>
+            <span className="font-semibold text-foreground">{filtered.length}</span> 件
+            {hasFilter && m2Rules.length !== filtered.length && ` / 全${m2Rules.length}件`}
+          </span>
+          {hasFilter && (
+            <button
+              onClick={() => { setQuery(""); setSeverities(new Set()); setActiveTab("all"); }}
+              className="ml-auto flex items-center gap-1 text-[11px] border border-border rounded px-2 py-0.5 bg-background hover:bg-muted transition-colors"
+            >
+              <X className="w-3 h-3" /> リセット
+            </button>
+          )}
+        </div>
+
+        {/* テーブル */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-muted/50 text-muted-foreground font-medium border-b border-border text-[10px] uppercase tracking-wide">
+              <tr>
+                <th className="px-3 py-2 whitespace-nowrap">ルールID / 種別</th>
+                <th className="px-3 py-2">ルール名 / 概要</th>
+                <th className="px-3 py-2 whitespace-nowrap">重要度</th>
+                <th className="px-3 py-2">法的根拠</th>
+                <th className="px-3 py-2 text-center whitespace-nowrap">発火数</th>
+                <th className="px-3 py-2 whitespace-nowrap">アクション</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((rule, i) => (
+                <RuleRow key={rule.id} rule={rule} odd={i % 2 === 1} />
+              ))}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-6 py-14 text-center text-muted-foreground">
+                    <Code2 className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                    <p className="text-sm">{hasFilter ? "条件に一致するルールがありません。" : "ルールデータがありません。"}</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* フッター凡例 */}
+        <div className="px-4 py-3 border-t border-border bg-muted/5 flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <Badge variant="outline" className="text-[9px] bg-blue-50 text-blue-600 border-blue-200">I</Badge>
+            <span>I-Rules：顧客/商品の中間クラスを推論するルール</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200">V</Badge>
+            <span>V-Rules：説明義務違反（ExplanationDeficiency）を検出するルール</span>
+          </div>
+          <div className="ml-auto flex items-center gap-1 text-[10px]">
+            <Info className="w-3 h-3" /> 行末の <span className="font-semibold">ⓘ</span> でSWRLコードをプレビュー表示
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
