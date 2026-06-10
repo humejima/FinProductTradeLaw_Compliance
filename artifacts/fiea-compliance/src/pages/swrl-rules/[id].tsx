@@ -122,6 +122,7 @@ interface SLine {
 }
 
 const VALUE_JP: Record<string, string> = {
+  // ── M1 適合性原則 ────────────────────────────────────────
   ":Age75Plus":   "75歳以上",
   ":AssetLt3M":  "300万円未満",
   ":Asset3to10M":"300〜1,000万円",
@@ -150,6 +151,35 @@ const VALUE_JP: Record<string, string> = {
   ":ActionRequireReConfirmation":"顧客再確認必須",
   ":ActionRequireElderlyProtocolCheck":"高齢顧客プロトコル確認",
   ":ActionImmediateEscalation":"即時エスカレーション",
+  // ── M2 説明義務 — 知識・説明水準 ────────────────────────
+  ":KnowledgeLow":           "知識水準低（KnowledgeLow）",
+  ":KnowledgeNone":          "知識水準なし（KnowledgeNone）",
+  ":KnowledgeHigh":          "知識水準高（KnowledgeHigh）",
+  ":ExplNone":               "説明なし（ExplNone）",
+  ":ExplDocumentOnly":       "書面交付のみ・口頭説明なし（ExplDocumentOnly）",
+  ":ExplStandard":           "標準説明（ExplStandard）",
+  ":ExplEnhanced":           "強化説明（ExplEnhanced）",
+  ":ExplElderlyEnhanced":    "高齢者強化説明（ExplElderlyEnhanced）",
+  // ── M2 説明義務 — 書面交付状態 ──────────────────────────
+  ":DocNotDelivered":        "未交付（DocNotDelivered）",
+  ":DocExpired":             "期限切れ（DocExpired）",
+  ":DocDelivered":           "交付済（DocDelivered）",
+  // ── M2 説明義務 — 書面記載項目 ──────────────────────────
+  ":MissingRiskInfo":        "元本割れリスク情報欠如",
+  ":MissingFeeInfo":         "手数料情報欠如",
+  ":MissingCancelInfo":      "解除条件情報欠如",
+  ":FormatNonCompliant":     "形式要件不適合（電子交付）",
+  // ── M2 説明義務 — 対応アクション ────────────────────────
+  ":ActionDeliverTransactionInitDoc":   "取引開始前書面の交付",
+  ":ActionRenewDocument":               "書面の更新・再交付",
+  ":ActionRequireEnhancedExplanation":  "強化説明（ExplEnhanced）の実施",
+  ":ActionRequireElderlyProtocol":      "高齢者プロトコルによる再説明（繰り返し確認≥2回）",
+  ":ActionObtainConfirmationDocument":  "理解確認書の徴求（JSDA規則）",
+  ":ActionObtainElectronicConsent":     "電子承諾の取得",
+  ":ActionEstablishInquirySystem":      "照会回答体制の整備",
+  ":ActionCorrectDisclosureDocument":   "書面の記載内容訂正",
+  "true":  "真（設定済）",
+  "false": "偽（未設定）",
 };
 
 type PFn = (a: string[]) => string;
@@ -174,22 +204,60 @@ const PRED_JP: Record<string, PFn> = {
   violationCode:                     ([, v])  => `違反コードを ${v} に設定`,
   violationSeverity:                 ([, v])  => `深刻度を「${VALUE_JP[v] ?? v}」に設定`,
   requiredAction:                    ([, v])  => `対応アクションを「${VALUE_JP[v] ?? v}」に設定`,
-  // I-Rule 推論済みクラス（body で参照）
-  ElderlyCustomerAccountHolder:      ([v]) => `${v} が高齢口座保有者クラスに属する（→ I-M1-01で推論済、75歳以上）`,
-  LowAssetAccountHolder:             ([v]) => `${v} が低資産口座保有者クラスに属する（→ I-M1-02で推論済、300万円未満）`,
-  LowDerivativeExperienceAccountHolder:([v]) => `${v} がデリバティブ系未経験者クラスに属する（→ I-M1-03で推論済）`,
-  LowStructuredExpAccountHolder:     ([v]) => `${v} が仕組み商品系未経験者クラスに属する（→ I-M1-03で推論済）`,
-  CapitalPreservationAccountHolder:  ([v]) => `${v} が元本保全重視口座保有者クラスに属する（→ I-M1-04で推論済）`,
-  HighRiskInstrument:                ([v]) => `${v} が高リスク商品クラスに属する（→ I-M1-05で推論済、G4以上）`,
-  UltraHighRiskInstrument:           ([v]) => `${v} が最高リスク商品クラスに属する（→ I-M1-05で推論済、G5）`,
-  ComplexFinancialInstrument:        ([v]) => `${v} が複雑性高商品クラスに属する（→ I-M1-06で推論済）`,
-  // Head クラス（結論）
+  // I-Rule 推論済みクラス（M1 body 参照）
+  ElderlyCustomerAccountHolder:      ([v]) => `${v} が高齢口座保有者クラスに属する（→ I-M1-01推論済、75歳以上）`,
+  LowAssetAccountHolder:             ([v]) => `${v} が低資産口座保有者クラスに属する（→ I-M1-02推論済、300万円未満）`,
+  LowDerivativeExperienceAccountHolder:([v]) => `${v} がデリバティブ系未経験者クラスに属する（→ I-M1-03推論済）`,
+  LowStructuredExpAccountHolder:     ([v]) => `${v} が仕組み商品系未経験者クラスに属する（→ I-M1-03推論済）`,
+  CapitalPreservationAccountHolder:  ([v]) => `${v} が元本保全重視口座保有者クラスに属する（→ I-M1-04推論済）`,
+  HighRiskInstrument:                ([v]) => `${v} が高リスク商品クラスに属する（→ I-M1-05推論済、G4以上）`,
+  UltraHighRiskInstrument:           ([v]) => `${v} が最高リスク商品クラスに属する（→ I-M1-05推論済、G5）`,
+  ComplexFinancialInstrument:        ([v]) => `${v} が複雑性高商品クラスに属する（→ I-M1-06推論済）`,
+  // M2 説明義務 — I-Rule 推論済みクラス（body 参照）
+  ExplanationObligation:             ([v]) => `${v} に説明義務（ExplanationObligation）が発生している（→ I-M2-01推論済）`,
+  EnhancedExplanationRequired:       ([v]) => `${v} に強化説明要求が設定されている（→ I-M2-02推論済: 低知識×複雑商品）`,
+  ElderlyExplanationRequired:        ([v]) => `${v} に高齢者強化説明要求が設定されている（→ I-M2-03推論済: 75歳以上）`,
+  ComprehensionConfirmationRequired: ([v]) => `${v} に理解確認書取得義務が設定されている（→ I-M2-04推論済: 仕組み債等）`,
+  // M2 説明義務 — プロパティ（属性・関係）
+  knowledgeLevel:                    ([c, v]) => `${c} の知識水準が「${VALUE_JP[v] ?? v}」`,
+  isProfessionalInvestor:            ([c, v]) => `${c} が特定投資家か: ${v === "true" ? "はい（適用除外対象）" : "いいえ（除外不可）"}`,
+  inquiryResponseSystemEstablished:  ([c, v]) => `${c} の照会回答体制が ${v === "true" ? "整備済（除外要件充足）" : "未整備 → V-M2-11発動"}`,
+  hasExplanationRecord:              ([s, e]) => `勧誘記録 ${s} に説明記録 ${e} が紐付く`,
+  explanationLevelAchieved:          ([s, v]) => `${s} の達成説明水準が「${VALUE_JP[v] ?? v}」`,
+  documentDeliveryStatus:            ([s, v]) => `${s} の書面交付状態が「${VALUE_JP[v] ?? v}」`,
+  hasPreContractDocument:            ([s, d]) => `勧誘記録 ${s} に契約前書面 ${d} が紐付く`,
+  hasTransactionInitDoc:             ([c, d]) => `顧客 ${c} に取引開始前書面 ${d} が交付済`,
+  hasContractConclusionDoc:          ([s, d]) => `勧誘記録 ${s} に契約締結時書面 ${d} が紐付く`,
+  disclosureItemCompleteness:        ([d, v]) => `書面 ${d} の記載項目完全性が「${VALUE_JP[v] ?? v}」`,
+  electronicConsentObtained:         ([d, v]) => `電子書面 ${d} の顧客承諾取得が ${v === "true" ? "取得済" : "未取得"}`,
+  notificationRouteConfirmed:        ([d, v]) => `電子書面 ${d} の閲覧導線確保が ${v === "true" ? "確保済" : "未確保"}`,
+  electronicDeliveryValidity:        ([d, v]) => `電子書面 ${d} の形式要件適合性が「${VALUE_JP[v] ?? v}」`,
+  repeatConfirmationCount:           ([e, n]) => `説明記録 ${e} の繰り返し確認回数が ${n} 回`,
+  comprehensionConfirmationDoc:      ([e, d]) => `説明記録 ${e} に理解確認書 ${d} が紐付く`,
+  solicitationDate:                  ([s, v]) => `勧誘記録 ${s} の勧誘日が ${v}`,
+  documentDeliveredAt:               ([d, v]) => `書面 ${d} の交付日が ${v}`,
+  // M2 説明義務 — クラス判定
+  StructuredProduct:                 ([v]) => `${v} が仕組み商品（StructuredProduct: EB債・仕組み債・ノックイン型等）である`,
+  DigitalConsentRecord:              ([v]) => `${v} が承諾型電子交付記録（DigitalConsentRecord）である`,
+  DigitalNotificationRecord:         ([v]) => `${v} が告知型電子交付記録（DigitalNotificationRecord）である`,
+  ElectronicDisclosureRecord:        ([v]) => `${v} が電子的開示記録（ElectronicDisclosureRecord）である`,
+  // M2 説明義務 — Head クラス（結論・違反生成）
+  DisclosureViolation:               ([v]) => `書面交付違反オブジェクト ${v} を生成する`,
+  SubstantiveExplanationViolation:   ([v]) => `実質的説明義務違反オブジェクト ${v} を生成する`,
+  ExemptionViolation:                ([v]) => `特定投資家除外要件違反オブジェクト ${v} を生成する`,
+  DisclosureExemptionApplies:        ([v]) => `説明義務適用除外（DisclosureExemptionApplies）を ${v} に設定する`,
+  // M1 Head クラス（結論）
   SuitabilityViolation:              ([v]) => `適合性違反オブジェクト ${v} を生成する`,
   ComplianceAlert:                   ([v]) => `コンプライアンスアラートオブジェクト ${v} を同時生成する`,
+  // 否定（negation-as-failure）
+  not:                               ([inner]) => `【否定】${inner.replace(/^[a-z][a-z0-9-]*:/i, "")} が存在しない（negation-as-failure）`,
   // SWRL Built-in
   greaterThan:                       ([a, b]) => `${a} ＞ ${b}（数値比較 Built-in）`,
   lessThan:                          ([a, b]) => `${a} ＜ ${b}（数値比較 Built-in）`,
   equal:                             ([a, b]) => `${a} ＝ ${b}（等値比較 Built-in）`,
+  notEqual:                          ([a, b]) => `${a} ≠ ${b}（不等値比較 Built-in）`,
+  subtract:                          ([r, a, b]) => `${r} = ${a} − ${b}（減算 Built-in）`,
+  memberOf:                          ([v, list]) => `${v} が ${list} のいずれかに属する（memberOf Built-in）`,
 };
 
 function parsePred(raw: string, isHead: boolean): string {
