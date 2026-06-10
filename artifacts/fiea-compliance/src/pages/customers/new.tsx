@@ -3,18 +3,14 @@ import { useLocation, Link } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-// Use enums from the API spec for values
-import { 
-  CustomerInputAgeBand, 
+import { cn } from "@/lib/utils";
+import {
+  CustomerInputAgeBand,
   CustomerInputFinancialAssetBand,
   CustomerInputKnowledgeLevel,
   CustomerInputRiskToleranceBand,
@@ -22,373 +18,379 @@ import {
   CustomerInputLiquidityNeed,
   CustomerInputInvestmentHorizon,
   ExperienceBandCategory,
-  ExperienceBandBand
+  ExperienceBandBand,
 } from "@workspace/api-client-react";
 
+// ── スキーマ ──────────────────────────────────────────────────────────────────
+
 const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  ageBand: z.nativeEnum(CustomerInputAgeBand),
+  name:               z.string().min(2, "2文字以上入力してください"),
+  ageBand:            z.nativeEnum(CustomerInputAgeBand),
   financialAssetBand: z.nativeEnum(CustomerInputFinancialAssetBand),
-  knowledgeLevel: z.nativeEnum(CustomerInputKnowledgeLevel),
-  riskToleranceBand: z.nativeEnum(CustomerInputRiskToleranceBand),
-  investmentObjective: z.nativeEnum(CustomerInputInvestmentObjective),
-  liquidityNeed: z.nativeEnum(CustomerInputLiquidityNeed),
-  investmentHorizon: z.nativeEnum(CustomerInputInvestmentHorizon),
-  isProfessional: z.boolean().default(false),
-  // Simplified for the UI, we'll just handle one experience for now
-  expEquity: z.nativeEnum(ExperienceBandBand),
-  expDerivative: z.nativeEnum(ExperienceBandBand),
+  knowledgeLevel:     z.nativeEnum(CustomerInputKnowledgeLevel),
+  riskToleranceBand:  z.nativeEnum(CustomerInputRiskToleranceBand),
+  investmentObjective:z.nativeEnum(CustomerInputInvestmentObjective),
+  liquidityNeed:      z.nativeEnum(CustomerInputLiquidityNeed),
+  investmentHorizon:  z.nativeEnum(CustomerInputInvestmentHorizon),
+  isProfessional:     z.boolean().default(false),
+  expEquity:          z.nativeEnum(ExperienceBandBand),
+  expDerivative:      z.nativeEnum(ExperienceBandBand),
+  expStructured:      z.nativeEnum(ExperienceBandBand),
+  expCrypto:          z.nativeEnum(ExperienceBandBand),
 });
+
+type FormValues = z.infer<typeof formSchema>;
+
+// ── 行コンポーネント ──────────────────────────────────────────────────────────
+
+function FormRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[200px_1fr] border-b border-slate-200 last:border-b-0 min-h-[44px]">
+      <div className="bg-slate-50 px-4 py-2.5 text-[12.5px] font-medium text-slate-600 flex items-center border-r border-slate-200 gap-1">
+        {label}
+        {required && <span className="text-red-500 text-[10px] ml-0.5">※</span>}
+      </div>
+      <div className="px-4 py-2 flex items-center">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function SelectField({ field, items }: { field: any; items: { value: string; label: string }[] }) {
+  return (
+    <Select onValueChange={field.onChange} defaultValue={field.value}>
+      <SelectTrigger className="h-8 text-[12.5px] bg-white border-slate-300 w-full max-w-xs">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value} className="text-[12.5px]">
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function SectionHeader({ title }: { title: string }) {
+  return (
+    <div className="bg-slate-700 text-white text-[12.5px] font-semibold px-4 py-2 tracking-wide">
+      {title}
+    </div>
+  );
+}
+
+// ── メインコンポーネント ───────────────────────────────────────────────────────
 
 export default function CustomerNew() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const createCustomer = useCreateCustomer();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
-      ageBand: CustomerInputAgeBand.Age30to49,
+      name:               "",
+      ageBand:            CustomerInputAgeBand.Age30to49,
       financialAssetBand: CustomerInputFinancialAssetBand.Asset3to10M,
-      knowledgeLevel: CustomerInputKnowledgeLevel.KnowledgeMedium,
-      riskToleranceBand: CustomerInputRiskToleranceBand.RiskTolMedium,
-      investmentObjective: CustomerInputInvestmentObjective.ObjGrowth,
-      liquidityNeed: CustomerInputLiquidityNeed.LiqNeedMedium,
-      investmentHorizon: CustomerInputInvestmentHorizon.Horizon1to5Y,
-      isProfessional: false,
-      expEquity: ExperienceBandBand.ExpNone,
-      expDerivative: ExperienceBandBand.ExpNone,
+      knowledgeLevel:     CustomerInputKnowledgeLevel.KnowledgeMedium,
+      riskToleranceBand:  CustomerInputRiskToleranceBand.RiskTolMedium,
+      investmentObjective:CustomerInputInvestmentObjective.ObjGrowth,
+      liquidityNeed:      CustomerInputLiquidityNeed.LiqNeedMedium,
+      investmentHorizon:  CustomerInputInvestmentHorizon.Horizon1to5Y,
+      isProfessional:     false,
+      expEquity:          ExperienceBandBand.ExpNone,
+      expDerivative:      ExperienceBandBand.ExpNone,
+      expStructured:      ExperienceBandBand.ExpNone,
+      expCrypto:          ExperienceBandBand.ExpNone,
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Transform flat form to experienceBands array
+  function onSubmit(values: FormValues) {
     const experienceBands = [
-      { category: ExperienceBandCategory.CatEquity, band: values.expEquity },
+      { category: ExperienceBandCategory.CatEquity,     band: values.expEquity },
       { category: ExperienceBandCategory.CatDerivative, band: values.expDerivative },
     ];
-
-    const data = {
-      name: values.name,
-      ageBand: values.ageBand,
-      financialAssetBand: values.financialAssetBand,
-      knowledgeLevel: values.knowledgeLevel,
-      riskToleranceBand: values.riskToleranceBand,
-      investmentObjective: values.investmentObjective,
-      liquidityNeed: values.liquidityNeed,
-      investmentHorizon: values.investmentHorizon,
-      isProfessional: values.isProfessional,
-      experienceBands,
-    };
-
-    createCustomer.mutate({ data }, {
-      onSuccess: (result) => {
-        toast({
-          title: "Customer created",
-          description: `Successfully created customer ${result.name}`,
-        });
-        setLocation(`/customers/${result.id}`);
+    createCustomer.mutate(
+      {
+        data: {
+          name:               values.name,
+          ageBand:            values.ageBand,
+          financialAssetBand: values.financialAssetBand,
+          knowledgeLevel:     values.knowledgeLevel,
+          riskToleranceBand:  values.riskToleranceBand,
+          investmentObjective:values.investmentObjective,
+          liquidityNeed:      values.liquidityNeed,
+          investmentHorizon:  values.investmentHorizon,
+          isProfessional:     values.isProfessional,
+          experienceBands,
+        },
       },
-      onError: (error) => {
-        toast({
-          title: "Error",
-          description: "Failed to create customer.",
-          variant: "destructive",
-        });
-        console.error(error);
-      }
-    });
+      {
+        onSuccess: (result) => {
+          toast({ title: "登録完了", description: `${result.name} を登録しました。` });
+          setLocation(`/customers/${result.id}`);
+        },
+        onError: () => {
+          toast({ title: "エラー", description: "登録に失敗しました。", variant: "destructive" });
+        },
+      },
+    );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <Link href="/customers" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors">
-        <ArrowLeft className="w-4 h-4 mr-2" /> Back to Customers
-      </Link>
-
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2 text-foreground">New Customer Profile</h1>
-        <p className="text-muted-foreground text-sm">Register a new customer and set their 9-band suitability profile variables.</p>
+    <div className="max-w-4xl mx-auto space-y-5">
+      <div className="flex items-center justify-between">
+        <Link href="/customers" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1">
+          <ArrowLeft className="w-3.5 h-3.5" /> 顧客マスターに戻る
+        </Link>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          
-          <Card className="bg-card border-border shadow-sm">
-            <CardHeader className="border-b border-border/50 pb-4">
-              <CardTitle className="text-lg">Basic Information</CardTitle>
-              <CardDescription>Primary identity and professional status.</CardDescription>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Full Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="John Doe" {...field} className="bg-background" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="isProfessional"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-border p-4 bg-muted/20">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <div className="space-y-1 leading-none">
-                      <FormLabel>Professional Investor</FormLabel>
-                      <p className="text-xs text-muted-foreground">
-                        Check if the customer is a qualified professional investor under FIEA. Exempts them from certain suitability checks.
-                      </p>
-                    </div>
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
 
-          <Card className="bg-card border-border shadow-sm">
-            <CardHeader className="border-b border-border/50 pb-4">
-              <CardTitle className="text-lg">Suitability Variables (9 Bands)</CardTitle>
-              <CardDescription>Variables required for SWRL I-Rule and V-Rule inference.</CardDescription>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                {/* Demographics & Knowledge */}
-                <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-2">Demographics & Knowledge</h3>
-                  
-                  <FormField
-                    control={form.control}
-                    name="ageBand"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Age Band</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select age band" /></SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value={CustomerInputAgeBand.AgeUnder30}>Under 30</SelectItem>
-                            <SelectItem value={CustomerInputAgeBand.Age30to49}>30 to 49</SelectItem>
-                            <SelectItem value={CustomerInputAgeBand.Age50to74}>50 to 74</SelectItem>
-                            <SelectItem value={CustomerInputAgeBand.Age75Plus}>75 and Over</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="knowledgeLevel"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Knowledge Level</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select knowledge level" /></SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value={CustomerInputKnowledgeLevel.KnowledgeNone}>None</SelectItem>
-                            <SelectItem value={CustomerInputKnowledgeLevel.KnowledgeLow}>Low</SelectItem>
-                            <SelectItem value={CustomerInputKnowledgeLevel.KnowledgeMedium}>Medium</SelectItem>
-                            <SelectItem value={CustomerInputKnowledgeLevel.KnowledgeHigh}>High</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="financialAssetBand"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Financial Assets</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select asset band" /></SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value={CustomerInputFinancialAssetBand.AssetLt3M}>Less than 3M JPY</SelectItem>
-                            <SelectItem value={CustomerInputFinancialAssetBand.Asset3to10M}>3M to 10M JPY</SelectItem>
-                            <SelectItem value={CustomerInputFinancialAssetBand.Asset10to30M}>10M to 30M JPY</SelectItem>
-                            <SelectItem value={CustomerInputFinancialAssetBand.AssetGe30M}>30M+ JPY</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                {/* Objectives & Risk */}
-                <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-2">Objectives & Risk Profile</h3>
-                  
-                  <FormField
-                    control={form.control}
-                    name="investmentObjective"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Investment Objective</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select objective" /></SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value={CustomerInputInvestmentObjective.ObjPreserve}>Preservation</SelectItem>
-                            <SelectItem value={CustomerInputInvestmentObjective.ObjStable}>Stable Yield</SelectItem>
-                            <SelectItem value={CustomerInputInvestmentObjective.ObjGrowth}>Capital Growth</SelectItem>
-                            <SelectItem value={CustomerInputInvestmentObjective.ObjSpeculative}>Speculative</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="riskToleranceBand"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Risk Tolerance</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select risk tolerance" /></SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value={CustomerInputRiskToleranceBand.RiskTolNone}>None (Risk Averse)</SelectItem>
-                            <SelectItem value={CustomerInputRiskToleranceBand.RiskTolLow}>Low</SelectItem>
-                            <SelectItem value={CustomerInputRiskToleranceBand.RiskTolMedium}>Medium</SelectItem>
-                            <SelectItem value={CustomerInputRiskToleranceBand.RiskTolHigh}>High</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="investmentHorizon"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Horizon</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value={CustomerInputInvestmentHorizon.HorizonLt1Y}>&lt; 1 Year</SelectItem>
-                              <SelectItem value={CustomerInputInvestmentHorizon.Horizon1to5Y}>1-5 Years</SelectItem>
-                              <SelectItem value={CustomerInputInvestmentHorizon.HorizonGe5Y}>5+ Years</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="liquidityNeed"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Liquidity Need</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value={CustomerInputLiquidityNeed.LiqNeedLow}>Low</SelectItem>
-                              <SelectItem value={CustomerInputLiquidityNeed.LiqNeedMedium}>Medium</SelectItem>
-                              <SelectItem value={CustomerInputLiquidityNeed.LiqNeedHigh}>High</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </div>
-
+          {/* ═══ メインフォーム ═══ */}
+          <div className="border border-slate-300 rounded shadow-sm overflow-hidden">
+            {/* タイトルバー */}
+            <div className="bg-white border-b border-slate-300 px-6 py-3 flex items-center justify-between">
+              <h1 className="text-base font-bold text-slate-800 tracking-wide">顧客情報登録</h1>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-slate-400">※ は必須項目</span>
               </div>
+            </div>
 
-              <div className="mt-8 border-t border-border pt-6">
-                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">Investment Experience</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* ─── 基本情報 ─── */}
+            <SectionHeader title="■ 基本情報" />
+            <div className="bg-white">
+              <FormRow label="顧客名" required>
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem className="w-full max-w-xs">
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="例：投信 太郎"
+                          className="h-8 text-[12.5px] border-slate-300 bg-white"
+                        />
+                      </FormControl>
+                      <FormMessage className="text-[10px]" />
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+
+              <FormRow label="年齢帯" required>
+                <FormField
+                  control={form.control}
+                  name="ageBand"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormControl>
+                        <SelectField field={field} items={[
+                          { value: CustomerInputAgeBand.AgeUnder30, label: "30歳未満" },
+                          { value: CustomerInputAgeBand.Age30to49,  label: "30〜49歳" },
+                          { value: CustomerInputAgeBand.Age50to74,  label: "50〜74歳" },
+                          { value: CustomerInputAgeBand.Age75Plus,  label: "75歳以上（高齢者）" },
+                        ]} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+
+              <FormRow label="知識水準" required>
+                <FormField
+                  control={form.control}
+                  name="knowledgeLevel"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormControl>
+                        <SelectField field={field} items={[
+                          { value: CustomerInputKnowledgeLevel.KnowledgeNone,   label: "知識なし" },
+                          { value: CustomerInputKnowledgeLevel.KnowledgeLow,    label: "初級" },
+                          { value: CustomerInputKnowledgeLevel.KnowledgeMedium, label: "中級" },
+                          { value: CustomerInputKnowledgeLevel.KnowledgeHigh,   label: "上級" },
+                        ]} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+
+              <FormRow label="特定投資家（プロ）">
+                <FormField
+                  control={form.control}
+                  name="isProfessional"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="w-4 h-4 rounded border-slate-300"
+                          />
+                          <span className="text-[12.5px] text-slate-600">該当する（金商法上の特定投資家）</span>
+                        </label>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+            </div>
+
+            {/* ─── 財務・リスク情報 ─── */}
+            <SectionHeader title="■ 財務・リスク情報" />
+            <div className="bg-white">
+              <FormRow label="資産状況" required>
+                <FormField
+                  control={form.control}
+                  name="financialAssetBand"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormControl>
+                        <SelectField field={field} items={[
+                          { value: CustomerInputFinancialAssetBand.AssetLt3M,    label: "300万円未満" },
+                          { value: CustomerInputFinancialAssetBand.Asset3to10M,  label: "300万円超〜1,000万円" },
+                          { value: CustomerInputFinancialAssetBand.Asset10to30M, label: "1,000万円超〜3,000万円" },
+                          { value: CustomerInputFinancialAssetBand.AssetGe30M,   label: "3,000万円以上" },
+                        ]} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+
+              <FormRow label="リスク許容度" required>
+                <FormField
+                  control={form.control}
+                  name="riskToleranceBand"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormControl>
+                        <SelectField field={field} items={[
+                          { value: CustomerInputRiskToleranceBand.RiskTolNone,   label: "リスク許容度ゼロ（保守的）" },
+                          { value: CustomerInputRiskToleranceBand.RiskTolLow,    label: "低（安定重視）" },
+                          { value: CustomerInputRiskToleranceBand.RiskTolMedium, label: "中（バランス型）" },
+                          { value: CustomerInputRiskToleranceBand.RiskTolHigh,   label: "高（積極的）" },
+                        ]} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+
+              <FormRow label="投資目的" required>
+                <FormField
+                  control={form.control}
+                  name="investmentObjective"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormControl>
+                        <SelectField field={field} items={[
+                          { value: CustomerInputInvestmentObjective.ObjPreserve,    label: "元本確保を最優先" },
+                          { value: CustomerInputInvestmentObjective.ObjStable,      label: "安定した収益を優先" },
+                          { value: CustomerInputInvestmentObjective.ObjGrowth,      label: "投資資産の価値増大を優先" },
+                          { value: CustomerInputInvestmentObjective.ObjSpeculative, label: "高リターンを積極的に追求" },
+                        ]} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+
+              <FormRow label="流動性ニーズ（資金の性格）" required>
+                <FormField
+                  control={form.control}
+                  name="liquidityNeed"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormControl>
+                        <SelectField field={field} items={[
+                          { value: CustomerInputLiquidityNeed.LiqNeedLow,    label: "流動性ニーズ低（長期運用可）" },
+                          { value: CustomerInputLiquidityNeed.LiqNeedMedium, label: "流動性ニーズ中" },
+                          { value: CustomerInputLiquidityNeed.LiqNeedHigh,   label: "流動性ニーズ高（換金性重視）" },
+                        ]} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+
+              <FormRow label="投資ホライズン" required>
+                <FormField
+                  control={form.control}
+                  name="investmentHorizon"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormControl>
+                        <SelectField field={field} items={[
+                          { value: CustomerInputInvestmentHorizon.HorizonLt1Y,   label: "1年未満（短期）" },
+                          { value: CustomerInputInvestmentHorizon.Horizon1to5Y,  label: "1〜5年（中期）" },
+                          { value: CustomerInputInvestmentHorizon.HorizonGe5Y,   label: "5年以上（長期）" },
+                        ]} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </FormRow>
+            </div>
+
+            {/* ─── 商品別投資経験 ─── */}
+            <SectionHeader title="■ 商品別投資経験" />
+            <div className="bg-white">
+              {[
+                { name: "expEquity"     as const, label: "株式" },
+                { name: "expDerivative" as const, label: "デリバティブ" },
+                { name: "expStructured" as const, label: "仕組み商品（EB債・ノックイン等）" },
+                { name: "expCrypto"     as const, label: "暗号資産" },
+              ].map(({ name, label }) => (
+                <FormRow key={name} label={label}>
                   <FormField
                     control={form.control}
-                    name="expEquity"
+                    name={name}
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Equity Experience</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select experience" /></SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value={ExperienceBandBand.ExpNone}>None</SelectItem>
-                            <SelectItem value={ExperienceBandBand.ExpLt3Y}>Less than 3 Years</SelectItem>
-                            <SelectItem value={ExperienceBandBand.ExpGe3Y}>3+ Years</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
+                      <FormItem className="w-full">
+                        <FormControl>
+                          <SelectField field={field} items={[
+                            { value: ExperienceBandBand.ExpNone,  label: "投資経験なし" },
+                            { value: ExperienceBandBand.ExpLt3Y,  label: "3年未満" },
+                            { value: ExperienceBandBand.ExpGe3Y,  label: "3年以上" },
+                          ]} />
+                        </FormControl>
                       </FormItem>
                     )}
                   />
-                  
-                  <FormField
-                    control={form.control}
-                    name="expDerivative"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Derivatives Experience</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select experience" /></SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value={ExperienceBandBand.ExpNone}>None</SelectItem>
-                            <SelectItem value={ExperienceBandBand.ExpLt3Y}>Less than 3 Years</SelectItem>
-                            <SelectItem value={ExperienceBandBand.ExpGe3Y}>3+ Years</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                </FormRow>
+              ))}
+            </div>
+          </div>
 
-          <div className="flex justify-end gap-4">
+          {/* ボタン */}
+          <div className="flex justify-end gap-3">
             <Link href="/customers">
-              <Button variant="outline" type="button">Cancel</Button>
+              <div className="px-4 py-2 rounded border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 cursor-pointer">
+                キャンセル
+              </div>
             </Link>
-            <Button type="submit" disabled={createCustomer.isPending} className="bg-primary">
-              {createCustomer.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-              Save Customer Profile
-            </Button>
+            <button
+              type="submit"
+              disabled={createCustomer.isPending}
+              className={cn(
+                "flex items-center gap-2 px-5 py-2 rounded bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors",
+                createCustomer.isPending && "opacity-60 cursor-not-allowed",
+              )}
+            >
+              {createCustomer.isPending
+                ? <><Loader2 className="w-4 h-4 animate-spin" /> 登録中...</>
+                : <><Save className="w-4 h-4" /> 顧客情報を登録する</>
+              }
+            </button>
           </div>
         </form>
       </Form>
