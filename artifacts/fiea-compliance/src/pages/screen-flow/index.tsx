@@ -1201,6 +1201,29 @@ function MockupTab() {
 // ── Chapter 6: Decision Flow ────────────────────────────────────────────────
 const DECISION_FLOWS = [
   {
+    id: "suitability",
+    title: '金商法「適合性原則」SWRLモデル',
+    subtitle: "一般向けフロー",
+    tag: "第40条",
+    tagColor: "bg-blue-100 text-blue-700 border-blue-200",
+    summary: "顧客に合わない商品を勧めないための確認フロー。説明記録確認 → デリバティブ未経験 → 資産・リスク → 元本保全 → 高齢者 → リスク許容度 → 流動性 → 知識 → 暗号資産の順に評価する。",
+    points: ["顧客に合わない高リスク商品は勧めない", "高齢者・低資産・未経験者は追加確認する", "説明記録と説明強化も適合性判断に含まれる"],
+    violations: [
+      { id: "V-08", label: "説明記録欠如",       color: "bg-red-600"    },
+      { id: "V-01", label: "勧誘停止",           color: "bg-red-600"    },
+      { id: "V-02", label: "上席承認",           color: "bg-orange-500" },
+      { id: "V-03", label: "再確認",             color: "bg-orange-500" },
+      { id: "V-04", label: "高齢者確認",         color: "bg-orange-500" },
+      { id: "V-05", label: "即時エスカレーション", color: "bg-red-600"   },
+      { id: "V-06", label: "不適合",             color: "bg-red-500"    },
+      { id: "V-07", label: "再確認",             color: "bg-orange-500" },
+      { id: "V-09", label: "要説明強化",         color: "bg-orange-400" },
+      { id: "V-10", label: "勧誘停止",           color: "bg-red-600"    },
+    ],
+    imgSrc: "/flow-suitability.jpg",
+    imgAlt: "適合性原則SWRLモデルフロー図",
+  },
+  {
     id: "explanation",
     title: '金商法「説明義務」SWRLモデル',
     subtitle: "一般向けフロー",
