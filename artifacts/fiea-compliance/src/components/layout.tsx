@@ -68,24 +68,18 @@ const M2_MAIN_MENU: NavItem[] = [
     icon: TrendingUp,
     children: [
       { name: "KPI・モニター", href: "/m2" },
+      { name: "業務フロー監視", href: "/flow-monitor" },
     ],
   },
   {
     id: "m2-explanations",
     name: "説明記録管理",
     href: "/m2/explanations",
-    icon: ClipboardList,
+    icon: Database,
     children: [
       { name: "説明記録一覧", href: "/m2/explanations" },
-    ],
-  },
-  {
-    id: "m2-violations",
-    name: "説明義務違反",
-    href: "/m2/violations",
-    icon: Shield,
-    children: [
-      { name: "違反一覧（V-08/V-09）", href: "/m2/violations" },
+      { name: "取込設定",     href: "/m2/explanations" },
+      { name: "データ変換",   href: "/m2/explanations" },
     ],
   },
   {
@@ -107,12 +101,13 @@ const M2_MAIN_MENU: NavItem[] = [
     href: "/m2/violations",
     icon: ClipboardList,
     children: [
-      { name: "是正一覧",   href: "/m2/violations" },
-      { name: "アラート管理", href: "/m2/alerts" },
-      { name: "証跡管理",   href: "/m2/audit-trail" },
-      { name: "例外承認",   href: "/m2/exceptions" },
-      { name: "是正措置",   href: "/m2/corrections" },
-      { name: "案件管理",   href: "/m2/cases" },
+      { name: "是正一覧",         href: "/m2/violations" },
+      { name: "アラート管理",     href: "/m2/alerts" },
+      { name: "証跡管理",         href: "/m2/audit-trail" },
+      { name: "デシジョンフロー", href: "/m2/violations" },
+      { name: "例外承認",         href: "/m2/exceptions" },
+      { name: "是正措置",         href: "/m2/corrections" },
+      { name: "案件管理",         href: "/m2/cases" },
     ],
   },
 ];
@@ -124,21 +119,13 @@ const M2_ADMIN_MENU: NavItem[] = [
     href: "/m2/law",
     icon: FileText,
     children: [
-      { name: "法令ダッシュ", href: "/m2/law", star: true },
-      { name: "条文取込", href: "/m2/articles" },
-      { name: "法令要件とSWRLルールマッピング", href: "/m2/requirements", star: true },
-      { name: "SWRLルール（I/V）一覧", href: "/m2/rules", star: true },
-      { name: "パイプライン構造図", href: "/m2/pipeline" },
-      { name: "要件×ルール マトリクス", href: "/m2/matrix" },
-    ],
-  },
-  {
-    id: "m2-audit",
-    name: "監査レポート（M2）",
-    href: "/m2/audit",
-    icon: ScanSearch,
-    children: [
-      { name: "第40条の2 監査", href: "/m2/audit" },
+      { name: "法令ダッシュ",                   href: "/m2/law",              star: true },
+      { name: "条文取込",                       href: "/m2/articles" },
+      { name: "法令要件とSWRLルールマッピング", href: "/m2/requirements",     star: true },
+      { name: "SWRLルール生成",                 href: "/m2/swrl-workbench",   star: true },
+      { name: "SWRLルール（I/V）一覧",          href: "/m2/rules",            star: true },
+      { name: "パイプライン構造図",             href: "/m2/pipeline" },
+      { name: "要件×ルール マトリクス",         href: "/m2/matrix" },
     ],
   },
   {
@@ -149,8 +136,33 @@ const M2_ADMIN_MENU: NavItem[] = [
     children: [
       { name: "マップ一覧",   href: "/m2/ontology/map" },
       { name: "オント管理",   href: "/m2/ontology/management" },
-      { name: "FIBOビュー",   href: "/m2/ontology/fibo" },
+      { name: "FIBOビュー",   href: "/m2/ontology/fibo",   star: true },
       { name: "GraphDB",      href: "/m2/ontology/graph" },
+      { name: "OWL差分",      href: "/fibo/diff" },
+      { name: "バックアップ", href: "/fibo/backup" },
+    ],
+  },
+  {
+    id: "m2-audit",
+    name: "監査・影響（M2）",
+    href: "/m2/audit",
+    icon: ScanSearch,
+    children: [
+      { name: "監査ログ",       href: "/m2/audit" },
+      { name: "監査FIEA",       href: "/audit/fiea" },
+      { name: "影響範囲分析",   href: "/audit/impact" },
+    ],
+  },
+  {
+    id: "m2-bizops",
+    name: "業務オペレーション",
+    href: "/customers",
+    icon: Briefcase,
+    children: [
+      { name: "商品リスク設定", href: "/fibo/product-risk", star: true },
+      { name: "事前審査",       href: "/customers/pre-screening" },
+      { name: "顧客管理",       href: "/customers" },
+      { name: "業務オペ",       href: "/customers/ops" },
     ],
   },
 ];
@@ -164,24 +176,18 @@ const M4_MAIN_MENU: NavItem[] = [
     icon: TrendingUp,
     children: [
       { name: "KPI・モニター", href: "/m4" },
+      { name: "業務フロー監視", href: "/flow-monitor" },
     ],
   },
   {
     id: "m4-transactions",
     name: "関連当事者取引",
     href: "/m4/transactions",
-    icon: ClipboardList,
+    icon: Database,
     children: [
-      { name: "取引一覧（RelatedPartyTransaction）", href: "/m4/transactions" },
-    ],
-  },
-  {
-    id: "m4-violations",
-    name: "利益相反違反",
-    href: "/m4/violations",
-    icon: Shield,
-    children: [
-      { name: "違反一覧（V-M4-01〜V-M4-12）", href: "/m4/violations" },
+      { name: "取引一覧", href: "/m4/transactions" },
+      { name: "取込設定", href: "/m4/transactions" },
+      { name: "データ変換", href: "/m4/transactions" },
     ],
   },
   {
@@ -203,12 +209,13 @@ const M4_MAIN_MENU: NavItem[] = [
     href: "/m4/violations",
     icon: ClipboardList,
     children: [
-      { name: "是正一覧",     href: "/m4/violations" },
-      { name: "アラート管理", href: "/m4/alerts" },
-      { name: "証跡管理",     href: "/m4/audit-trail" },
-      { name: "例外承認",     href: "/m4/exceptions" },
-      { name: "是正措置",     href: "/m4/corrections" },
-      { name: "案件管理",     href: "/m4/cases" },
+      { name: "是正一覧",         href: "/m4/violations" },
+      { name: "アラート管理",     href: "/m4/alerts" },
+      { name: "証跡管理",         href: "/m4/audit-trail" },
+      { name: "デシジョンフロー", href: "/m4/violations" },
+      { name: "例外承認",         href: "/m4/exceptions" },
+      { name: "是正措置",         href: "/m4/corrections" },
+      { name: "案件管理",         href: "/m4/cases" },
     ],
   },
 ];
@@ -220,29 +227,13 @@ const M4_ADMIN_MENU: NavItem[] = [
     href: "/m4/law",
     icon: FileText,
     children: [
-      { name: "法令ダッシュ", href: "/m4/law", star: true },
-      { name: "条文取込", href: "/m4/articles" },
-      { name: "法令要件とSWRLルールマッピング", href: "/m4/requirements", star: true },
-      { name: "パイプライン構造図", href: "/m4/pipeline" },
-      { name: "要件×ルール マトリクス", href: "/m4/matrix" },
-    ],
-  },
-  {
-    id: "m4-rules",
-    name: "SWRLルール（M4）",
-    href: "/m4/rules",
-    icon: FileText,
-    children: [
-      { name: "I-M4-01〜V-M4-12 詳細", href: "/m4/rules", star: true },
-    ],
-  },
-  {
-    id: "m4-audit",
-    name: "監査レポート（M4）",
-    href: "/m4/audit",
-    icon: ScanSearch,
-    children: [
-      { name: "第36条の2 監査", href: "/m4/audit" },
+      { name: "法令ダッシュ",                   href: "/m4/law",            star: true },
+      { name: "条文取込",                       href: "/m4/articles" },
+      { name: "法令要件とSWRLルールマッピング", href: "/m4/requirements",   star: true },
+      { name: "SWRLルール生成",                 href: "/swrl-rules/workbench", star: true },
+      { name: "SWRLルール（I/V）一覧",          href: "/m4/rules",          star: true },
+      { name: "パイプライン構造図",             href: "/m4/pipeline" },
+      { name: "要件×ルール マトリクス",         href: "/m4/matrix" },
     ],
   },
   {
@@ -253,8 +244,33 @@ const M4_ADMIN_MENU: NavItem[] = [
     children: [
       { name: "マップ一覧",   href: "/m4/ontology/map" },
       { name: "オント管理",   href: "/m4/ontology/management" },
-      { name: "FIBOビュー",   href: "/m4/ontology/fibo" },
+      { name: "FIBOビュー",   href: "/m4/ontology/fibo",   star: true },
       { name: "GraphDB",      href: "/m4/ontology/graph" },
+      { name: "OWL差分",      href: "/fibo/diff" },
+      { name: "バックアップ", href: "/fibo/backup" },
+    ],
+  },
+  {
+    id: "m4-audit",
+    name: "監査・影響（M4）",
+    href: "/m4/audit",
+    icon: ScanSearch,
+    children: [
+      { name: "監査ログ",     href: "/m4/audit" },
+      { name: "監査FIEA",     href: "/audit/fiea" },
+      { name: "影響範囲分析", href: "/audit/impact" },
+    ],
+  },
+  {
+    id: "m4-bizops",
+    name: "業務オペレーション",
+    href: "/customers",
+    icon: Briefcase,
+    children: [
+      { name: "商品リスク設定", href: "/fibo/product-risk", star: true },
+      { name: "事前審査",       href: "/customers/pre-screening" },
+      { name: "顧客管理",       href: "/customers" },
+      { name: "業務オペ",       href: "/customers/ops" },
     ],
   },
 ];
@@ -268,24 +284,18 @@ const M3_MAIN_MENU: NavItem[] = [
     icon: TrendingUp,
     children: [
       { name: "KPI・モニター", href: "/m3" },
+      { name: "業務フロー監視", href: "/flow-monitor" },
     ],
   },
   {
     id: "m3-advertisements",
-    name: "広告一覧",
+    name: "広告管理",
     href: "/m3/advertisements",
-    icon: ClipboardList,
+    icon: Database,
     children: [
-      { name: "広告一覧（fsa:Advertisement）", href: "/m3/advertisements" },
-    ],
-  },
-  {
-    id: "m3-violations",
-    name: "広告規制違反",
-    href: "/m3/violations",
-    icon: Shield,
-    children: [
-      { name: "違反一覧（V-M3-01〜V-M3-12）", href: "/m3/violations" },
+      { name: "広告一覧", href: "/m3/advertisements" },
+      { name: "取込設定", href: "/m3/advertisements" },
+      { name: "データ変換", href: "/m3/advertisements" },
     ],
   },
   {
@@ -307,12 +317,13 @@ const M3_MAIN_MENU: NavItem[] = [
     href: "/m3/violations",
     icon: ClipboardList,
     children: [
-      { name: "是正一覧",     href: "/m3/violations" },
-      { name: "アラート管理", href: "/m3/alerts" },
-      { name: "証跡管理",     href: "/m3/audit-trail" },
-      { name: "例外承認",     href: "/m3/exceptions" },
-      { name: "是正措置",     href: "/m3/corrections" },
-      { name: "案件管理",     href: "/m3/cases" },
+      { name: "是正一覧",         href: "/m3/violations" },
+      { name: "アラート管理",     href: "/m3/alerts" },
+      { name: "証跡管理",         href: "/m3/audit-trail" },
+      { name: "デシジョンフロー", href: "/m3/violations" },
+      { name: "例外承認",         href: "/m3/exceptions" },
+      { name: "是正措置",         href: "/m3/corrections" },
+      { name: "案件管理",         href: "/m3/cases" },
     ],
   },
 ];
@@ -324,29 +335,13 @@ const M3_ADMIN_MENU: NavItem[] = [
     href: "/m3/law",
     icon: FileText,
     children: [
-      { name: "法令ダッシュ", href: "/m3/law", star: true },
-      { name: "条文取込", href: "/m3/articles" },
-      { name: "法令要件とSWRLルールマッピング", href: "/m3/requirements", star: true },
-      { name: "パイプライン構造図", href: "/m3/pipeline" },
-      { name: "要件×ルール マトリクス", href: "/m3/matrix" },
-    ],
-  },
-  {
-    id: "m3-rules",
-    name: "SWRLルール（M3）",
-    href: "/m3/rules",
-    icon: FileText,
-    children: [
-      { name: "V-M3-01〜V-M3-12 詳細", href: "/m3/rules", star: true },
-    ],
-  },
-  {
-    id: "m3-audit",
-    name: "監査レポート（M3）",
-    href: "/m3/audit",
-    icon: ScanSearch,
-    children: [
-      { name: "第37条 監査", href: "/m3/audit" },
+      { name: "法令ダッシュ",                   href: "/m3/law",               star: true },
+      { name: "条文取込",                       href: "/m3/articles" },
+      { name: "法令要件とSWRLルールマッピング", href: "/m3/requirements",      star: true },
+      { name: "SWRLルール生成",                 href: "/swrl-rules/workbench", star: true },
+      { name: "SWRLルール（I/V）一覧",          href: "/m3/rules",             star: true },
+      { name: "パイプライン構造図",             href: "/m3/pipeline" },
+      { name: "要件×ルール マトリクス",         href: "/m3/matrix" },
     ],
   },
   {
@@ -357,8 +352,33 @@ const M3_ADMIN_MENU: NavItem[] = [
     children: [
       { name: "マップ一覧",   href: "/m3/ontology/map" },
       { name: "オント管理",   href: "/m3/ontology/management" },
-      { name: "FIBOビュー",   href: "/m3/ontology/fibo" },
+      { name: "FIBOビュー",   href: "/m3/ontology/fibo",   star: true },
       { name: "GraphDB",      href: "/m3/ontology/graph" },
+      { name: "OWL差分",      href: "/fibo/diff" },
+      { name: "バックアップ", href: "/fibo/backup" },
+    ],
+  },
+  {
+    id: "m3-audit",
+    name: "監査・影響（M3）",
+    href: "/m3/audit",
+    icon: ScanSearch,
+    children: [
+      { name: "監査ログ",     href: "/m3/audit" },
+      { name: "監査FIEA",     href: "/audit/fiea" },
+      { name: "影響範囲分析", href: "/audit/impact" },
+    ],
+  },
+  {
+    id: "m3-bizops",
+    name: "業務オペレーション",
+    href: "/customers",
+    icon: Briefcase,
+    children: [
+      { name: "商品リスク設定", href: "/fibo/product-risk", star: true },
+      { name: "事前審査",       href: "/customers/pre-screening" },
+      { name: "顧客管理",       href: "/customers" },
+      { name: "業務オペ",       href: "/customers/ops" },
     ],
   },
 ];
@@ -518,8 +538,9 @@ const PAGE_NAMES: Record<string, string> = {
   "/screen-flow": "画面遷移図",
   "/m2": "説明義務ダッシュボード",
   "/m2/explanations": "説明記録一覧",
-  "/m2/violations": "説明義務違反一覧（V-08/V-09）",
-  "/m2/rules": "SWRLルール（I/V）一覧（M2）",
+  "/m2/violations":      "説明義務違反一覧（V-M2-01〜V-M2-12）",
+  "/m2/swrl-workbench":  "SWRLルール生成（M2）",
+  "/m2/rules":           "SWRLルール（I/V）一覧（M2）",
   "/m2/audit": "第40条の2 監査レポート",
   "/m2/law": "法令ダッシュボード（M2）",
   "/m2/articles": "条文取込（M2）",
@@ -657,10 +678,8 @@ export default function Layout({ children }: LayoutProps) {
   useEffect(() => {
     setExpandedSections((prev) => {
       const next = new Set(prev);
-      const allMenus = activeM === "M2"
-        ? [...M2_MAIN_MENU, ...M2_ADMIN_MENU]
-        : [...MAIN_MENU, ...ADMIN_MENU];
-      for (const item of allMenus) {
+      const { main, admin } = getMenus(activeM);
+      for (const item of [...main, ...admin]) {
         if (isSectionActive(item, location)) next.add(item.id);
       }
       return next;
