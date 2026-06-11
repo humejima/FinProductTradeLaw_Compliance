@@ -1219,7 +1219,7 @@ const DECISION_FLOWS = [
       { id: "V-08", label: "説明記録欠如", color: "bg-red-600" },
       { id: "V-09", label: "要説明強化",   color: "bg-orange-500" },
     ],
-    imgSrc: "/flow-explanation.jpeg",
+    imgSrc: "/flow-explanation-m2.png",
     imgAlt: "説明義務SWRLモデルフロー図",
   },
   {

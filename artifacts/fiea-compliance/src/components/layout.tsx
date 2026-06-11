@@ -78,8 +78,8 @@ const M2_MAIN_MENU: NavItem[] = [
     icon: Database,
     children: [
       { name: "説明記録一覧", href: "/m2/explanations" },
-      { name: "取込設定",     href: "/m2/explanations" },
-      { name: "データ変換",   href: "/m2/explanations" },
+      { name: "取込設定",     href: "/m2/pipeline" },
+      { name: "データ変換",   href: "/m2/matrix" },
     ],
   },
   {
@@ -186,8 +186,8 @@ const M4_MAIN_MENU: NavItem[] = [
     icon: Database,
     children: [
       { name: "取引一覧", href: "/m4/transactions" },
-      { name: "取込設定", href: "/m4/transactions" },
-      { name: "データ変換", href: "/m4/transactions" },
+      { name: "取込設定", href: "/m4/pipeline" },
+      { name: "データ変換", href: "/m4/matrix" },
     ],
   },
   {
@@ -294,8 +294,8 @@ const M3_MAIN_MENU: NavItem[] = [
     icon: Database,
     children: [
       { name: "広告一覧", href: "/m3/advertisements" },
-      { name: "取込設定", href: "/m3/advertisements" },
-      { name: "データ変換", href: "/m3/advertisements" },
+      { name: "取込設定", href: "/m3/pipeline" },
+      { name: "データ変換", href: "/m3/matrix" },
     ],
   },
   {
