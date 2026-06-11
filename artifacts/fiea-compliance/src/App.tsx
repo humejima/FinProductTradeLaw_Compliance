@@ -86,6 +86,7 @@ import M2AuditTrail from "@/pages/m2/audit-trail";
 import M2Exceptions from "@/pages/m2/exceptions";
 import M2Corrections from "@/pages/m2/corrections";
 import M2Cases from "@/pages/m2/cases";
+import M2DecisionFlow from "@/pages/m2/decision-flow";
 import M3Dashboard from "@/pages/m3";
 import M3Advertisements from "@/pages/m3/advertisements";
 import M3Violations from "@/pages/m3/violations";
@@ -110,6 +111,7 @@ import M3AuditTrail from "@/pages/m3/audit-trail";
 import M3Exceptions from "@/pages/m3/exceptions";
 import M3Corrections from "@/pages/m3/corrections";
 import M3Cases from "@/pages/m3/cases";
+import M3DecisionFlow from "@/pages/m3/decision-flow";
 import M4Dashboard from "@/pages/m4";
 import M4Transactions from "@/pages/m4/transactions";
 import M4Violations from "@/pages/m4/violations";
@@ -134,6 +136,7 @@ import M4AuditTrail from "@/pages/m4/audit-trail";
 import M4Exceptions from "@/pages/m4/exceptions";
 import M4Corrections from "@/pages/m4/corrections";
 import M4Cases from "@/pages/m4/cases";
+import M4DecisionFlow from "@/pages/m4/decision-flow";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -230,6 +233,7 @@ function Router() {
         <Route path="/m2/exceptions" component={M2Exceptions} />
         <Route path="/m2/corrections" component={M2Corrections} />
         <Route path="/m2/cases" component={M2Cases} />
+        <Route path="/m2/decision-flow" component={M2DecisionFlow} />
 
         {/* M3 広告規制 */}
         <Route path="/m3" component={M3Dashboard} />
@@ -256,6 +260,7 @@ function Router() {
         <Route path="/m3/exceptions" component={M3Exceptions} />
         <Route path="/m3/corrections" component={M3Corrections} />
         <Route path="/m3/cases" component={M3Cases} />
+        <Route path="/m3/decision-flow" component={M3DecisionFlow} />
 
         {/* M4 利益相反管理 */}
         <Route path="/m4" component={M4Dashboard} />
@@ -282,6 +287,7 @@ function Router() {
         <Route path="/m4/exceptions" component={M4Exceptions} />
         <Route path="/m4/corrections" component={M4Corrections} />
         <Route path="/m4/cases" component={M4Cases} />
+        <Route path="/m4/decision-flow" component={M4DecisionFlow} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />
