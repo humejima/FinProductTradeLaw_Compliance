@@ -56,7 +56,7 @@ const M_META: Record<string, { label: string; href: string; article: string; act
 const B_CATEGORIES = ["B1", "B2", "B3", "B4"];
 
 const B_META: Record<string, { label: string; href: string; article: string; active: boolean }> = {
-  B1: { label: "B1 デリバ適合性",  href: "/b1",  article: "金商法 第40条/38条の2", active: true  },
+  B1: { label: "B1 OTCデリバ適合性",  href: "/b1",  article: "金商法 第40条/38条の2", active: true  },
   B2: { label: "B2",              href: "/b2",  article: "—",                    active: false },
   B3: { label: "B3",              href: "/b3",  article: "—",                    active: false },
   B4: { label: "B4",              href: "/b4",  article: "—",                    active: false },
@@ -594,7 +594,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/decision-flow": "デシジョンフロー（M2）",
   "/m3/decision-flow": "デシジョンフロー（M3）",
   "/m4/decision-flow": "デシジョンフロー（M4）",
-  "/b1": "B1 デリバ適合性ダッシュボード",
+  "/b1": "B1 OTCデリバ適合性ダッシュボード",
   "/b1/violations": "B1 違反一覧（V-B1-11〜V-B1-16 + V-B1-OPT）",
   "/b1/decision-flow": "適合性チェックシート（B1: デリバ適合性）",
   "/b1/rules": "B1 SWRLルール一覧",

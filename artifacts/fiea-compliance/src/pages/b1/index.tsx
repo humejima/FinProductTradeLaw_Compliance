@@ -130,7 +130,7 @@ export default function B1Dashboard() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Layers className="w-6 h-6 text-violet-600" />
-            <h1 className="text-3xl font-bold tracking-tight">B1 デリバ適合性原則ダッシュボード</h1>
+            <h1 className="text-3xl font-bold tracking-tight">B1 OTCデリバ適合性原則ダッシュボード</h1>
             <Badge variant="outline" className="font-mono text-xs text-slate-400">v2.0</Badge>
           </div>
           <p className="text-sm text-muted-foreground">

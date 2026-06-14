@@ -311,7 +311,7 @@ body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size
 @media print{.rule-card{page-break-inside:avoid}.section-header{page-break-after:avoid}}
 </style></head><body>
 <div class="cover">
-  <div class="cover-badge">金融商品取引法 B1 デリバ適合性原則 v2.0</div>
+  <div class="cover-badge">金融商品取引法 B1 OTCデリバ適合性原則 v2.0</div>
   <div class="cover-title">B1 SWRLルール 全件一覧</div>
   <div class="cover-meta">
     <span><b>出力日時：</b>${escHtml(now)}</span>
