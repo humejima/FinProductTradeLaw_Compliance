@@ -415,15 +415,6 @@ const B1_MAIN_MENU: NavItem[] = [
       { name: "デシジョンフロー", href: "/b1/decision-flow" },
     ],
   },
-  {
-    id: "b1-rules",
-    name: "SWRLルール（B1）",
-    href: "/b1/rules",
-    icon: BrainCircuit,
-    children: [
-      { name: "ルール一覧（V/I）", href: "/b1/rules" },
-    ],
-  },
 ];
 
 const B1_ADMIN_MENU: NavItem[] = [
@@ -444,6 +435,15 @@ const B1_ADMIN_MENU: NavItem[] = [
     icon: FileText,
     children: [
       { name: "法令ダッシュボード", href: "/b1/law" },
+    ],
+  },
+  {
+    id: "b1-rules",
+    name: "SWRLルール（B1）",
+    href: "/b1/rules",
+    icon: BrainCircuit,
+    children: [
+      { name: "ルール一覧（V/I）", href: "/b1/rules" },
     ],
   },
   {
