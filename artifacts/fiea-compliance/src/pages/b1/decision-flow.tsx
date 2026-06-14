@@ -1,14 +1,58 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   ChevronDown, ChevronRight, CheckCircle2, XCircle, AlertTriangle,
-  Shield, Brain, FileDown, User, Building2, Info,
+  Shield, Brain, FileDown, User, Building2, Info, Database, Loader2,
 } from "lucide-react";
 
-// ── SWRL評価モック（顧客ごとに発火ルールを定義）─────────────────────────────
+// ── 顧客マスタ型（APIレスポンス）───────────────────────────────────────────────
+
+interface CorporateCustomer {
+  id: string;
+  corporateId: string;
+  companyName: string;
+  industry: string;
+  capital: string;
+  employees: number;
+  hq: string;
+  rank: "A" | "B" | "C";
+  isProfessional: boolean;
+  isHedgePurpose: boolean;
+  derivativeExp: "ExpNone" | "ExpLow" | "ExpMedium" | "ExpHigh";
+  riskTolBand: string;
+  creditLineApproved: boolean;
+  latestProduct: string;
+  suitabilityProfile: {
+    hedgePurposeVerified: boolean;
+    solicitationConsentDate: string | null;
+    consentStatus: "confirmed" | "pending" | "refused";
+  };
+  violations: number;
+  status: "ok" | "warning" | "alert";
+}
+
+const DERIV_EXP_LABELS: Record<string, string> = {
+  ExpNone: "経験なし",
+  ExpLow:  "低（1〜3件）",
+  ExpMedium: "中（4〜9件）",
+  ExpHigh: "高（10件以上）",
+};
+const CONSENT_LABELS: Record<string, string> = {
+  confirmed: "同意確認済",
+  pending:   "確認待ち",
+  refused:   "拒否",
+};
+const RISK_TOL_LABELS: Record<string, string> = {
+  RiskTolNone: "許容度ゼロ",
+  RiskTolLow:  "低",
+  RiskTolMedium: "中",
+  RiskTolHigh: "高",
+};
+
+// ── チェックシート用プロファイル ────────────────────────────────────────────────
 
 interface CustomerProfile {
   id: string;
@@ -19,44 +63,79 @@ interface CustomerProfile {
   iRuleFired: Set<string>;
   hedgePurpose: boolean;
   professionalInvestor: boolean;
+  // 顧客マスタから取得した登録済みフィールド
+  industry?: string;
+  capital?: string;
+  derivativeExp?: string;
+  riskTolBand?: string;
+  creditLineApproved?: boolean;
+  consentStatus?: "confirmed" | "pending" | "refused";
+  solicitationConsentDate?: string | null;
+  hedgePurposeVerified?: boolean;
+  hq?: string;
 }
 
-const CUSTOMERS: CustomerProfile[] = [
-  {
-    id: "CC-B1-001",
-    name: "株式会社東洋貿易",
-    instrument: "USD/JPY 通貨オプション（バリア付）",
-    productType: "通貨オプション",
-    firedRules: new Set(["V-B1-13"]),
-    iRuleFired: new Set(["I-B1-08"]),
-    hedgePurpose: true,
-    professionalInvestor: false,
-  },
-  {
-    id: "CC-B1-008",
-    name: "山田機工株式会社",
-    instrument: "円金利スワップ 5年（固定受取）",
-    productType: "金利スワップ",
-    firedRules: new Set<string>(),
-    iRuleFired: new Set(["I-B1-08", "I-B1-09"]),
-    hedgePurpose: true,
-    professionalInvestor: false,
-  },
-  {
-    id: "CC-B1-007",
-    name: "東海物産株式会社",
-    instrument: "USD/JPY 通貨オプション Grade5",
-    productType: "通貨オプション",
-    firedRules: new Set(["V-B1-11", "V-B1-12", "V-B1-16"]),
-    iRuleFired: new Set<string>(),
-    hedgePurpose: false,
-    professionalInvestor: false,
-  },
-];
+function deriveCustomerProfile(c: CorporateCustomer): CustomerProfile {
+  const firedRules = new Set<string>();
+  const iRuleFired = new Set<string>();
+
+  // I-B1-09: 特定投資家
+  if (c.isProfessional) iRuleFired.add("I-B1-09");
+
+  // I-B1-08: ヘッジ目的確認済（実需確認 + 確認書面あり）
+  if (c.isHedgePurpose && c.suitabilityProfile.hedgePurposeVerified)
+    iRuleFired.add("I-B1-08");
+
+  // I-B1-07: 勧誘受託意思なし（ヘッジ/特定投資家除外なし）
+  if (
+    c.suitabilityProfile.consentStatus !== "confirmed" &&
+    !c.isHedgePurpose &&
+    !c.isProfessional
+  ) iRuleFired.add("I-B1-07");
+
+  // V-B1-16: デリバ無経験 × 高リスクOTC（特定投資家除外なし）
+  if (c.derivativeExp === "ExpNone" && !c.isProfessional)
+    firedRules.add("V-B1-16");
+
+  // V-B1-11: 再勧誘禁止違反（拒否済み顧客への再勧誘）
+  if (c.suitabilityProfile.consentStatus === "refused")
+    firedRules.add("V-B1-11");
+
+  // V-B1-12: 不招請勧誘（ヘッジ/特定投資家の除外なしかつ拒否）
+  if (
+    c.suitabilityProfile.consentStatus === "refused" &&
+    !c.isHedgePurpose &&
+    !c.isProfessional
+  ) firedRules.add("V-B1-12");
+
+  const productType = c.latestProduct.includes("オプション") ? "通貨オプション"
+    : c.latestProduct.includes("スワップ") ? "金利スワップ"
+    : "その他デリバ";
+
+  return {
+    id: c.corporateId,
+    name: c.companyName,
+    instrument: c.latestProduct,
+    productType,
+    firedRules,
+    iRuleFired,
+    hedgePurpose: c.isHedgePurpose,
+    professionalInvestor: c.isProfessional,
+    industry: c.industry,
+    capital: c.capital,
+    derivativeExp: c.derivativeExp,
+    riskTolBand: c.riskTolBand,
+    creditLineApproved: c.creditLineApproved,
+    consentStatus: c.suitabilityProfile.consentStatus,
+    solicitationConsentDate: c.suitabilityProfile.solicitationConsentDate,
+    hedgePurposeVerified: c.suitabilityProfile.hedgePurposeVerified,
+    hq: c.hq,
+  };
+}
 
 // ── チェックシート定義 ────────────────────────────────────────────────────────
 
-type ItemStatus = "ok" | "violation" | "warning" | "manual" | "na";
+type ItemStatus = "ok" | "violation" | "warning" | "manual" | "registered" | "na";
 
 interface CheckItem {
   id: string;
@@ -68,6 +147,7 @@ interface CheckItem {
   inputType: "auto" | "boolean" | "text";
   required: boolean;
   currencyOptionOnly?: boolean;
+  registryValue?: (c: CustomerProfile) => string | undefined; // 顧客マスタから自動入力
 }
 
 interface Section {
@@ -85,7 +165,8 @@ const SECTIONS: Section[] = [
     title: "法人属性・権限確認",
     color: "text-sky-700", border: "border-sky-300", bg: "bg-sky-50",
     items: [
-      { id: "corporate-entity", name: "法人格確認済", description: "登記簿謄本等により法人格を確認済か", inputType: "boolean", required: true },
+      { id: "corporate-entity", name: "法人格確認済", description: "登記簿謄本等により法人格を確認済か", inputType: "boolean", required: true,
+        registryValue: (c) => c.name ? "顧客登録済" : undefined },
       { id: "articles-scope", name: "定款目的範囲内確認済", description: "取引が法人目的の範囲内であるか", inputType: "boolean", required: true },
       { id: "authority", name: "権限・代表権確認済", description: "契約締結者の代表権・代理権等を確認済か", inputType: "boolean", required: true },
       { id: "board-resolution", name: "機関意思決定確認済", description: "取締役会決議・稟議等の機関決定を確認済か", inputType: "boolean", required: true },
@@ -105,7 +186,8 @@ const SECTIONS: Section[] = [
     title: "財務属性・利用目的",
     color: "text-emerald-700", border: "border-emerald-300", bg: "bg-emerald-50",
     items: [
-      { id: "capital", name: "資本金", description: "直近期の資本金", inputType: "text", required: false },
+      { id: "capital", name: "資本金", description: "直近期の資本金", inputType: "text", required: false,
+        registryValue: (c) => c.capital },
       { id: "revenue", name: "年間売上高", description: "直近期の年間売上高", inputType: "text", required: false },
       { id: "net-assets", name: "純資産額", description: "直近期の純資産額", inputType: "text", required: false },
       {
@@ -126,8 +208,10 @@ const SECTIONS: Section[] = [
         inputType: "auto",
         required: true,
       },
-      { id: "credit-line", name: "与信枠設定状況", description: "与信枠が設定済か、申請要か等", inputType: "boolean", required: false },
-      { id: "purpose", name: "利用目的", description: "借入ヘッジ、外貨建債務ヘッジ等の利用目的", inputType: "text", required: true },
+      { id: "credit-line", name: "与信枠設定状況", description: "与信枠が設定済か、申請要か等", inputType: "boolean", required: false,
+        registryValue: (c) => c.creditLineApproved !== undefined ? (c.creditLineApproved ? "承認済み" : "未承認") : undefined },
+      { id: "purpose", name: "利用目的", description: "借入ヘッジ、外貨建債務ヘッジ等の利用目的", inputType: "text", required: true,
+        registryValue: (c) => c.hedgePurpose ? "ヘッジ目的" : undefined },
       { id: "speculation", name: "投機性確認結果", description: "実需と無関係な投機目的かの確認結果", inputType: "boolean", required: true },
     ],
   },
@@ -144,6 +228,7 @@ const SECTIONS: Section[] = [
         iRules: ["I-B1-07", "I-M1-03"],
         inputType: "auto",
         required: true,
+        registryValue: (c) => c.derivativeExp ? DERIV_EXP_LABELS[c.derivativeExp] ?? c.derivativeExp : undefined,
       },
       { id: "deriv-exp-products", name: "主な経験商品", description: "金利SW、為替予約、通貨OP等の経験商品", inputType: "text", required: false },
       { id: "deriv-exp-years", name: "取引経験年数", description: "デリバ取引経験年数", inputType: "text", required: false },
@@ -231,6 +316,7 @@ const SECTIONS: Section[] = [
         violationIfFired: true,
         inputType: "auto",
         required: true,
+        registryValue: (c) => c.consentStatus ? CONSENT_LABELS[c.consentStatus] ?? c.consentStatus : undefined,
       },
       {
         id: "re-solicitation",
@@ -335,21 +421,28 @@ const SECTIONS: Section[] = [
 // ── ステータス計算 ─────────────────────────────────────────────────────────────
 
 function computeItemStatus(item: CheckItem, customer: CustomerProfile): ItemStatus {
-  if (item.inputType !== "auto") return "manual";
+  // SWRL自動判定（autoまたはiRulesがある場合はSWRL優先）
+  if (item.inputType === "auto" || item.autoRules?.length || item.iRules?.length) {
+    const vFired = (item.autoRules ?? []).some((r) => customer.firedRules.has(r));
+    if (vFired) return "violation";
 
-  const vFired = (item.autoRules ?? []).some((r) => customer.firedRules.has(r));
-  if (vFired) return "violation";
-
-  if (item.iRules && item.iRules.length > 0) {
-    const iFired = item.iRules.some((r) => customer.iRuleFired.has(r));
-    if (iFired) {
-      return item.violationIfFired === false ? "ok" : "violation";
+    if (item.iRules && item.iRules.length > 0) {
+      const iFired = item.iRules.some((r) => customer.iRuleFired.has(r));
+      if (iFired) return item.violationIfFired === false ? "ok" : "violation";
+      if (item.violationIfFired === true) return "ok";
+      if (item.violationIfFired === false) return "warning";
     }
-    if (item.violationIfFired === true) return "ok";
-    if (item.violationIfFired === false) return "warning";
+
+    if (item.inputType === "auto") return "ok";
   }
 
-  return "ok";
+  // 顧客マスタから自動入力できる場合は「登録済」
+  if (item.registryValue) {
+    const val = item.registryValue(customer);
+    if (val !== undefined) return "registered";
+  }
+
+  return "manual";
 }
 
 function overallJudgment(customer: CustomerProfile): { label: string; color: string; bg: string; desc: string } {
@@ -364,11 +457,12 @@ function overallJudgment(customer: CustomerProfile): { label: string; color: str
 // ── UI部品 ────────────────────────────────────────────────────────────────────
 
 const STATUS_CONFIG = {
-  ok:        { icon: CheckCircle2, cls: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200", label: "適合" },
-  violation: { icon: XCircle,      cls: "text-red-600",     bg: "bg-red-50 border-red-200",         label: "違反検知" },
-  warning:   { icon: AlertTriangle,cls: "text-amber-600",   bg: "bg-amber-50 border-amber-200",     label: "要確認" },
-  manual:    { icon: Info,          cls: "text-slate-400",   bg: "bg-slate-50 border-slate-200",     label: "手入力" },
-  na:        { icon: Info,          cls: "text-slate-300",   bg: "bg-slate-50 border-slate-100",     label: "N/A" },
+  ok:         { icon: CheckCircle2, cls: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200", label: "適合" },
+  violation:  { icon: XCircle,      cls: "text-red-600",     bg: "bg-red-50 border-red-200",         label: "違反検知" },
+  warning:    { icon: AlertTriangle,cls: "text-amber-600",   bg: "bg-amber-50 border-amber-200",     label: "要確認" },
+  manual:     { icon: Info,         cls: "text-slate-400",   bg: "bg-slate-50 border-slate-200",     label: "手入力" },
+  registered: { icon: Database,     cls: "text-violet-600",  bg: "bg-violet-50 border-violet-200",   label: "登録済" },
+  na:         { icon: Info,         cls: "text-slate-300",   bg: "bg-slate-50 border-slate-100",     label: "N/A" },
 };
 
 function StatusBadge({ status }: { status: ItemStatus }) {
@@ -395,11 +489,14 @@ function RuleBadge({ id }: { id: string }) {
 
 function CheckItemRow({ item, customer }: { item: CheckItem; customer: CustomerProfile }) {
   const status = computeItemStatus(item, customer);
+  const regVal = status === "registered" ? item.registryValue?.(customer) : undefined;
 
   return (
     <div className={cn(
       "flex items-center gap-2 px-3 py-1.5 border-b border-slate-100 last:border-0 transition-colors",
-      status === "violation" ? "bg-red-50/60" : "hover:bg-slate-50/40"
+      status === "violation"  ? "bg-red-50/60"    :
+      status === "registered" ? "bg-violet-50/30" :
+      "hover:bg-slate-50/40"
     )}>
       {item.required
         ? <span className="text-red-400 text-[9px] font-bold flex-shrink-0">必</span>
@@ -408,6 +505,11 @@ function CheckItemRow({ item, customer }: { item: CheckItem; customer: CustomerP
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[12px] font-semibold text-slate-800 leading-tight">{item.name}</span>
+          {regVal && (
+            <span className="text-[10px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 rounded px-1.5 py-0">
+              {regVal}
+            </span>
+          )}
           {item.currencyOptionOnly && (
             <span className="text-[8.5px] bg-blue-50 text-blue-600 border border-blue-200 px-1 py-0 rounded font-semibold">通貨OP</span>
           )}
@@ -470,16 +572,42 @@ function SectionCard({
 // ── メインコンポーネント ───────────────────────────────────────────────────────
 
 export default function B1CheckSheet() {
-  const [customerId, setCustomerId] = useState(CUSTOMERS[0].id);
+  const [customers, setCustomers] = useState<CustomerProfile[]>([]);
+  const [customerId, setCustomerId] = useState<string>("");
+  const [apiLoading, setApiLoading] = useState(true);
+  const [apiSource, setApiSource] = useState<"neo4j" | "memory" | null>(null);
+
+  useEffect(() => {
+    fetch("/api/b1/customers")
+      .then((r) => r.json() as Promise<{ data: CorporateCustomer[]; source: "neo4j" | "memory" }>)
+      .then((json) => {
+        const profiles = json.data.map(deriveCustomerProfile);
+        setCustomers(profiles);
+        if (profiles.length > 0) setCustomerId(profiles[0].id);
+        setApiSource(json.source);
+      })
+      .catch(() => {
+        // フォールバック：スタティックデータ
+        const fallback: CustomerProfile[] = [
+          { id: "CC-B1-001", name: "株式会社東洋貿易", instrument: "USD/JPY 通貨オプション（バリア付）", productType: "通貨オプション", firedRules: new Set(["V-B1-13"]), iRuleFired: new Set(["I-B1-08"]), hedgePurpose: true, professionalInvestor: false, capital: "—", creditLineApproved: true, consentStatus: "confirmed" },
+          { id: "CC-B1-008", name: "山田機工株式会社", instrument: "円金利スワップ 5年", productType: "金利スワップ", firedRules: new Set(), iRuleFired: new Set(["I-B1-08", "I-B1-09"]), hedgePurpose: true, professionalInvestor: true, consentStatus: "confirmed" },
+          { id: "CC-B1-007", name: "東海物産株式会社", instrument: "USD/JPY 通貨オプション Grade5", productType: "通貨オプション", firedRules: new Set(["V-B1-11", "V-B1-12", "V-B1-16"]), iRuleFired: new Set(), hedgePurpose: false, professionalInvestor: false, derivativeExp: "ExpNone", consentStatus: "refused" },
+        ];
+        setCustomers(fallback);
+        setCustomerId(fallback[0].id);
+      })
+      .finally(() => setApiLoading(false));
+  }, []);
 
   const customer = useMemo(
-    () => CUSTOMERS.find((c) => c.id === customerId) ?? CUSTOMERS[0],
-    [customerId]
+    () => customers.find((c) => c.id === customerId) ?? customers[0],
+    [customers, customerId]
   );
 
-  const judgment = useMemo(() => overallJudgment(customer), [customer]);
+  const judgment = useMemo(() => customer ? overallJudgment(customer) : null, [customer]);
 
   const totalViolations = useMemo(() => {
+    if (!customer) return 0;
     let v = 0;
     for (const section of SECTIONS) {
       for (const item of section.items) {
@@ -489,8 +617,28 @@ export default function B1CheckSheet() {
     return v;
   }, [customer]);
 
-  const totalFiredVRules = customer.firedRules.size;
-  const totalFiredIRules = customer.iRuleFired.size;
+  const totalFiredVRules = customer?.firedRules.size ?? 0;
+  const totalFiredIRules = customer?.iRuleFired.size ?? 0;
+
+  const registeredCount = useMemo(() => {
+    if (!customer) return 0;
+    let n = 0;
+    for (const section of SECTIONS)
+      for (const item of section.items)
+        if (computeItemStatus(item, customer) === "registered") n++;
+    return n;
+  }, [customer]);
+
+  if (apiLoading) {
+    return (
+      <div className="flex items-center justify-center h-64 text-slate-400">
+        <Loader2 className="w-5 h-5 animate-spin mr-2" />
+        <span className="text-sm">顧客マスタ取得中…</span>
+      </div>
+    );
+  }
+
+  if (!customer || !judgment) return null;
 
   return (
     <div className="max-w-4xl mx-auto space-y-5">
@@ -509,9 +657,20 @@ export default function B1CheckSheet() {
             店頭デリバティブ取引に係る法人顧客適合性評価 — SWRL推論エンジンによる自動判定
           </p>
         </div>
-        <Button variant="outline" size="sm" className="text-xs">
-          <FileDown className="w-3.5 h-3.5 mr-1" />PDF出力
-        </Button>
+        <div className="flex items-center gap-2">
+          {apiSource && (
+            <span className={cn(
+              "flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full border",
+              apiSource === "neo4j" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"
+            )}>
+              <Database className="w-3 h-3" />
+              {apiSource === "neo4j" ? "Neo4j" : "In-Memory"}
+            </span>
+          )}
+          <Button variant="outline" size="sm" className="text-xs">
+            <FileDown className="w-3.5 h-3.5 mr-1" />PDF出力
+          </Button>
+        </div>
       </div>
 
       {/* 顧客セレクタ */}
@@ -522,7 +681,7 @@ export default function B1CheckSheet() {
               <Building2 className="w-3.5 h-3.5" />評価対象顧客
             </div>
             <div className="flex gap-2 flex-wrap">
-              {CUSTOMERS.map((c) => (
+              {customers.map((c) => (
                 <button
                   key={c.id}
                   onClick={() => setCustomerId(c.id)}
@@ -562,6 +721,12 @@ export default function B1CheckSheet() {
               <div className="font-bold text-teal-600">{totalFiredIRules} 件</div>
             </div>
           </div>
+          {registeredCount > 0 && (
+            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5 text-[10px] text-violet-600">
+              <Database className="w-3 h-3" />
+              <span>顧客マスタから <strong>{registeredCount} 項目</strong> を自動入力済み（手入力不要）</span>
+            </div>
+          )}
         </CardContent>
       </Card>
 
