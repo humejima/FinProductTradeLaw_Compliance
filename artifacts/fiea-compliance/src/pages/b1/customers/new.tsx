@@ -154,9 +154,9 @@ function SectionHeader({ icon: Icon, title, sub, color = "bg-slate-700" }: {
   color?: string;
 }) {
   return (
-    <div className={cn("text-white px-4 py-2.5 flex items-center gap-2", color)}>
-      <Icon className="w-4 h-4 opacity-80" />
-      <span className="text-[12.5px] font-semibold tracking-wide">{title}</span>
+    <div className={cn("text-white px-3 py-1.5 flex items-center gap-2", color)}>
+      <Icon className="w-3.5 h-3.5 opacity-80" />
+      <span className="text-[12px] font-semibold tracking-wide">{title}</span>
       {sub && <span className="text-[10px] opacity-60 ml-1">— {sub}</span>}
     </div>
   );
@@ -168,20 +168,30 @@ function FormRow({
   label: string; sub?: string; required?: boolean; tag?: string; children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[240px_1fr] border-b border-slate-200 last:border-b-0 min-h-[44px]">
-      <div className="bg-slate-50 px-4 py-2.5 text-[12px] font-medium text-slate-600 flex flex-col justify-center border-r border-slate-200 gap-0.5">
-        <div className="flex items-center gap-1">
-          {required && <span className="text-red-500 text-[9px]">※</span>}
-          {label}
-          {tag && (
-            <span className="text-[9px] bg-amber-100 text-amber-700 font-semibold px-1.5 py-0.5 rounded ml-1 border border-amber-200">
-              {tag}
-            </span>
-          )}
-        </div>
-        {sub && <div className="text-[9px] text-slate-400">{sub}</div>}
+    <div className="grid grid-cols-[180px_1fr_1fr] border-b border-slate-200 last:border-b-0 min-h-[26px] items-center">
+      <div className="bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 flex items-center gap-1 border-r border-slate-200 self-stretch">
+        {required && <span className="text-red-500 text-[9px] flex-shrink-0">※</span>}
+        <span className="leading-tight">{label}</span>
+        {tag && (
+          <span className="text-[8px] bg-amber-100 text-amber-700 font-semibold px-1 rounded border border-amber-200 flex-shrink-0">
+            {tag}
+          </span>
+        )}
       </div>
-      <div className="px-4 py-2 flex items-center">{children}</div>
+      <div className="px-2 py-0.5 text-[10px] text-slate-400 leading-snug border-r border-slate-100 self-stretch flex items-center">
+        {sub ?? ""}
+      </div>
+      <div className="px-2 py-0.5 flex items-center">{children}</div>
+    </div>
+  );
+}
+
+function ColHeader() {
+  return (
+    <div className="grid grid-cols-[180px_1fr_1fr] bg-slate-100 border-b border-slate-200 text-[9px] font-semibold text-slate-500 uppercase tracking-wide">
+      <div className="px-2 py-0.5">項目</div>
+      <div className="px-2 py-0.5 border-l border-slate-200">確認内容・根拠</div>
+      <div className="px-2 py-0.5 border-l border-slate-200">入力</div>
     </div>
   );
 }
@@ -193,7 +203,7 @@ function SelectField({ field, items, placeholder }: {
 }) {
   return (
     <Select onValueChange={field.onChange} defaultValue={field.value}>
-      <SelectTrigger className="h-8 text-[12.5px] bg-white border-slate-300 w-full max-w-sm">
+      <SelectTrigger className="h-7 text-[12px] bg-white border-slate-300 w-full max-w-sm">
         <SelectValue placeholder={placeholder ?? "選択してください"} />
       </SelectTrigger>
       <SelectContent>
@@ -264,7 +274,7 @@ function SWRLInferencePreview({ values }: { values: Partial<FormValues> }) {
         <span className="text-[12.5px] font-semibold">SWRL推論プレビュー（リアルタイム）</span>
         <span className="text-[10px] opacity-60 ml-auto">入力内容に基づくルール適用予測</span>
       </div>
-      <div className="p-4 space-y-2">
+      <div className="p-3 space-y-1.5">
         {alerts.length === 0 ? (
           <div className="flex items-center gap-2 text-emerald-700 text-sm">
             <CheckCircle2 className="w-4 h-4" />
@@ -366,7 +376,7 @@ export default function B1CorporateCustomerNew() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5">
+    <div className="max-w-5xl mx-auto space-y-3">
       {/* ヘッダー */}
       <div className="flex items-center justify-between">
         <Link href="/b1/customers" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1">
@@ -381,7 +391,7 @@ export default function B1CorporateCustomerNew() {
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
 
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* ■ 1. 法人基本情報                                          */}
@@ -389,11 +399,12 @@ export default function B1CorporateCustomerNew() {
           <div className="border border-slate-300 rounded-lg shadow-sm overflow-hidden">
             <SectionHeader icon={Building2} title="■ 1. 法人基本情報" sub="金商法上の「顧客」特定・法人格確認" color="bg-slate-700" />
             <div className="bg-white">
+              <ColHeader />
               <FormRow label="法人名（商号）" required>
                 <FormField control={form.control} name="corporateName" render={({ field }) => (
                   <FormItem className="w-full max-w-sm">
                     <FormControl>
-                      <Input {...field} placeholder="例：株式会社東洋貿易" className="h-8 text-[12.5px] border-slate-300" />
+                      <Input {...field} placeholder="例：株式会社東洋貿易" className="h-7 text-[12px] border-slate-300" />
                     </FormControl>
                     <FormMessage className="text-[10px]" />
                   </FormItem>
@@ -437,7 +448,7 @@ export default function B1CorporateCustomerNew() {
                 <FormField control={form.control} name="registrationNumber" render={({ field }) => (
                   <FormItem className="w-full max-w-xs">
                     <FormControl>
-                      <Input {...field} placeholder="例：関東財務局長（金商）第○○○○号" className="h-8 text-[12.5px] border-slate-300" />
+                      <Input {...field} placeholder="例：関東財務局長（金商）第○○○○号" className="h-7 text-[12px] border-slate-300" />
                     </FormControl>
                   </FormItem>
                 )} />
@@ -447,7 +458,7 @@ export default function B1CorporateCustomerNew() {
                 <FormField control={form.control} name="representativeName" render={({ field }) => (
                   <FormItem className="w-full max-w-xs">
                     <FormControl>
-                      <Input {...field} placeholder="例：山田 太郎" className="h-8 text-[12.5px] border-slate-300" />
+                      <Input {...field} placeholder="例：山田 太郎" className="h-7 text-[12px] border-slate-300" />
                     </FormControl>
                     <FormMessage className="text-[10px]" />
                   </FormItem>
@@ -458,7 +469,7 @@ export default function B1CorporateCustomerNew() {
                 <FormField control={form.control} name="mainAddress" render={({ field }) => (
                   <FormItem className="w-full max-w-md">
                     <FormControl>
-                      <Input {...field} placeholder="例：東京都千代田区○○ 1-2-3" className="h-8 text-[12.5px] border-slate-300" />
+                      <Input {...field} placeholder="例：東京都千代田区○○ 1-2-3" className="h-7 text-[12px] border-slate-300" />
                     </FormControl>
                   </FormItem>
                 )} />
@@ -472,6 +483,7 @@ export default function B1CorporateCustomerNew() {
           <div className="border border-slate-300 rounded-lg shadow-sm overflow-hidden">
             <SectionHeader icon={Shield} title="■ 2. 法人属性・権限確認" sub="チェックシート 項番3-1〜3-5 / 金商法第38条の2" color="bg-indigo-700" />
             <div className="bg-white">
+              <ColHeader />
               <FormRow
                 label="法人格確認（商業登記）"
                 required
@@ -550,6 +562,7 @@ export default function B1CorporateCustomerNew() {
           <div className="border border-slate-300 rounded-lg shadow-sm overflow-hidden">
             <SectionHeader icon={BookOpen} title="■ 3. デリバティブ知識・経験" sub="チェックシート 項番2-1〜2-4 / 金商法第40条" color="bg-blue-700" />
             <div className="bg-white">
+              <ColHeader />
               <FormRow
                 label="デリバティブ知識水準"
                 required
@@ -622,6 +635,7 @@ export default function B1CorporateCustomerNew() {
           <div className="border border-slate-300 rounded-lg shadow-sm overflow-hidden">
             <SectionHeader icon={Landmark} title="■ 4. 財務情報" sub="チェックシート 項番4-1〜4-7 / fsa:CorporateAccountHolder" color="bg-emerald-700" />
             <div className="bg-white">
+              <ColHeader />
               <FormRow
                 label="資本金帯"
                 required
@@ -712,6 +726,7 @@ export default function B1CorporateCustomerNew() {
           <div className="border border-slate-300 rounded-lg shadow-sm overflow-hidden">
             <SectionHeader icon={BarChart3} title="■ 5. リスク区分・取引方針" sub="チェックシート 項番1-7 / fsa:riskToleranceBand" color="bg-amber-700" />
             <div className="bg-white">
+              <ColHeader />
               <FormRow label="リスク許容度区分" required tag="1-7" sub="fsa:riskToleranceBand — SWRL推論エンジンの主要入力変数">
                 <FormField control={form.control} name="riskToleranceBand" render={({ field }) => (
                   <FormItem className="w-full"><FormControl>
@@ -755,8 +770,8 @@ export default function B1CorporateCustomerNew() {
                 const isGrade5 = prod.grade === "Grade5";
                 const fieldName = `${prod.key}Target` as keyof FormValues;
                 return (
-                  <div key={prod.key} className="grid grid-cols-[1fr_80px_80px_100px] border-b border-slate-100 last:border-b-0 min-h-[44px] items-center">
-                    <div className="px-4 py-2.5">
+                  <div key={prod.key} className="grid grid-cols-[1fr_80px_80px_100px] border-b border-slate-100 last:border-b-0 min-h-[32px] items-center">
+                    <div className="px-3 py-1.5">
                       <div className="text-[12px] font-medium text-slate-700">{prod.label}</div>
                       <div className="text-[9px] text-slate-400 font-mono">{prod.note}</div>
                     </div>
