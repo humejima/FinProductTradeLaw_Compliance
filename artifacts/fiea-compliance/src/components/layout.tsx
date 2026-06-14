@@ -443,16 +443,16 @@ const B1_ADMIN_MENU: NavItem[] = [
     href: "/b1/law",
     icon: FileText,
     children: [
-      { name: "法令ダッシュ", href: "/b1/law" },
+      { name: "法令ダッシュボード", href: "/b1/law" },
     ],
   },
   {
     id: "b1-ontology",
     name: "オントロジー（B1）",
-    href: "/fibo",
+    href: "/b1/ontology",
     icon: Layers,
     children: [
-      { name: "FIBOビュー（M1共通）", href: "/fibo" },
+      { name: "クラスビュー（B1/M1共通）", href: "/b1/ontology" },
     ],
   },
 ];
