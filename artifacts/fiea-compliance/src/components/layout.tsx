@@ -596,7 +596,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/m4/decision-flow": "デシジョンフロー（M4）",
   "/b1": "B1 OTCデリバ適合性ダッシュボード",
   "/b1/violations": "B1 違反一覧（V-B1-11〜V-B1-16 + V-B1-OPT）",
-  "/b1/decision-flow": "適合性チェックシート（B1: デリバ適合性）",
+  "/b1/decision-flow": "適合性チェックシート（B1: OTCデリバ適合性）",
   "/b1/rules": "B1 SWRLルール一覧",
   "/b1/law":            "法令ダッシュボード（B1）",
   "/b1/articles":      "条文取込（B1）",
