@@ -1911,3 +1911,256 @@ export const ruleFireCountStore = new Map<string, number>([
   ["V-M2-11", 0],
   ["V-M2-12", 0],
 ]);
+
+// ── B1 Corporate Customers ─────────────────────────────────────────────────────
+
+export type CorporateCustomer = {
+  id: string;
+  corporateId: string;
+  companyName: string;
+  industry: string;
+  capital: string;
+  employees: number;
+  hq: string;
+  rank: "A" | "B" | "C";
+  isProfessional: boolean;
+  isHedgePurpose: boolean;
+  derivativeExp: "ExpNone" | "ExpLow" | "ExpMedium" | "ExpHigh";
+  riskTolBand: "RiskTolNone" | "RiskTolLow" | "RiskTolMedium" | "RiskTolHigh";
+  creditLineApproved: boolean;
+  latestProduct: string;
+  fiboClass: string;
+  intermediateClasses: string[];
+  suitabilityProfile: {
+    hedgePurposeVerified: boolean;
+    solicitationConsentDate: string | null;
+    consentStatus: "confirmed" | "pending" | "refused";
+  };
+  violations: number;
+  status: "ok" | "warning" | "alert";
+  registeredDate: string;
+  createdAt: string;
+};
+
+export const corporateCustomers: CorporateCustomer[] = [
+  {
+    id: "cc-b1-001",
+    corporateId: "CC-B1-001",
+    companyName: "株式会社東洋貿易",
+    industry: "商社",
+    capital: "5億円",
+    employees: 320,
+    hq: "東京都千代田区",
+    rank: "B",
+    isProfessional: false,
+    isHedgePurpose: false,
+    derivativeExp: "ExpLow",
+    riskTolBand: "RiskTolMedium",
+    creditLineApproved: true,
+    latestProduct: "USD/JPY 通貨オプション（コール）",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder", "LowDerivativeExpAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: false,
+      solicitationConsentDate: "2026-03-10",
+      consentStatus: "confirmed",
+    },
+    violations: 1,
+    status: "alert",
+    registeredDate: "2026-03-15",
+    createdAt: "2026-03-15T09:00:00Z",
+  },
+  {
+    id: "cc-b1-002",
+    corporateId: "CC-B1-002",
+    companyName: "東海物産株式会社",
+    industry: "食品卸",
+    capital: "2億円",
+    employees: 180,
+    hq: "愛知県名古屋市",
+    rank: "C",
+    isProfessional: false,
+    isHedgePurpose: true,
+    derivativeExp: "ExpNone",
+    riskTolBand: "RiskTolLow",
+    creditLineApproved: true,
+    latestProduct: "USD/JPY 通貨スワップ 3年",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder", "LowDerivativeExpAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: true,
+      solicitationConsentDate: "2026-02-15",
+      consentStatus: "confirmed",
+    },
+    violations: 2,
+    status: "alert",
+    registeredDate: "2026-02-20",
+    createdAt: "2026-02-20T10:00:00Z",
+  },
+  {
+    id: "cc-b1-003",
+    corporateId: "CC-B1-003",
+    companyName: "関西精機株式会社",
+    industry: "製造業",
+    capital: "8億円",
+    employees: 560,
+    hq: "大阪府大阪市",
+    rank: "B",
+    isProfessional: false,
+    isHedgePurpose: true,
+    derivativeExp: "ExpMedium",
+    riskTolBand: "RiskTolMedium",
+    creditLineApproved: true,
+    latestProduct: "円金利キャップ 2年",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: true,
+      solicitationConsentDate: "2025-12-20",
+      consentStatus: "confirmed",
+    },
+    violations: 1,
+    status: "warning",
+    registeredDate: "2026-01-10",
+    createdAt: "2026-01-10T08:30:00Z",
+  },
+  {
+    id: "cc-b1-004",
+    corporateId: "CC-B1-004",
+    companyName: "中央貿易株式会社",
+    industry: "商社",
+    capital: "3億円",
+    employees: 210,
+    hq: "東京都港区",
+    rank: "B",
+    isProfessional: false,
+    isHedgePurpose: false,
+    derivativeExp: "ExpLow",
+    riskTolBand: "RiskTolMedium",
+    creditLineApproved: false,
+    latestProduct: "ノックイン通貨オプション USD/JPY",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder", "LowDerivativeExpAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: false,
+      solicitationConsentDate: null,
+      consentStatus: "pending",
+    },
+    violations: 1,
+    status: "warning",
+    registeredDate: "2026-04-05",
+    createdAt: "2026-04-05T14:00:00Z",
+  },
+  {
+    id: "cc-b1-005",
+    corporateId: "CC-B1-005",
+    companyName: "山田機工株式会社",
+    industry: "製造業",
+    capital: "15億円",
+    employees: 1200,
+    hq: "神奈川県横浜市",
+    rank: "A",
+    isProfessional: true,
+    isHedgePurpose: true,
+    derivativeExp: "ExpHigh",
+    riskTolBand: "RiskTolHigh",
+    creditLineApproved: true,
+    latestProduct: "円金利スワップ 5年（固定受取）",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder", "ProfessionalInvestorAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: true,
+      solicitationConsentDate: "2025-11-01",
+      consentStatus: "confirmed",
+    },
+    violations: 0,
+    status: "ok",
+    registeredDate: "2026-05-20",
+    createdAt: "2026-05-20T11:00:00Z",
+  },
+  {
+    id: "cc-b1-006",
+    corporateId: "CC-B1-006",
+    companyName: "北陸電機工業株式会社",
+    industry: "電気機器",
+    capital: "12億円",
+    employees: 890,
+    hq: "富山県富山市",
+    rank: "A",
+    isProfessional: false,
+    isHedgePurpose: true,
+    derivativeExp: "ExpHigh",
+    riskTolBand: "RiskTolHigh",
+    creditLineApproved: true,
+    latestProduct: "EUR/JPY 通貨スワップ 2年",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: true,
+      solicitationConsentDate: "2026-01-20",
+      consentStatus: "confirmed",
+    },
+    violations: 0,
+    status: "ok",
+    registeredDate: "2026-06-01",
+    createdAt: "2026-06-01T09:00:00Z",
+  },
+  {
+    id: "cc-b1-007",
+    corporateId: "CC-B1-007",
+    companyName: "九州食品流通株式会社",
+    industry: "食品卸",
+    capital: "1.5億円",
+    employees: 95,
+    hq: "福岡県福岡市",
+    rank: "C",
+    isProfessional: false,
+    isHedgePurpose: false,
+    derivativeExp: "ExpNone",
+    riskTolBand: "RiskTolNone",
+    creditLineApproved: false,
+    latestProduct: "USD/JPY 通貨オプション（プット）",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder", "LowDerivativeExpAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: false,
+      solicitationConsentDate: null,
+      consentStatus: "refused",
+    },
+    violations: 3,
+    status: "alert",
+    registeredDate: "2026-05-10",
+    createdAt: "2026-05-10T10:30:00Z",
+  },
+  {
+    id: "cc-b1-008",
+    corporateId: "CC-B1-008",
+    companyName: "東日本不動産開発株式会社",
+    industry: "不動産",
+    capital: "30億円",
+    employees: 430,
+    hq: "東京都新宿区",
+    rank: "A",
+    isProfessional: true,
+    isHedgePurpose: false,
+    derivativeExp: "ExpHigh",
+    riskTolBand: "RiskTolHigh",
+    creditLineApproved: true,
+    latestProduct: "金利キャップ 3年（変動受取）",
+    fiboClass: "fsa:CorporateCustomer",
+    intermediateClasses: ["CorporateAccountHolder", "ProfessionalInvestorAccountHolder"],
+    suitabilityProfile: {
+      hedgePurposeVerified: true,
+      solicitationConsentDate: "2025-10-15",
+      consentStatus: "confirmed",
+    },
+    violations: 0,
+    status: "ok",
+    registeredDate: "2026-03-01",
+    createdAt: "2026-03-01T08:00:00Z",
+  },
+];
+
+export const corporateCustomerStore = new Map<string, CorporateCustomer>(
+  corporateCustomers.map((c) => [c.id, c])
+);

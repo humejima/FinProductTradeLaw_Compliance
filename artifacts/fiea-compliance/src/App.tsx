@@ -143,6 +143,7 @@ import B1Violations from "@/pages/b1/violations";
 import B1Rules from "@/pages/b1/rules";
 import B1Customers from "@/pages/b1/customers";
 import B1CustomerNew from "@/pages/b1/customers/new";
+import B1CustomerDetail from "@/pages/b1/customers/[id]";
 import B1Law from "@/pages/b1/law";
 import B1Articles from "@/pages/b1/articles";
 import B1Requirements from "@/pages/b1/requirements";
@@ -319,6 +320,7 @@ function Router() {
         <Route path="/b1/rules" component={B1Rules} />
         <Route path="/b1/customers" component={B1Customers} />
         <Route path="/b1/customers/new" component={B1CustomerNew} />
+        <Route path="/b1/customers/:id" component={B1CustomerDetail} />
         <Route path="/b1/law" component={B1Law} />
         <Route path="/b1/articles" component={B1Articles} />
         <Route path="/b1/requirements" component={B1Requirements} />

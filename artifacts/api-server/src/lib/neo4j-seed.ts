@@ -20,6 +20,7 @@ import {
   customers,
   instruments,
   initRiskProfiles,
+  corporateCustomers,
 } from "./seed-data";
 
 // ── Inference helpers (mirrors inference-engine.ts logic) ──────────────────────
@@ -789,6 +790,90 @@ async function seedSolicitationsAndInference(): Promise<void> {
   );
 }
 
+// ── B1 CorporateCustomer nodes ────────────────────────────────────────────────
+
+async function seedCorporateCustomers(): Promise<void> {
+  // Add constraint for CorporateCustomer if not exists
+  try {
+    await runCypher(
+      `CREATE CONSTRAINT corp_id IF NOT EXISTS FOR (n:CorporateCustomer) REQUIRE n.corporateId IS UNIQUE`
+    );
+  } catch (_) { /* already exists */ }
+
+  for (const c of corporateCustomers) {
+    await runCypher(
+      `MERGE (n:CorporateCustomer {corporateId: $corporateId})
+       ON CREATE SET
+         n.companyName            = $companyName,
+         n.industry               = $industry,
+         n.capital                = $capital,
+         n.employees              = $employees,
+         n.hq                     = $hq,
+         n.rank                   = $rank,
+         n.isProfessional         = $isProfessional,
+         n.isHedgePurpose         = $isHedgePurpose,
+         n.derivativeExp          = $derivativeExp,
+         n.riskTolBand            = $riskTolBand,
+         n.creditLineApproved     = $creditLineApproved,
+         n.latestProduct          = $latestProduct,
+         n.fiboClass              = $fiboClass,
+         n.intermediateClasses    = $intermediateClasses,
+         n.hedgePurposeVerified   = $hedgePurposeVerified,
+         n.solicitationConsentDate= $solicitationConsentDate,
+         n.consentStatus          = $consentStatus,
+         n.violations             = $violations,
+         n.status                 = $status,
+         n.registeredDate         = $registeredDate,
+         n.createdAt              = $createdAt
+       ON MATCH SET
+         n.companyName            = $companyName,
+         n.industry               = $industry,
+         n.rank                   = $rank,
+         n.isProfessional         = $isProfessional,
+         n.isHedgePurpose         = $isHedgePurpose,
+         n.derivativeExp          = $derivativeExp,
+         n.riskTolBand            = $riskTolBand,
+         n.creditLineApproved     = $creditLineApproved,
+         n.violations             = $violations,
+         n.status                 = $status,
+         n.intermediateClasses    = $intermediateClasses`,
+      {
+        corporateId:            c.corporateId,
+        companyName:            c.companyName,
+        industry:               c.industry,
+        capital:                c.capital,
+        employees:              c.employees,
+        hq:                     c.hq,
+        rank:                   c.rank,
+        isProfessional:         c.isProfessional,
+        isHedgePurpose:         c.isHedgePurpose,
+        derivativeExp:          c.derivativeExp,
+        riskTolBand:            c.riskTolBand,
+        creditLineApproved:     c.creditLineApproved,
+        latestProduct:          c.latestProduct,
+        fiboClass:              c.fiboClass,
+        intermediateClasses:    c.intermediateClasses,
+        hedgePurposeVerified:   c.suitabilityProfile.hedgePurposeVerified,
+        solicitationConsentDate:c.suitabilityProfile.solicitationConsentDate,
+        consentStatus:          c.suitabilityProfile.consentStatus,
+        violations:             c.violations,
+        status:                 c.status,
+        registeredDate:         c.registeredDate,
+        createdAt:              c.createdAt,
+      }
+    );
+
+    // Link to FIBO CorporateAccountHolder class
+    await runCypher(
+      `MATCH (n:CorporateCustomer {corporateId: $corporateId})
+       MATCH (fc:FiboClass {localName: 'CustomerAccountHolder'})
+       MERGE (n)-[:MAPS_TO_FIBO {fiboUri: fc.fiboUri, mappingScore: 0.92, note: 'B1 CorporateCustomer subClassOf CustomerAccountHolder'}]->(fc)`,
+      { corporateId: c.corporateId }
+    );
+  }
+  logger.info({ count: corporateCustomers.length }, "B1 CorporateCustomer nodes seeded");
+}
+
 // ── Public entry point ────────────────────────────────────────────────────────
 
 export async function initNeo4jSeed(): Promise<void> {
@@ -797,16 +882,25 @@ export async function initNeo4jSeed(): Promise<void> {
     return;
   }
 
+  const runStep = async (name: string, fn: () => Promise<void>) => {
+    try {
+      await fn();
+    } catch (err) {
+      logger.warn({ err, step: name }, `Neo4j seed step failed — skipping (continuing)`);
+    }
+  };
+
   try {
     logger.info("Starting Neo4j FIBO ontology seed...");
-    await createSchema();
-    await seedFiboClasses();
-    await seedFiboHierarchy();
-    await seedSwrlRules();
-    await seedCustomers();
-    await seedInstruments();
-    await seedProductRiskProfiles();
-    await seedSolicitationsAndInference();
+    await runStep("createSchema",               createSchema);
+    await runStep("seedFiboClasses",            seedFiboClasses);
+    await runStep("seedFiboHierarchy",          seedFiboHierarchy);
+    await runStep("seedSwrlRules",              seedSwrlRules);
+    await runStep("seedCustomers",              seedCustomers);
+    await runStep("seedCorporateCustomers",     seedCorporateCustomers);
+    await runStep("seedInstruments",            seedInstruments);
+    await runStep("seedProductRiskProfiles",    seedProductRiskProfiles);
+    await runStep("seedSolicitationsAndInference", seedSolicitationsAndInference);
     logger.info("Neo4j FIBO ontology seed complete");
   } catch (err) {
     logger.error({ err }, "Neo4j seed failed — application continues in mixed mode");
