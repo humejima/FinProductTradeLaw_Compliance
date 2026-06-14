@@ -150,6 +150,10 @@ import B1SwrlWorkbench from "@/pages/b1/swrl-workbench";
 import B1Pipeline from "@/pages/b1/pipeline";
 import B1Matrix from "@/pages/b1/matrix";
 import B1Ontology from "@/pages/b1/ontology";
+import B1OntologyMap from "@/pages/b1/ontology-map";
+import B1OntologyManagement from "@/pages/b1/ontology-management";
+import B1OntologyGraph from "@/pages/b1/ontology-graph";
+import B1OntologyDiff from "@/pages/b1/ontology-diff";
 import B1Alerts from "@/pages/b1/alerts";
 import B1AuditTrail from "@/pages/b1/audit-trail";
 import B1Exceptions from "@/pages/b1/exceptions";
@@ -322,6 +326,10 @@ function Router() {
         <Route path="/b1/pipeline" component={B1Pipeline} />
         <Route path="/b1/matrix" component={B1Matrix} />
         <Route path="/b1/ontology" component={B1Ontology} />
+        <Route path="/b1/ontology/map" component={B1OntologyMap} />
+        <Route path="/b1/ontology/management" component={B1OntologyManagement} />
+        <Route path="/b1/ontology/graph" component={B1OntologyGraph} />
+        <Route path="/b1/ontology/diff" component={B1OntologyDiff} />
         <Route path="/b1/alerts" component={B1Alerts} />
         <Route path="/b1/audit-trail" component={B1AuditTrail} />
         <Route path="/b1/exceptions" component={B1Exceptions} />
