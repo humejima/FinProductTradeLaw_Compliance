@@ -658,15 +658,16 @@ function CorporateAuthSummaryRow({ row }: { row: SummaryRow }) {
   );
 }
 
-function CorporateAuthSummary() {
-  return (
-    <div className={cn("grid gap-0 bg-sky-50/80 border-b border-sky-200", COL)}>
-      <div className="px-1 py-1" />
-      <div className="px-2 py-1 text-[9px] font-bold text-sky-600 uppercase tracking-wide col-span-5">
-        法人属性・権限確認
-      </div>
-    </div>
-  );
+function CorporateAuthSummary({ customer }: { customer: CustomerProfile }) {
+  const row: SummaryRow = {
+    required: true,
+    name: "法人属性・権限確認",
+    description: "法人格・定款目的範囲・代表権・機関意思決定の確認（詳細は下記セクション参照）",
+    regValue: customer.name ? "顧客登録済" : undefined,
+    rules: customer.iRuleFired.has("I-B1-09") ? ["I-B1-09"] : undefined,
+    status: customer.name ? "registered" : "manual",
+  };
+  return <CorporateAuthSummaryRow row={row} />;
 }
 
 function SectionCard({
@@ -713,7 +714,7 @@ function SectionCard({
       </CardHeader>
       {open && (
         <CardContent className="p-0">
-          {isSuitability && <CorporateAuthSummary />}
+          {isSuitability && <CorporateAuthSummary customer={customer} />}
           <TableHeader />
           {section.items.map((item) => (
             <CheckItemRow key={item.id} item={item} customer={customer} />
