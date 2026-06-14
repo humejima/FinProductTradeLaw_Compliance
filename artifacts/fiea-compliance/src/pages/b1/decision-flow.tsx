@@ -624,8 +624,10 @@ function SectionCard({
     (it) => computeItemStatus(it, customer) === "registered"
   ).length;
 
+  const isSuitability = section.id === "suitability";
+
   return (
-    <Card className="overflow-hidden shadow-sm">
+    <Card className={cn("overflow-hidden shadow-sm", isSuitability && "border-2 border-red-500 shadow-red-100")}>
       <CardHeader className="p-0">
         <button
           className={cn("w-full flex items-center gap-2 px-3 py-1.5 text-left hover:opacity-90 transition-opacity", section.bg)}
