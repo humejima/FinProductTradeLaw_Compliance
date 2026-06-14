@@ -145,6 +145,12 @@ import B1Customers from "@/pages/b1/customers";
 import B1CustomerNew from "@/pages/b1/customers/new";
 import B1Law from "@/pages/b1/law";
 import B1Ontology from "@/pages/b1/ontology";
+import B1Alerts from "@/pages/b1/alerts";
+import B1AuditTrail from "@/pages/b1/audit-trail";
+import B1Exceptions from "@/pages/b1/exceptions";
+import B1Corrections from "@/pages/b1/corrections";
+import B1Measures from "@/pages/b1/measures";
+import B1Cases from "@/pages/b1/cases";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -306,6 +312,12 @@ function Router() {
         <Route path="/b1/customers/new" component={B1CustomerNew} />
         <Route path="/b1/law" component={B1Law} />
         <Route path="/b1/ontology" component={B1Ontology} />
+        <Route path="/b1/alerts" component={B1Alerts} />
+        <Route path="/b1/audit-trail" component={B1AuditTrail} />
+        <Route path="/b1/exceptions" component={B1Exceptions} />
+        <Route path="/b1/corrections" component={B1Corrections} />
+        <Route path="/b1/measures" component={B1Measures} />
+        <Route path="/b1/cases" component={B1Cases} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />

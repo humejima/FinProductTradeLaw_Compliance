@@ -411,8 +411,13 @@ const B1_MAIN_MENU: NavItem[] = [
     href: "/b1/violations",
     icon: ClipboardList,
     children: [
-      { name: "違反一覧",       href: "/b1/violations" },
+      { name: "是正一覧",       href: "/b1/corrections" },
+      { name: "アラート管理",   href: "/b1/alerts" },
+      { name: "証跡管理",       href: "/b1/audit-trail" },
       { name: "デシジョンフロー", href: "/b1/decision-flow" },
+      { name: "例外承認",       href: "/b1/exceptions" },
+      { name: "是正措置",       href: "/b1/measures" },
+      { name: "案件管理",       href: "/b1/cases" },
     ],
   },
 ];
