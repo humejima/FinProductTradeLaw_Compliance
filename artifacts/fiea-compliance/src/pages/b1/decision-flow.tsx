@@ -1,62 +1,695 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { Shield, ZoomIn, ZoomOut } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  ChevronDown, ChevronRight, CheckCircle2, XCircle, AlertTriangle,
+  Shield, Brain, FileDown, User, Building2, Info,
+} from "lucide-react";
 
-export default function B1DecisionFlow() {
-  const [zoom, setZoom] = useState(false);
+// ── SWRL評価モック（顧客ごとに発火ルールを定義）─────────────────────────────
+
+interface CustomerProfile {
+  id: string;
+  name: string;
+  instrument: string;
+  productType: string;
+  firedRules: Set<string>;
+  iRuleFired: Set<string>;
+  hedgePurpose: boolean;
+  professionalInvestor: boolean;
+}
+
+const CUSTOMERS: CustomerProfile[] = [
+  {
+    id: "CC-B1-001",
+    name: "株式会社東洋貿易",
+    instrument: "USD/JPY 通貨オプション（バリア付）",
+    productType: "通貨オプション",
+    firedRules: new Set(["V-B1-13"]),
+    iRuleFired: new Set(["I-B1-08"]),
+    hedgePurpose: true,
+    professionalInvestor: false,
+  },
+  {
+    id: "CC-B1-008",
+    name: "山田機工株式会社",
+    instrument: "円金利スワップ 5年（固定受取）",
+    productType: "金利スワップ",
+    firedRules: new Set<string>(),
+    iRuleFired: new Set(["I-B1-08", "I-B1-09"]),
+    hedgePurpose: true,
+    professionalInvestor: false,
+  },
+  {
+    id: "CC-B1-007",
+    name: "東海物産株式会社",
+    instrument: "USD/JPY 通貨オプション Grade5",
+    productType: "通貨オプション",
+    firedRules: new Set(["V-B1-11", "V-B1-12", "V-B1-16"]),
+    iRuleFired: new Set<string>(),
+    hedgePurpose: false,
+    professionalInvestor: false,
+  },
+];
+
+// ── チェックシート定義 ────────────────────────────────────────────────────────
+
+type ItemStatus = "ok" | "violation" | "warning" | "manual" | "na";
+
+interface CheckItem {
+  id: string;
+  name: string;
+  description: string;
+  autoRules?: string[];              // V-Ruleが発火 → violation
+  iRules?: string[];                 // I-Ruleが発火 → 分類適用済
+  violationIfFired?: boolean;        // true=発火でNG、false=発火でOK（I-Rule用）
+  inputType: "auto" | "boolean" | "text";
+  required: boolean;
+  currencyOptionOnly?: boolean;
+}
+
+interface Section {
+  id: string;
+  title: string;
+  color: string;
+  border: string;
+  bg: string;
+  items: CheckItem[];
+}
+
+const SECTIONS: Section[] = [
+  {
+    id: "corporate-auth",
+    title: "法人属性・権限確認",
+    color: "text-sky-700", border: "border-sky-300", bg: "bg-sky-50",
+    items: [
+      { id: "corporate-entity", name: "法人格確認済", description: "登記簿謄本等により法人格を確認済か", inputType: "boolean", required: true },
+      { id: "articles-scope", name: "定款目的範囲内確認済", description: "取引が法人目的の範囲内であるか", inputType: "boolean", required: true },
+      { id: "authority", name: "権限・代表権確認済", description: "契約締結者の代表権・代理権等を確認済か", inputType: "boolean", required: true },
+      { id: "board-resolution", name: "機関意思決定確認済", description: "取締役会決議・稟議等の機関決定を確認済か", inputType: "boolean", required: true },
+      {
+        id: "professional-investor",
+        name: "特定投資家該当性",
+        description: "特定投資家に該当するか。該当する場合、各種禁止行為規制の適用除外となる（金商法第45条）。",
+        iRules: ["I-B1-09"],
+        violationIfFired: false,
+        inputType: "auto",
+        required: true,
+      },
+    ],
+  },
+  {
+    id: "financial-purpose",
+    title: "財務属性・利用目的",
+    color: "text-emerald-700", border: "border-emerald-300", bg: "bg-emerald-50",
+    items: [
+      { id: "capital", name: "資本金", description: "直近期の資本金", inputType: "text", required: false },
+      { id: "revenue", name: "年間売上高", description: "直近期の年間売上高", inputType: "text", required: false },
+      { id: "net-assets", name: "純資産額", description: "直近期の純資産額", inputType: "text", required: false },
+      {
+        id: "asset-check",
+        name: "財産状況評価（高リスク×低資産チェック）",
+        description: "低資産顧客（純資産300万円未満）への高リスク商品勧誘がないか確認。V-M1-02 が発火した場合は財産状況不適合。",
+        autoRules: ["V-M1-02"],
+        iRules: ["I-M1-02"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "hedge-purpose",
+        name: "ヘッジ目的確認（不招請勧誘除外適用）",
+        description: "法人顧客が事業上のリスクをヘッジする目的があるか。ヘッジ目的の場合、不招請勧誘禁止の除外が適用される（I-B1-08）。",
+        iRules: ["I-B1-08"],
+        violationIfFired: false,
+        inputType: "auto",
+        required: true,
+      },
+      { id: "credit-line", name: "与信枠設定状況", description: "与信枠が設定済か、申請要か等", inputType: "boolean", required: false },
+      { id: "purpose", name: "利用目的", description: "借入ヘッジ、外貨建債務ヘッジ等の利用目的", inputType: "text", required: true },
+      { id: "speculation", name: "投機性確認結果", description: "実需と無関係な投機目的かの確認結果", inputType: "boolean", required: true },
+    ],
+  },
+  {
+    id: "knowledge-exp",
+    title: "知識・経験・体制",
+    color: "text-violet-700", border: "border-violet-300", bg: "bg-violet-50",
+    items: [
+      {
+        id: "deriv-exp",
+        name: "デリバ取引経験有無",
+        description: "デリバティブ取引経験の有無。未経験 × 店頭デリバ × Grade4以上は V-B1-16 発火。",
+        autoRules: ["V-B1-16", "V-M1-01"],
+        iRules: ["I-B1-07", "I-M1-03"],
+        inputType: "auto",
+        required: true,
+      },
+      { id: "deriv-exp-products", name: "主な経験商品", description: "金利SW、為替予約、通貨OP等の経験商品", inputType: "text", required: false },
+      { id: "deriv-exp-years", name: "取引経験年数", description: "デリバ取引経験年数", inputType: "text", required: false },
+      { id: "recent-transactions", name: "直近取引実績概要", description: "直近3年の件数、元本等の概要", inputType: "text", required: false },
+      { id: "market-knowledge", name: "相場知識評価", description: "金利・為替相場知識の評価（十分／一部／不足）", inputType: "text", required: true },
+      { id: "product-understanding", name: "商品特性理解度", description: "商品特性・損益構造・リスクの理解度", inputType: "text", required: true },
+      { id: "risk-mgmt-dept", name: "リスク管理部門有無", description: "財務・リスク管理部門等の有無", inputType: "boolean", required: false },
+      { id: "internal-rules", name: "社内規程整備有無", description: "デリバ取引に関する社内規程の有無", inputType: "boolean", required: false },
+      { id: "approval-process", name: "決裁プロセス整備有無", description: "決裁権限・承認フローの有無", inputType: "boolean", required: false },
+    ],
+  },
+  {
+    id: "disclosure",
+    title: "契約締結前交付書面・説明",
+    color: "text-amber-700", border: "border-amber-300", bg: "bg-amber-50",
+    items: [
+      {
+        id: "doc-delivered",
+        name: "交付書面交付済",
+        description: "契約締結前交付書面（第37条の3書面）を交付済か。未交付の場合 V-M1-08 発火。",
+        autoRules: ["V-M1-08"],
+        inputType: "auto",
+        required: true,
+      },
+      { id: "doc-date", name: "交付書面交付日", description: "交付日", inputType: "text", required: false },
+      {
+        id: "doc-expiry",
+        name: "交付書面有効期限確認済",
+        description: "有効期限管理を確認済か。有効期限切れの場合 V-B1-08B 発火（B1拡張）。",
+        autoRules: ["V-B1-08B"],
+        inputType: "auto",
+        required: true,
+      },
+      { id: "loss-risk-explained", name: "損失リスク説明実施", description: "損失リスクを説明済か", inputType: "boolean", required: true },
+      { id: "exercise-period-explained", name: "権利行使期間説明実施（オプション）", description: "オプション等の権利行使期間を説明済か", inputType: "boolean", required: false, currencyOptionOnly: true },
+      { id: "termination-explained", name: "中途解約清算説明実施", description: "中途解約・清算損益を説明済か", inputType: "boolean", required: true },
+      {
+        id: "simulation-explained",
+        name: "シミュレーション説明実施（非線形損益）",
+        description: "数値例・シナリオで非線形損益の説明を実施したか。未実施の場合 V-B1-14 発火（通貨オプション）。",
+        autoRules: ["V-B1-14"],
+        inputType: "auto",
+        required: false,
+        currencyOptionOnly: true,
+      },
+      {
+        id: "barrier-explained",
+        name: "バリア条件説明実施",
+        description: "バリア付通貨オプションのノックイン/ノックアウト条件を説明したか。未説明の場合 V-B1-OPT-01 発火。",
+        autoRules: ["V-B1-OPT-01"],
+        inputType: "auto",
+        required: false,
+        currencyOptionOnly: true,
+      },
+      {
+        id: "premium-explained",
+        name: "プレミアム説明実施",
+        description: "オプション料（プレミアム）の説明を実施したか。未説明の場合 V-B1-OPT-02 発火。",
+        autoRules: ["V-B1-OPT-02"],
+        inputType: "auto",
+        required: false,
+        currencyOptionOnly: true,
+      },
+      {
+        id: "comprehension",
+        name: "顧客理解確認済",
+        description: "顧客が理解したことを確認済か。低知識顧客×複雑商品×未確認の場合 V-M1-09 発火。",
+        autoRules: ["V-M1-09"],
+        inputType: "auto",
+        required: true,
+      },
+      { id: "materials-approved", name: "使用資料適正性", description: "承認済み資料のみを使用したか", inputType: "boolean", required: true },
+    ],
+  },
+  {
+    id: "solicitation",
+    title: "勧誘規制・禁止行為",
+    color: "text-red-700", border: "border-red-300", bg: "bg-red-50",
+    items: [
+      {
+        id: "solicitation-consent",
+        name: "勧誘受託意思確認済",
+        description: "OTCデリバへの勧誘受託意思を確認済か。未確認かつ法人ヘッジ/特定投資家除外非該当の場合 I-B1-07 発火。",
+        iRules: ["I-B1-07"],
+        violationIfFired: true,
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "re-solicitation",
+        name: "再勧誘禁止違反有無",
+        description: "顧客が拒絶した後に再度勧誘していないか。拒絶後再勧誘の場合 V-B1-11 発火（金商法第38条の2第2号）。",
+        autoRules: ["V-B1-11"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "unsolicited",
+        name: "不招請勧誘非該当確認",
+        description: "顧客の求めによらない勧誘（不招請勧誘）に該当しないか。ヘッジ目的・特定投資家でない場合は V-B1-12 発火（金商法第38条の2第1号）。",
+        autoRules: ["V-B1-12"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "assertive-judgment",
+        name: "断定的判断提供有無",
+        description: "将来の利益について断定的判断を提供していないか。提供した場合 V-B1-13 発火（Critical・即時エスカレーション）。",
+        autoRules: ["V-B1-13"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "false-explanation",
+        name: "虚偽説明・不告知有無",
+        description: "虚偽説明・重要事項不告知がないか（金商法第38条第1号）",
+        inputType: "boolean",
+        required: true,
+      },
+      {
+        id: "loss-compensation",
+        name: "損失補填・特別利益提供禁止",
+        description: "損失補填または特別利益提供の約束をしていないか。約束した場合 V-B1-15 発火（Critical・即時エスカレーション）。",
+        autoRules: ["V-B1-15"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "actual-hedge-need",
+        name: "実需確認（通貨オプション）",
+        description: "通貨オプション勧誘時に実需（ヘッジ対象の外貨取引等）が存在するか。実需なし×特定投資家非該当の場合 V-B1-OPT-03 発火。",
+        autoRules: ["V-B1-OPT-03"],
+        inputType: "auto",
+        required: false,
+        currencyOptionOnly: true,
+      },
+    ],
+  },
+  {
+    id: "suitability",
+    title: "適合性判定",
+    color: "text-slate-700", border: "border-slate-300", bg: "bg-slate-50",
+    items: [
+      {
+        id: "knowledge-eval",
+        name: "知識評価",
+        description: "顧客知識が商品難易度に見合うか。V-M1-09 / V-B1-14 発火で不適合判定。",
+        autoRules: ["V-M1-09", "V-B1-14"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "exp-eval",
+        name: "経験評価",
+        description: "顧客経験が商品難易度に見合うか。V-B1-16 / V-M1-01 発火で不適合判定。",
+        autoRules: ["V-B1-16", "V-M1-01"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "asset-eval",
+        name: "財産状況評価",
+        description: "財産状況・損失耐性の評価。V-M1-02 発火で不適合判定。",
+        autoRules: ["V-M1-02"],
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "purpose-eval",
+        name: "目的評価",
+        description: "契約締結目的の適切性の評価。I-B1-08（ヘッジ目的）発火で目的適切と判定。",
+        iRules: ["I-B1-08"],
+        violationIfFired: false,
+        inputType: "auto",
+        required: true,
+      },
+      {
+        id: "product-suitability",
+        name: "商品適合性評価",
+        description: "顧客属性と商品リスク・難易度の整合性評価。全V-Rule非発火で適合。",
+        autoRules: ["V-B1-11", "V-B1-12", "V-B1-13", "V-B1-14", "V-B1-15", "V-B1-16"],
+        inputType: "auto",
+        required: true,
+      },
+    ],
+  },
+];
+
+// ── ステータス計算 ─────────────────────────────────────────────────────────────
+
+function computeItemStatus(item: CheckItem, customer: CustomerProfile): ItemStatus {
+  if (item.inputType !== "auto") return "manual";
+
+  const vFired = (item.autoRules ?? []).some((r) => customer.firedRules.has(r));
+  if (vFired) return "violation";
+
+  if (item.iRules && item.iRules.length > 0) {
+    const iFired = item.iRules.some((r) => customer.iRuleFired.has(r));
+    if (iFired) {
+      return item.violationIfFired === false ? "ok" : "violation";
+    }
+    if (item.violationIfFired === true) return "ok";
+    if (item.violationIfFired === false) return "warning";
+  }
+
+  return "ok";
+}
+
+function overallJudgment(customer: CustomerProfile): { label: string; color: string; bg: string; desc: string } {
+  const critical = ["V-B1-13", "V-B1-15"].some((r) => customer.firedRules.has(r));
+  const high = ["V-B1-11", "V-B1-12", "V-B1-16", "V-M1-01", "V-M1-02", "V-B1-08B", "V-M1-08"].some((r) => customer.firedRules.has(r));
+  if (critical) return { label: "不適合（即時エスカレーション）", color: "text-red-700", bg: "bg-red-50 border-red-300", desc: "Critical 違反が検知されました。即時にコンプライアンス部へエスカレーションし、取引を停止してください。" };
+  if (high)    return { label: "不適合", color: "text-orange-700", bg: "bg-orange-50 border-orange-300", desc: "High 違反が検知されました。是正措置を完了するまで取引は行えません。" };
+  if (customer.iRuleFired.size > 0) return { label: "条件付き適合", color: "text-amber-700", bg: "bg-amber-50 border-amber-300", desc: "適合性の条件が確認されました。取引上限・定期モニタリング等の追加条件を設定のうえ取引可。" };
+  return { label: "適合", color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-300", desc: "全SWRL評価ルールにおいて違反は検知されませんでした。取引可能です。" };
+}
+
+// ── UI部品 ────────────────────────────────────────────────────────────────────
+
+const STATUS_CONFIG = {
+  ok:        { icon: CheckCircle2, cls: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200", label: "適合" },
+  violation: { icon: XCircle,      cls: "text-red-600",     bg: "bg-red-50 border-red-200",         label: "違反検知" },
+  warning:   { icon: AlertTriangle,cls: "text-amber-600",   bg: "bg-amber-50 border-amber-200",     label: "要確認" },
+  manual:    { icon: Info,          cls: "text-slate-400",   bg: "bg-slate-50 border-slate-200",     label: "手入力" },
+  na:        { icon: Info,          cls: "text-slate-300",   bg: "bg-slate-50 border-slate-100",     label: "N/A" },
+};
+
+function StatusBadge({ status }: { status: ItemStatus }) {
+  const cfg = STATUS_CONFIG[status];
+  const Icon = cfg.icon;
+  return (
+    <span className={cn("flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border flex-shrink-0", cfg.cls, cfg.bg)}>
+      <Icon className="w-3 h-3" />{cfg.label}
+    </span>
+  );
+}
+
+function RuleBadge({ id }: { id: string }) {
+  const isV = id.startsWith("V-");
+  return (
+    <span className={cn(
+      "text-[9px] font-bold font-mono px-1.5 py-0.5 rounded border",
+      isV ? "bg-red-50 text-red-700 border-red-200" : "bg-teal-50 text-teal-700 border-teal-200"
+    )}>
+      {id}
+    </span>
+  );
+}
+
+function CheckItemRow({ item, customer }: { item: CheckItem; customer: CustomerProfile }) {
+  const status = computeItemStatus(item, customer);
+  const allRules = [...(item.autoRules ?? []), ...(item.iRules ?? [])];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
-      {/* ヘッダー */}
-      <div>
-        <div className="flex items-center gap-2 mb-1">
-          <Shield className="w-5 h-5 text-violet-600" />
-          <h1 className="text-lg font-bold text-slate-800">適合性評価システム アーキテクチャ（B1）</h1>
-          <span className="text-[10px] bg-violet-100 text-violet-700 font-semibold px-2 py-0.5 rounded-full border border-violet-200">FIEA準拠</span>
-        </div>
-        <p className="text-xs text-slate-500">
-          店頭デリバティブ取引に係る法人向け適合性評価プロセス全体像 — M1と独立したB1専用オペレーション
-        </p>
+    <div className={cn(
+      "flex items-start gap-3 px-4 py-3 border-b border-slate-100 last:border-0 transition-colors",
+      status === "violation" ? "bg-red-50/60" : "hover:bg-slate-50/60"
+    )}>
+      <div className="w-5 flex-shrink-0 pt-0.5">
+        {item.required
+          ? <span className="text-red-500 text-[10px] font-bold">必須</span>
+          : <span className="text-slate-300 text-[10px]">任意</span>}
       </div>
 
-      {/* アーキテクチャ図（画像） */}
-      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50">
-          <span className="text-[11px] font-semibold text-slate-600">フローチャート全体図（FIEA準拠）</span>
-          <button
-            onClick={() => setZoom(!zoom)}
-            className="flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-slate-700 border border-slate-200 px-2.5 py-1 rounded bg-white hover:bg-slate-50 transition-colors"
-          >
-            {zoom ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
-            {zoom ? "縮小" : "拡大"}
-          </button>
+      <div className="flex-1 min-w-0 space-y-1">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[12.5px] font-semibold text-slate-800">{item.name}</span>
+          {item.currencyOptionOnly && (
+            <span className="text-[9px] bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded font-semibold">通貨OP</span>
+          )}
         </div>
-        <div className={cn("overflow-auto transition-all", zoom ? "max-h-none" : "max-h-[820px]")}>
-          <img
-            src="/b1-decision-flow.jpg"
-            alt="店頭デリバティブ取引に係る適合性評価システム アーキテクチャ（FIEA準拠）"
-            className="w-full object-contain"
-          />
-        </div>
+        <p className="text-[11px] text-slate-500 leading-relaxed">{item.description}</p>
+        {allRules.length > 0 && (
+          <div className="flex items-center gap-1 flex-wrap pt-0.5">
+            {(item.autoRules ?? []).map((r) => (
+              <RuleBadge key={r} id={r} />
+            ))}
+            {(item.iRules ?? []).map((r) => (
+              <RuleBadge key={r} id={r} />
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* 記録・保存・モニタリング */}
-      <div className="bg-slate-800 text-white rounded-lg px-5 py-4 shadow-sm">
-        <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-2">記録・保存・モニタリング（FIEA対応）</div>
-        <div className="grid sm:grid-cols-3 gap-3">
-          {[
-            { label: "評価プロセスの記録保存", detail: "5年間以上", icon: "📋" },
-            { label: "取引状況のモニタリング", detail: "取引後継続実施", icon: "📊" },
-            { label: "定期的な適合性の再評価", detail: "法令・規制・社内ルールの改定反映", icon: "🔄" },
-          ].map((m, i) => (
-            <div key={i} className="bg-white/10 rounded-lg px-3 py-2.5">
-              <div className="text-lg mb-1">{m.icon}</div>
-              <div className="text-[12px] font-semibold text-white">{m.label}</div>
-              <div className="text-[10.5px] text-slate-300">{m.detail}</div>
-            </div>
+      <StatusBadge status={status} />
+    </div>
+  );
+}
+
+function SectionCard({
+  section,
+  customer,
+  defaultOpen,
+}: {
+  section: Section;
+  customer: CustomerProfile;
+  defaultOpen: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  const violations = section.items.filter(
+    (it) => computeItemStatus(it, customer) === "violation"
+  ).length;
+
+  return (
+    <Card className="overflow-hidden shadow-sm">
+      <CardHeader className="p-0">
+        <button
+          className={cn("w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90 transition-opacity", section.bg)}
+          onClick={() => setOpen(!open)}
+        >
+          <div className="flex-1">
+            <span className={cn("text-[13px] font-bold", section.color)}>{section.title}</span>
+            <span className="text-[10px] text-slate-500 ml-2">（{section.items.length} 項目）</span>
+            {violations > 0 && (
+              <span className="ml-2 text-[10px] font-bold text-red-600 bg-red-100 border border-red-200 px-1.5 py-0.5 rounded">
+                {violations} 件 違反
+              </span>
+            )}
+          </div>
+          {open ? <ChevronDown className="w-4 h-4 text-slate-500" /> : <ChevronRight className="w-4 h-4 text-slate-500" />}
+        </button>
+      </CardHeader>
+      {open && (
+        <CardContent className="p-0">
+          {section.items.map((item) => (
+            <CheckItemRow key={item.id} item={item} customer={customer} />
           ))}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+// ── メインコンポーネント ───────────────────────────────────────────────────────
+
+export default function B1CheckSheet() {
+  const [customerId, setCustomerId] = useState(CUSTOMERS[0].id);
+
+  const customer = useMemo(
+    () => CUSTOMERS.find((c) => c.id === customerId) ?? CUSTOMERS[0],
+    [customerId]
+  );
+
+  const judgment = useMemo(() => overallJudgment(customer), [customer]);
+
+  const totalViolations = useMemo(() => {
+    let v = 0;
+    for (const section of SECTIONS) {
+      for (const item of section.items) {
+        if (computeItemStatus(item, customer) === "violation") v++;
+      }
+    }
+    return v;
+  }, [customer]);
+
+  const totalFiredVRules = customer.firedRules.size;
+  const totalFiredIRules = customer.iRuleFired.size;
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-5">
+
+      {/* ヘッダー */}
+      <div className="flex items-start justify-between">
+        <div>
+          <div className="flex items-center gap-3 mb-1">
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+              <Shield className="w-7 h-7 text-primary" />
+              適合性チェックシート（B1）
+            </h1>
+            <Badge variant="outline" className="font-mono text-xs text-slate-400">FIEA 金商法</Badge>
+          </div>
+          <p className="text-muted-foreground text-sm">
+            店頭デリバティブ取引に係る法人顧客適合性評価 — SWRL推論エンジンによる自動判定
+          </p>
+        </div>
+        <Button variant="outline" size="sm" className="text-xs">
+          <FileDown className="w-3.5 h-3.5 mr-1" />PDF出力
+        </Button>
+      </div>
+
+      {/* 顧客セレクタ */}
+      <Card className="bg-white shadow-sm">
+        <CardContent className="p-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex-shrink-0">
+              <Building2 className="w-3.5 h-3.5" />評価対象顧客
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {CUSTOMERS.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => setCustomerId(c.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[12px] font-medium transition-all",
+                    c.id === customerId
+                      ? "bg-primary text-white border-primary shadow-sm"
+                      : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                  )}
+                >
+                  <User className="w-3 h-3" />
+                  <span>{c.name}</span>
+                  <span className="font-mono text-[10px] opacity-70">{c.id}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 選択顧客情報 */}
+          <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">商品名</div>
+              <div className="font-medium text-slate-700">{customer.instrument}</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">商品類型</div>
+              <div className="font-medium text-slate-700">{customer.productType}</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">V-Rule 発火</div>
+              <div className={cn("font-bold", totalFiredVRules > 0 ? "text-red-600" : "text-emerald-600")}>
+                {totalFiredVRules} 件
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">I-Rule 適用</div>
+              <div className="font-bold text-teal-600">{totalFiredIRules} 件</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* SWRL評価サマリー */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className={cn("border-2 rounded-lg px-4 py-3 space-y-1", judgment.bg)}>
+          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">総合判定</div>
+          <div className={cn("text-[14px] font-extrabold", judgment.color)}>{judgment.label}</div>
+          <div className="text-[10px] text-slate-500 leading-snug">{judgment.desc}</div>
+        </div>
+        <div className="border rounded-lg px-4 py-3 space-y-1 bg-white">
+          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">発火 V-Rules</div>
+          <div className={cn("text-2xl font-bold", totalFiredVRules > 0 ? "text-red-600" : "text-emerald-600")}>{totalFiredVRules}</div>
+          <div className="flex flex-wrap gap-1 mt-1">
+            {[...customer.firedRules].map((r) => <RuleBadge key={r} id={r} />)}
+            {totalFiredVRules === 0 && <span className="text-[10px] text-slate-400">なし（全条件クリア）</span>}
+          </div>
+        </div>
+        <div className="border rounded-lg px-4 py-3 space-y-1 bg-white">
+          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">適用 I-Rules</div>
+          <div className="text-2xl font-bold text-teal-600">{totalFiredIRules}</div>
+          <div className="flex flex-wrap gap-1 mt-1">
+            {[...customer.iRuleFired].map((r) => <RuleBadge key={r} id={r} />)}
+            {totalFiredIRules === 0 && <span className="text-[10px] text-slate-400">分類なし</span>}
+          </div>
         </div>
       </div>
+
+      {/* 凡例 */}
+      <div className="flex items-center gap-4 flex-wrap text-[10px] text-slate-500">
+        <span className="font-semibold">凡例：</span>
+        {(Object.entries(STATUS_CONFIG) as [ItemStatus, typeof STATUS_CONFIG[ItemStatus]][]).map(([k, v]) => {
+          const Icon = v.icon;
+          return (
+            <span key={k} className="flex items-center gap-1">
+              <Icon className={cn("w-3 h-3", v.cls)} />{v.label}
+            </span>
+          );
+        })}
+        <span className="ml-2 flex items-center gap-1">
+          <span className="text-[9px] bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 rounded font-bold font-mono">V-XXX</span>違反検出ルール
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="text-[9px] bg-teal-50 text-teal-700 border border-teal-200 px-1.5 py-0.5 rounded font-bold font-mono">I-XXX</span>中間推論ルール
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="text-[9px] bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded font-semibold">通貨OP</span>通貨オプション専用
+        </span>
+      </div>
+
+      {/* チェックシート本体 */}
+      <div className="space-y-3">
+        {SECTIONS.map((section, i) => (
+          <SectionCard
+            key={section.id}
+            section={section}
+            customer={customer}
+            defaultOpen={i < 2 || section.items.some((it) => computeItemStatus(it, customer) === "violation")}
+          />
+        ))}
+      </div>
+
+      {/* 発火ルール詳細 */}
+      {totalFiredVRules > 0 && (
+        <Card className="border-red-200 bg-red-50/40 shadow-sm">
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Brain className="w-4 h-4 text-red-500" />
+              <span className="text-sm font-bold text-red-700">SWRLエンジン 発火ルール詳細</span>
+              <Badge variant="outline" className="text-[10px] bg-red-50 text-red-600 border-red-200 ml-auto">
+                {totalFiredVRules} V-Rule 発火
+              </Badge>
+            </div>
+            {[...customer.firedRules].map((ruleId) => {
+              const RULE_DESC: Record<string, { name: string; basis: string; sev: string }> = {
+                "V-B1-11": { name: "再勧誘禁止違反", basis: "金商法第38条の2第2号", sev: "High" },
+                "V-B1-12": { name: "不招請勧誘", basis: "金商法第38条の2第1号", sev: "High" },
+                "V-B1-13": { name: "断定的判断提供禁止違反", basis: "金商法第38条第2号", sev: "Critical" },
+                "V-B1-14": { name: "通貨オプション非線形損益未説明", basis: "金商法第37条の3+第40条の2", sev: "High" },
+                "V-B1-15": { name: "損失補填・特別利益提供禁止違反", basis: "金商法第39条", sev: "Critical" },
+                "V-B1-16": { name: "デリバティブ無経験×高リスクOTC", basis: "金商法第40条", sev: "High" },
+                "V-B1-08B": { name: "書面有効期限切れ", basis: "金商法第37条の3", sev: "High" },
+                "V-B1-OPT-01": { name: "バリア条件説明不足", basis: "金商法第37条の3+第40条の2", sev: "High" },
+                "V-B1-OPT-02": { name: "プレミアム説明不足", basis: "金商法第37条の3", sev: "Medium" },
+                "V-B1-OPT-03": { name: "実需なし通貨オプション勧誘", basis: "金商法第40条", sev: "High" },
+                "V-M1-01": { name: "経験不整合", basis: "金商法第40条", sev: "High" },
+                "V-M1-02": { name: "高リスク×低資産", basis: "金商法第40条", sev: "High" },
+                "V-M1-08": { name: "書面未交付", basis: "金商法第37条の3", sev: "High" },
+                "V-M1-09": { name: "説明不足（低知識×複雑）", basis: "金商法第40条の2+内閣府令117条", sev: "Medium" },
+              };
+              const SEV_CLS: Record<string, string> = {
+                Critical: "text-red-600 bg-red-100 border-red-300",
+                High:     "text-orange-600 bg-orange-100 border-orange-300",
+                Medium:   "text-amber-600 bg-amber-100 border-amber-300",
+              };
+              const info = RULE_DESC[ruleId];
+              if (!info) return null;
+              return (
+                <div key={ruleId} className="flex items-start gap-3 bg-white border border-red-200 rounded-lg px-3 py-2.5">
+                  <span className="font-mono text-xs font-black text-red-700 min-w-[90px]">{ruleId}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-bold text-slate-700">{info.name}</div>
+                    <div className="text-[10px] text-slate-500">{info.basis}</div>
+                  </div>
+                  <span className={cn("text-[9px] font-bold px-2 py-0.5 rounded border", SEV_CLS[info.sev])}>
+                    {info.sev}
+                  </span>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
+
+      <p className="text-[10px] text-slate-400 text-right">
+        FIEA準拠 — チェックシート記録は5年間保存義務。SWRL評価結果は推論エンジンによる自動判定。
+      </p>
     </div>
   );
 }
