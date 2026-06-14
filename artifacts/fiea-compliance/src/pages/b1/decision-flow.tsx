@@ -608,68 +608,130 @@ function CheckItemRow({ item, customer }: { item: CheckItem; customer: CustomerP
 
 // ── 法人属性・権限確認サマリー（適合性判定セクション内埋め込み）─────────────────
 
+type SummaryRow = {
+  required: boolean;
+  name: string;
+  description: string;
+  regValue?: string;
+  rules?: string[];
+  status: ItemStatus;
+};
+
+function CorporateAuthSummaryRow({ row }: { row: SummaryRow }) {
+  return (
+    <div className={cn(
+      "grid gap-0 border-b border-slate-100 last:border-0 items-center transition-colors",
+      COL,
+      row.status === "violation" ? "bg-red-50/50" :
+      row.status === "registered" ? "bg-violet-50/20" :
+      "hover:bg-slate-50/50",
+    )}>
+      <div className="px-1 py-1 flex items-center justify-center">
+        {row.required
+          ? <span className="text-[8.5px] text-red-400 font-bold leading-none">必</span>
+          : <span className="text-[8.5px] text-slate-200 leading-none">任</span>}
+      </div>
+      <div className="px-2 py-1 flex items-center gap-1 min-w-0">
+        <span className="text-[11.5px] font-semibold text-slate-800 leading-tight truncate">{row.name}</span>
+      </div>
+      <div className="px-2 py-1 min-w-0">
+        <p className="text-[10px] text-slate-500 leading-snug line-clamp-2">{row.description}</p>
+      </div>
+      <div className="px-2 py-1 min-w-0">
+        {row.regValue ? (
+          <span className="text-[10px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 rounded px-1.5 py-0.5 inline-flex items-center gap-1">
+            <Database className="w-2.5 h-2.5 flex-shrink-0" />{row.regValue}
+          </span>
+        ) : (
+          <span className="text-[10px] text-slate-300">—</span>
+        )}
+      </div>
+      <div className="px-2 py-1 flex flex-wrap gap-1 items-center">
+        {row.rules?.map((r) => <RuleBadge key={r} id={r} />) ?? (
+          <span className="text-[9px] text-slate-200">—</span>
+        )}
+      </div>
+      <div className="px-1 py-1 flex items-center justify-center">
+        <StatusBadge status={row.status} />
+      </div>
+    </div>
+  );
+}
+
 function CorporateAuthSummary({ customer }: { customer: CustomerProfile }) {
-  const chips: { label: string; value: string; ok: boolean | null }[] = [
+  const rows: SummaryRow[] = [
     {
-      label: "法人登録",
-      value: customer.name ? "確認済" : "未登録",
-      ok: !!customer.name,
+      required: true,
+      name: "法人格確認済",
+      description: "登記簿謄本等により法人格を確認済か",
+      regValue: customer.name ? "顧客登録済" : undefined,
+      status: customer.name ? "registered" : "manual",
     },
     {
-      label: "特定投資家",
-      value: customer.professionalInvestor ? "該当" : "非該当",
-      ok: customer.professionalInvestor ? true : null,
+      required: true,
+      name: "権限・代表権確認済",
+      description: "契約締結者の代表権・代理権等を確認済か",
+      status: "manual",
     },
     {
-      label: "取引ランク",
-      value: customer.rank ?? "—",
-      ok: customer.rank === "A" ? true : customer.rank === "B" ? null : false,
+      required: true,
+      name: "機関意思決定確認済",
+      description: "取締役会決議・稟議等の機関決定を確認済か",
+      status: "manual",
     },
     {
-      label: "与信枠",
-      value: customer.creditLineApproved === undefined ? "—"
-        : customer.creditLineApproved ? "承認済" : "未承認",
-      ok: customer.creditLineApproved === undefined ? null : customer.creditLineApproved,
+      required: true,
+      name: "特定投資家該当性",
+      description: "特定投資家に該当するか。該当する場合、各種禁止行為規制の適用除外となる（金商法第45条）。",
+      regValue: customer.professionalInvestor ? "該当" : "非該当",
+      rules: customer.iRuleFired.has("I-B1-09") ? ["I-B1-09"] : undefined,
+      status: customer.professionalInvestor ? "ok" : "na",
     },
     {
-      label: "ヘッジ目的",
-      value: customer.hedgePurpose ? "あり" : "なし",
-      ok: customer.hedgePurpose ? true : null,
+      required: false,
+      name: "取引ランク",
+      description: "社内リスク格付（A=優良・B=標準・C=要注意）",
+      regValue: customer.rank ?? undefined,
+      status: customer.rank === "A" ? "ok" : customer.rank === "C" ? "warning" : "na",
     },
     {
-      label: "勧誘同意",
-      value: customer.consentStatus
-        ? CONSENT_LABELS[customer.consentStatus] ?? customer.consentStatus
-        : "—",
-      ok: customer.consentStatus === "confirmed" ? true
-        : customer.consentStatus === "refused" ? false : null,
+      required: false,
+      name: "与信枠設定状況",
+      description: "与信枠が設定済か、申請要か等",
+      regValue: customer.creditLineApproved !== undefined
+        ? (customer.creditLineApproved ? "承認済み" : "未承認") : undefined,
+      status: customer.creditLineApproved === true ? "ok"
+        : customer.creditLineApproved === false ? "violation" : "manual",
     },
     {
-      label: "従業員数",
-      value: customer.employees !== undefined ? `${customer.employees.toLocaleString()}名` : "—",
-      ok: null,
+      required: true,
+      name: "勧誘同意",
+      description: "勧誘受諾の意思確認状況（確認済・確認待ち・拒否）",
+      regValue: customer.consentStatus
+        ? CONSENT_LABELS[customer.consentStatus] ?? customer.consentStatus : undefined,
+      rules: customer.iRuleFired.has("I-B1-07") ? ["I-B1-07"] : undefined,
+      status: customer.consentStatus === "confirmed" ? "ok"
+        : customer.consentStatus === "refused" ? "violation" : "warning",
+    },
+    {
+      required: false,
+      name: "従業員数",
+      description: "組織規模の参考指標（リスク管理体制評価に利用）",
+      regValue: customer.employees !== undefined
+        ? `${customer.employees.toLocaleString()}名` : undefined,
+      status: "na",
     },
   ];
 
   return (
-    <div className="px-3 py-2 bg-sky-50/70 border-b border-sky-200 flex flex-wrap gap-1.5 items-center">
-      <span className="text-[9px] font-bold text-sky-600 uppercase tracking-wide mr-1 flex-shrink-0">
-        法人属性・権限
-      </span>
-      {chips.map((chip) => (
-        <span
-          key={chip.label}
-          className={cn(
-            "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border font-medium",
-            chip.ok === true  && "bg-green-50  text-green-700  border-green-300",
-            chip.ok === false && "bg-red-50    text-red-700    border-red-300",
-            chip.ok === null  && "bg-slate-50  text-slate-600  border-slate-300",
-          )}
-        >
-          <span className="text-[9px] text-slate-400">{chip.label}</span>
-          <span>{chip.value}</span>
-        </span>
-      ))}
+    <div className="border-b border-sky-200">
+      <div className={cn("grid gap-0 bg-sky-50/80 border-b border-sky-200", COL)}>
+        <div className="px-1 py-1" />
+        <div className="px-2 py-1 text-[9px] font-bold text-sky-600 uppercase tracking-wide col-span-5">
+          法人属性・権限確認サマリー
+        </div>
+      </div>
+      {rows.map((row) => <CorporateAuthSummaryRow key={row.name} row={row} />)}
     </div>
   );
 }
