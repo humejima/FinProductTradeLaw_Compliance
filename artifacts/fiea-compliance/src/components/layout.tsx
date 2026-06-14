@@ -16,6 +16,7 @@ import {
   ChevronDown,
   Database as DbIcon,
   BookOpen,
+  Users,
 } from "lucide-react";
 
 interface LayoutProps {
@@ -426,6 +427,16 @@ const B1_MAIN_MENU: NavItem[] = [
 ];
 
 const B1_ADMIN_MENU: NavItem[] = [
+  {
+    id: "b1-ops",
+    name: "業務オペレーション",
+    href: "/b1/customers",
+    icon: Users,
+    children: [
+      { name: "法人顧客一覧",   href: "/b1/customers" },
+      { name: "法人顧客登録",   href: "/b1/customers/new" },
+    ],
+  },
   {
     id: "b1-law",
     name: "法令要件（B1）",
