@@ -30,17 +30,17 @@ function FlowNode({
   const c = COLOR_MAP[color];
   const inner = (
     <div className={cn(
-      "flex flex-col items-center gap-1 px-2 py-2 rounded-lg border shadow-sm min-w-[72px] w-[72px] transition-all",
+      "flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-lg border shadow-sm min-w-[84px] w-[84px] transition-all",
       c.border, c.bg,
       href && "cursor-pointer hover:shadow-md hover:scale-105",
       dim && "opacity-40",
     )}>
-      <div className={cn("w-6 h-6 flex items-center justify-center rounded-md", c.icon)}>{icon}</div>
-      {count !== undefined && <div className={cn("text-xl font-bold leading-none", c.count)}>{count}</div>}
+      <div className={cn("w-7 h-7 flex items-center justify-center rounded-md", c.icon)}>{icon}</div>
+      {count !== undefined && <div className={cn("text-2xl font-bold leading-none", c.count)}>{count}</div>}
       <div className="text-center">
-        <div className="text-[10px] font-semibold text-slate-700 leading-tight">{label}</div>
-        {sub        && <div className="text-[9px] text-slate-400 leading-tight">{sub}</div>}
-        {countLabel && <div className={cn("text-[9px] font-medium leading-tight", c.count)}>{countLabel}</div>}
+        <div className="text-[11px] font-semibold text-slate-700 leading-tight">{label}</div>
+        {sub        && <div className="text-[10px] text-slate-400 leading-tight">{sub}</div>}
+        {countLabel && <div className={cn("text-[10px] font-medium leading-tight", c.count)}>{countLabel}</div>}
       </div>
     </div>
   );
@@ -71,17 +71,17 @@ function SevBadge({ sev }: { sev: string }) {
   };
   const jp: Record<string, string> = { Critical: "重大", High: "高", Medium: "中", Low: "低" };
   return (
-    <span className={cn("text-[10px] font-semibold border px-1.5 py-0.5 rounded", map[sev] ?? map.Low)}>
+    <span className={cn("text-[11px] font-semibold border px-1.5 py-0.5 rounded", map[sev] ?? map.Low)}>
       {jp[sev] ?? sev}
     </span>
   );
 }
 
 const KPI = [
-  { label: "OTC取引件数",   value: 127, sub: "今月累計",    icon: <Database className="w-4 h-4" />,     color: "text-blue-600",   bg: "bg-blue-50",   border: "border-blue-100" },
-  { label: "適合判定済",    value: 98,  sub: "適合 + 条件付", icon: <CheckCircle2 className="w-4 h-4" />, color: "text-green-600",  bg: "bg-green-50",  border: "border-green-100" },
-  { label: "違反検知",      value: 14,  sub: "是正待ち含む",  icon: <AlertOctagon className="w-4 h-4" />,  color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100" },
-  { label: "Critical件数",  value: 3,   sub: "即時対応必要",  icon: <BadgeAlert className="w-4 h-4" />,   color: "text-red-600",    bg: "bg-red-50",    border: "border-red-100" },
+  { label: "OTC取引件数",   value: 127, sub: "今月累計",    icon: <Database className="w-5 h-5" />,     color: "text-blue-600",   bg: "bg-blue-50",   border: "border-blue-100" },
+  { label: "適合判定済",    value: 98,  sub: "適合 + 条件付", icon: <CheckCircle2 className="w-5 h-5" />, color: "text-green-600",  bg: "bg-green-50",  border: "border-green-100" },
+  { label: "違反検知",      value: 14,  sub: "是正待ち含む",  icon: <AlertOctagon className="w-5 h-5" />,  color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100" },
+  { label: "Critical件数",  value: 3,   sub: "即時対応必要",  icon: <BadgeAlert className="w-5 h-5" />,   color: "text-red-600",    bg: "bg-red-50",    border: "border-red-100" },
 ];
 
 const RECENT_VIOLATIONS = [
@@ -129,8 +129,8 @@ export default function B1Dashboard() {
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Layers className="w-5 h-5 text-violet-600" />
-            <h1 className="text-2xl font-bold tracking-tight">B1 デリバ適合性原則ダッシュボード</h1>
+            <Layers className="w-6 h-6 text-violet-600" />
+            <h1 className="text-3xl font-bold tracking-tight">B1 デリバ適合性原則ダッシュボード</h1>
             <Badge variant="outline" className="font-mono text-xs text-slate-400">v2.0</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -149,14 +149,14 @@ export default function B1Dashboard() {
       <div className="grid grid-cols-4 gap-4">
         {KPI.map((k) => (
           <Card key={k.label} className={cn("border", k.border)}>
-            <CardContent className="pt-4 pb-3 flex items-center gap-3">
-              <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0", k.bg, k.color)}>
+            <CardContent className="pt-5 pb-4 flex items-center gap-4">
+              <div className={cn("w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0", k.bg, k.color)}>
                 {k.icon}
               </div>
               <div>
-                <div className={cn("text-2xl font-bold leading-none", k.color)}>{k.value}</div>
-                <div className="text-[11px] font-medium text-slate-600 mt-0.5">{k.label}</div>
-                <div className="text-[10px] text-slate-400">{k.sub}</div>
+                <div className={cn("text-3xl font-bold leading-none", k.color)}>{k.value}</div>
+                <div className="text-[13px] font-medium text-slate-600 mt-1">{k.label}</div>
+                <div className="text-[11px] text-slate-400">{k.sub}</div>
               </div>
             </CardContent>
           </Card>
@@ -172,7 +172,7 @@ export default function B1Dashboard() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-1 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <FlowNode icon={<Building2 className="w-4 h-4" />} label="法人顧客" sub="CDD取込"      count={127} color="blue" />
             <Arrow />
             <FlowNode icon={<FileText className="w-4 h-4" />}   label="勧誘意思" sub="確認済"       count={118} color="indigo" />
@@ -191,7 +191,7 @@ export default function B1Dashboard() {
       </Card>
 
       {/* ── 下段 2列 ── */}
-      <div className="grid grid-cols-[1fr_420px] gap-5">
+      <div className="grid grid-cols-[1fr_440px] gap-5">
 
         {/* ── ルールカバレッジ ── */}
         <Card>
@@ -203,15 +203,15 @@ export default function B1Dashboard() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-[12px]">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50">
-                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-[130px]">規則ID</th>
-                    <th className="text-left px-3 py-2 font-semibold text-slate-500">規則名</th>
-                    <th className="text-center px-3 py-2 font-semibold text-slate-500 w-[60px]">重篤度</th>
-                    <th className="text-right px-3 py-2 font-semibold text-slate-500 w-[60px]">チェック</th>
-                    <th className="text-right px-3 py-2 font-semibold text-slate-500 w-[60px]">検知</th>
-                    <th className="text-left px-3 py-2 font-semibold text-slate-500 w-[100px]">検知率</th>
+                    <th className="text-left px-3 py-2.5 font-semibold text-slate-500 w-[130px]">規則ID</th>
+                    <th className="text-left px-3 py-2.5 font-semibold text-slate-500">規則名</th>
+                    <th className="text-center px-3 py-2.5 font-semibold text-slate-500 w-[64px]">重篤度</th>
+                    <th className="text-right px-3 py-2.5 font-semibold text-slate-500 w-[64px]">チェック</th>
+                    <th className="text-right px-3 py-2.5 font-semibold text-slate-500 w-[48px]">検知</th>
+                    <th className="text-left px-3 py-2.5 font-semibold text-slate-500 w-[110px]">検知率</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -219,12 +219,12 @@ export default function B1Dashboard() {
                     const rate = r.checks > 0 ? (r.triggered / r.checks) * 100 : 0;
                     return (
                       <tr key={r.id} className={cn("border-b border-slate-50", i % 2 === 0 ? "bg-white" : "bg-slate-50/40")}>
-                        <td className="px-3 py-2 font-mono text-[10px] text-violet-700">{r.id}</td>
-                        <td className="px-3 py-2 text-slate-700">{r.name}</td>
-                        <td className="px-3 py-2 text-center"><SevBadge sev={r.sev} /></td>
-                        <td className="px-3 py-2 text-right text-slate-500">{r.checks}</td>
-                        <td className="px-3 py-2 text-right font-semibold text-slate-700">{r.triggered}</td>
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-violet-700">{r.id}</td>
+                        <td className="px-3 py-2.5 text-slate-700">{r.name}</td>
+                        <td className="px-3 py-2.5 text-center"><SevBadge sev={r.sev} /></td>
+                        <td className="px-3 py-2.5 text-right text-slate-500">{r.checks}</td>
+                        <td className="px-3 py-2.5 text-right font-semibold text-slate-700">{r.triggered}</td>
+                        <td className="px-3 py-2.5">
                           <div className="flex items-center gap-1.5">
                             <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                               <div
@@ -232,7 +232,7 @@ export default function B1Dashboard() {
                                 style={{ width: `${Math.max(rate * 3, rate > 0 ? 8 : 0)}%`, maxWidth: "100%" }}
                               />
                             </div>
-                            <span className="text-[10px] text-slate-400 w-8 text-right">{rate.toFixed(1)}%</span>
+                            <span className="text-[11px] text-slate-400 w-9 text-right">{rate.toFixed(1)}%</span>
                           </div>
                         </td>
                       </tr>
@@ -254,26 +254,26 @@ export default function B1Dashboard() {
                   直近の違反（B1）
                 </CardTitle>
                 <Link href="/b1/violations">
-                  <span className="text-[11px] text-violet-600 hover:underline cursor-pointer">すべて表示 →</span>
+                  <span className="text-[12px] text-violet-600 hover:underline cursor-pointer">すべて表示 →</span>
                 </Link>
               </div>
             </CardHeader>
             <CardContent className="p-0">
               <div className="divide-y divide-slate-50">
                 {RECENT_VIOLATIONS.map((v) => (
-                  <div key={v.id} className="px-3 py-2.5">
+                  <div key={v.id} className="px-3 py-3">
                     <div className="flex items-start justify-between gap-2 mb-1">
-                      <div className="font-mono text-[10px] text-violet-600">{v.rule}</div>
+                      <div className="font-mono text-[11px] text-violet-600">{v.rule}</div>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         <SevBadge sev={v.sev} />
-                        <span className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded", STATUS_CLS[v.status])}>
+                        <span className={cn("text-[11px] font-semibold px-1.5 py-0.5 rounded", STATUS_CLS[v.status])}>
                           {STATUS_JP[v.status]}
                         </span>
                       </div>
                     </div>
-                    <div className="text-[11px] font-medium text-slate-700 truncate">{v.customer}</div>
-                    <div className="text-[10px] text-slate-400 truncate">{v.product} — {v.ruleName}</div>
-                    <div className="text-[10px] text-slate-300 mt-0.5">{v.date}</div>
+                    <div className="text-[13px] font-medium text-slate-700 truncate">{v.customer}</div>
+                    <div className="text-[11px] text-slate-400 truncate">{v.product} — {v.ruleName}</div>
+                    <div className="text-[11px] text-slate-300 mt-0.5">{v.date}</div>
                   </div>
                 ))}
               </div>
@@ -289,7 +289,7 @@ export default function B1Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {[
                   { id: "I-B1-07", name: "SolicitationConsentMissing",     sev: "High",   new: true },
                   { id: "I-B1-08", name: "CorporateHedgeExemptCandidate",  sev: "Medium", new: true },
@@ -297,13 +297,13 @@ export default function B1Dashboard() {
                   { id: "I-M1-05", name: "HighRiskInstrument",             sev: "High",   new: false },
                   { id: "I-M1-06", name: "UltraHighRiskInstrument",        sev: "High",   new: false },
                 ].map((r) => (
-                  <div key={r.id} className="flex items-center justify-between text-xs bg-slate-50 rounded px-2.5 py-1.5 border border-slate-100">
+                  <div key={r.id} className="flex items-center justify-between bg-slate-50 rounded px-3 py-2 border border-slate-100">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-indigo-600">{r.id}</span>
-                      {r.new && <span className="text-[9px] bg-violet-100 text-violet-600 px-1 rounded font-semibold">NEW</span>}
+                      <span className="font-mono text-[11px] text-indigo-600">{r.id}</span>
+                      {r.new && <span className="text-[10px] bg-violet-100 text-violet-600 px-1.5 rounded font-semibold">NEW</span>}
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-slate-500 truncate max-w-[130px]">{r.name}</span>
+                      <span className="text-[11px] text-slate-500 truncate max-w-[140px]">{r.name}</span>
                       <SevBadge sev={r.sev} />
                     </div>
                   </div>
