@@ -31,7 +31,7 @@ export default function B1DecisionFlow() {
             {zoom ? "縮小" : "拡大"}
           </button>
         </div>
-        <div className={cn("overflow-auto transition-all", zoom ? "max-h-none" : "max-h-[420px]")}>
+        <div className={cn("overflow-auto transition-all", zoom ? "max-h-none" : "max-h-[820px]")}>
           <img
             src="/b1-decision-flow.jpg"
             alt="店頭デリバティブ取引に係る適合性評価システム アーキテクチャ（FIEA準拠）"
