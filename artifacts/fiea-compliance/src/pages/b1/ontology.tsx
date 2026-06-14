@@ -1,9 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 import {
   Layers, ChevronRight, ChevronDown, GitBranch, Box,
-  Database, ExternalLink, Info, Shield, Star,
+  Database, ExternalLink, Info, Shield, Star, Building2,
+  AlertTriangle, CheckCircle2, Loader2, RefreshCw, BadgeCheck,
 } from "lucide-react";
+
+type B1Stats = {
+  source: "neo4j" | "memory";
+  total: number;
+  withViolations: number;
+  professional: number;
+  hedgePurpose: number;
+  alertCount: number;
+  warningCount: number;
+  okCount: number;
+  byRank: { A: number; B: number; C: number };
+  fiboInstances: {
+    CorporateCustomer: number;
+    CorporateAccountHolder: number;
+    ProfessionalInvestorAccountHolder: number;
+    LowDerivativeExpAccountHolder: number;
+  };
+};
 
 // ── M1共通クラス（FIBO根拠あり、v1.0継承） ──────────────────────────────────
 
@@ -465,7 +485,26 @@ function ClassCard({ cls, isB1 }: {
 // ── メインコンポーネント ───────────────────────────────────────────────────────
 
 export default function B1Ontology() {
-  const [activeTab, setActiveTab] = useState<"m1" | "b1" | "neo4j">("b1");
+  const [activeTab, setActiveTab] = useState<"m1" | "b1" | "neo4j" | "instances">("b1");
+  const [stats, setStats] = useState<B1Stats | null>(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+
+  const fetchStats = async () => {
+    setStatsLoading(true);
+    try {
+      const res = await fetch("/api/b1/stats");
+      if (res.ok) {
+        const json = await res.json() as B1Stats;
+        setStats(json);
+      }
+    } catch (_) {
+      // silently ignore
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  useEffect(() => { void fetchStats(); }, []);
 
   return (
     <div className="max-w-6xl mx-auto space-y-5">
@@ -514,9 +553,10 @@ export default function B1Ontology() {
       {/* タブ */}
       <div className="flex gap-1 border-b border-slate-200">
         {([
-          { id: "b1",    label: "B1専用クラス（v2.0 NEW）",   badge: B1_CLASSES.length },
-          { id: "m1",    label: "M1共通クラス（v1.0継承）",   badge: M1_CLASSES.length },
-          { id: "neo4j", label: "Neo4j実装マッピング",        badge: NEO4J_NODES.length },
+          { id: "b1",        label: "B1専用クラス（v2.0 NEW）",   badge: String(B1_CLASSES.length) },
+          { id: "m1",        label: "M1共通クラス（v1.0継承）",   badge: String(M1_CLASSES.length) },
+          { id: "neo4j",     label: "Neo4j実装マッピング",        badge: String(NEO4J_NODES.length) },
+          { id: "instances", label: "実インスタンス（Neo4j）",     badge: stats ? String(stats.total) : "…" },
         ] as const).map((t) => (
           <button
             key={t.id}
@@ -528,8 +568,14 @@ export default function B1Ontology() {
                 : "border-transparent text-slate-500 hover:text-slate-700"
             )}
           >
+            {t.id === "instances" && <Database className="w-3.5 h-3.5" />}
             {t.label}
-            <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-full", activeTab === t.id ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-500")}>
+            <span className={cn(
+              "text-[10px] font-bold px-1.5 py-0.5 rounded-full",
+              activeTab === t.id
+                ? t.id === "instances" ? "bg-emerald-100 text-emerald-700" : "bg-violet-100 text-violet-700"
+                : "bg-slate-100 text-slate-500"
+            )}>
               {t.badge}
             </span>
           </button>
@@ -682,9 +728,290 @@ export default function B1Ontology() {
         </div>
       )}
 
+      {/* 実インスタンス（Neo4j） */}
+      {activeTab === "instances" && (
+        <div className="space-y-4">
+          {/* データソースバナー */}
+          <div className={cn(
+            "flex items-center justify-between px-4 py-2.5 rounded-lg border",
+            stats?.source === "neo4j"
+              ? "bg-emerald-50 border-emerald-200"
+              : "bg-amber-50 border-amber-200"
+          )}>
+            <div className="flex items-center gap-2">
+              <Database className={cn("w-4 h-4", stats?.source === "neo4j" ? "text-emerald-600" : "text-amber-600")} />
+              <span className={cn("text-[12px] font-semibold", stats?.source === "neo4j" ? "text-emerald-700" : "text-amber-700")}>
+                {stats?.source === "neo4j" ? "Neo4j GraphDB — 実データ取得中" : "In-Memory — Neo4j未接続（フォールバック）"}
+              </span>
+              {stats && (
+                <span className="text-[10px] text-slate-500">
+                  法人顧客: {stats.total}件 | 違反あり: {stats.withViolations}件 | 特定投資家: {stats.professional}件
+                </span>
+              )}
+            </div>
+            <button
+              onClick={() => void fetchStats()}
+              className="flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-700 transition-colors"
+            >
+              <RefreshCw className={cn("w-3 h-3", statsLoading && "animate-spin")} />
+              更新
+            </button>
+          </div>
+
+          {/* FIBOクラス別インスタンス数 */}
+          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+            <div className="bg-violet-700 text-white px-4 py-2.5 flex items-center gap-2">
+              <Layers className="w-4 h-4 opacity-80" />
+              <span className="text-[12.5px] font-semibold">FIBOクラス別インスタンス数（実データ）</span>
+            </div>
+            {statsLoading ? (
+              <div className="flex items-center justify-center py-8 text-slate-400">
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                <span className="text-sm">Neo4j取得中…</span>
+              </div>
+            ) : stats ? (
+              <div className="divide-y divide-slate-100">
+                {[
+                  {
+                    cls: "fsa:CorporateCustomer",
+                    label: "法人顧客マスタ",
+                    count: stats.fiboInstances.CorporateCustomer,
+                    color: "text-violet-700 bg-violet-50 border-violet-200",
+                    module: "B1 実データノード",
+                  },
+                  {
+                    cls: "fsa:CorporateAccountHolder",
+                    label: "法人顧客（共通クラス）",
+                    count: stats.fiboInstances.CorporateAccountHolder,
+                    color: "text-violet-700 bg-violet-50 border-violet-200",
+                    module: "FSA拡張 v2.0",
+                  },
+                  {
+                    cls: "fsa:ProfessionalInvestorAccountHolder",
+                    label: "特定投資家（金商法45条）",
+                    count: stats.fiboInstances.ProfessionalInvestorAccountHolder,
+                    color: "text-emerald-700 bg-emerald-50 border-emerald-200",
+                    module: "FSA拡張 v2.0",
+                  },
+                  {
+                    cls: "fsa:LowDerivativeExpAccountHolder",
+                    label: "デリバ低経験顧客",
+                    count: stats.fiboInstances.LowDerivativeExpAccountHolder,
+                    color: "text-amber-700 bg-amber-50 border-amber-200",
+                    module: "FSA拡張 v2.0",
+                  },
+                  {
+                    cls: "fibo-fbc-pas-caa:CustomerAccountHolder",
+                    label: "顧客口座保有者（M1共通）",
+                    count: stats.fiboInstances.CorporateCustomer,
+                    color: "text-blue-700 bg-blue-50 border-blue-200",
+                    module: "FIBO FBC（継承）",
+                  },
+                ].map((row) => (
+                  <div key={row.cls} className="grid grid-cols-[1fr_200px_80px] min-h-[44px] items-center">
+                    <div className="px-4 py-2.5 border-r border-slate-100">
+                      <div className="text-[11px] font-mono font-bold text-slate-700">{row.cls}</div>
+                      <div className="text-[10px] text-slate-400 mt-0.5">{row.label}</div>
+                    </div>
+                    <div className="px-4 py-2.5 border-r border-slate-100">
+                      <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded-full border", row.color)}>
+                        {row.module}
+                      </span>
+                    </div>
+                    <div className="px-4 py-2.5 text-center">
+                      <span className="text-lg font-bold text-violet-700">{row.count}</span>
+                      <span className="text-[9px] text-slate-400 ml-1">件</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="px-4 py-6 text-center text-sm text-slate-400">データなし</div>
+            )}
+          </div>
+
+          {/* ランク・ステータス分布 */}
+          {stats && (
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+                <div className="bg-slate-700 text-white px-4 py-2 flex items-center gap-2">
+                  <Star className="w-3.5 h-3.5 opacity-80" />
+                  <span className="text-[12px] font-semibold">ランク分布</span>
+                </div>
+                <div className="p-4 grid grid-cols-3 gap-3">
+                  {(["A", "B", "C"] as const).map((rank) => (
+                    <div key={rank} className={cn("rounded-lg border-2 px-3 py-3 text-center",
+                      rank === "A" ? "bg-emerald-50 border-emerald-200" : rank === "B" ? "bg-blue-50 border-blue-200" : "bg-amber-50 border-amber-200"
+                    )}>
+                      <div className={cn("text-2xl font-bold", rank === "A" ? "text-emerald-700" : rank === "B" ? "text-blue-700" : "text-amber-700")}>
+                        {stats.byRank[rank]}
+                      </div>
+                      <div className={cn("text-[10px] font-semibold mt-0.5", rank === "A" ? "text-emerald-600" : rank === "B" ? "text-blue-600" : "text-amber-600")}>
+                        ランク{rank}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+                <div className="bg-slate-700 text-white px-4 py-2 flex items-center gap-2">
+                  <Shield className="w-3.5 h-3.5 opacity-80" />
+                  <span className="text-[12px] font-semibold">コンプライアンスステータス</span>
+                </div>
+                <div className="p-4 grid grid-cols-3 gap-3">
+                  {[
+                    { label: "適合",   val: stats.okCount,      cls: "bg-emerald-50 border-emerald-200 text-emerald-700" },
+                    { label: "要確認", val: stats.warningCount,  cls: "bg-amber-50 border-amber-200 text-amber-700" },
+                    { label: "違反あり", val: stats.alertCount,  cls: "bg-red-50 border-red-200 text-red-700" },
+                  ].map((s) => (
+                    <div key={s.label} className={cn("rounded-lg border-2 px-3 py-3 text-center", s.cls)}>
+                      <div className="text-2xl font-bold">{s.val}</div>
+                      <div className="text-[10px] font-semibold mt-0.5">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 顧客リスト（Neo4jから取得） */}
+          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+            <div className="bg-emerald-700 text-white px-4 py-2.5 flex items-center gap-2 justify-between">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 opacity-80" />
+                <span className="text-[12.5px] font-semibold">CorporateCustomer インスタンス一覧</span>
+              </div>
+              <Link href="/b1/customers">
+                <span className="flex items-center gap-1 text-[10px] text-white/80 hover:text-white cursor-pointer">
+                  法人顧客マスタへ <ExternalLink className="w-3 h-3" />
+                </span>
+              </Link>
+            </div>
+            <InstanceList />
+          </div>
+        </div>
+      )}
+
       <p className="text-[10px] text-slate-400 text-right">
         根拠: 金商法 適合性原則 SWRL知識モデル デリバティブ取引対応版 v2.0 — Section 2・9・10
       </p>
     </div>
+  );
+}
+
+// ── インスタンス一覧（API fetch） ─────────────────────────────────────────────
+
+type CorpCustomerRow = {
+  corporateId: string;
+  companyName: string;
+  industry: string;
+  rank: string;
+  derivativeExp: string;
+  isProfessional: boolean;
+  isHedgePurpose: boolean;
+  violations: number;
+  status: "ok" | "warning" | "alert";
+  fiboClass: string;
+  intermediateClasses: string[];
+};
+
+function InstanceList() {
+  const [rows, setRows] = useState<CorpCustomerRow[]>([]);
+  const [source, setSource] = useState<string>("…");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/b1/customers")
+      .then((r) => r.json() as Promise<{ data: CorpCustomerRow[]; source: string }>)
+      .then((j) => { setRows(j.data); setSource(j.source); })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const STATUS_CFG = {
+    ok:      { icon: CheckCircle2,  cls: "text-emerald-600" },
+    warning: { icon: AlertTriangle, cls: "text-amber-600" },
+    alert:   { icon: AlertTriangle, cls: "text-red-600" },
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8 text-slate-400">
+        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+        <span className="text-sm">Neo4j取得中…</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="grid grid-cols-[100px_1fr_60px_120px_80px_70px_70px_36px] bg-slate-100 border-b border-slate-200 text-[9.5px] font-semibold text-slate-500 uppercase tracking-wide">
+        <div className="px-3 py-2 border-r border-slate-200">ID</div>
+        <div className="px-3 py-2 border-r border-slate-200">法人名 / FIBOクラス</div>
+        <div className="px-3 py-2 border-r border-slate-200 text-center">ランク</div>
+        <div className="px-3 py-2 border-r border-slate-200">中間クラス</div>
+        <div className="px-3 py-2 border-r border-slate-200 text-center">デリバ経験</div>
+        <div className="px-3 py-2 border-r border-slate-200 text-center">違反</div>
+        <div className="px-3 py-2 border-r border-slate-200 text-center">ステータス</div>
+        <div className="px-3 py-2" />
+      </div>
+      {rows.map((c) => {
+        const sc = STATUS_CFG[c.status];
+        const StatusIcon = sc.icon;
+        return (
+          <Link key={c.corporateId} href={`/b1/customers/${c.corporateId}`}>
+            <div className="grid grid-cols-[100px_1fr_60px_120px_80px_70px_70px_36px] border-b border-slate-100 last:border-b-0 hover:bg-emerald-50/40 transition-colors cursor-pointer items-center min-h-[44px]">
+              <div className="px-3 py-2 border-r border-slate-100">
+                <span className="text-[9.5px] font-mono text-slate-500">{c.corporateId}</span>
+              </div>
+              <div className="px-3 py-2 border-r border-slate-100">
+                <div className="text-[11.5px] font-semibold text-slate-800">{c.companyName}</div>
+                <div className="text-[9px] font-mono text-violet-600 mt-0.5">{c.fiboClass}</div>
+              </div>
+              <div className="px-3 py-2 border-r border-slate-100 flex justify-center">
+                <span className={cn("w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold",
+                  c.rank === "A" ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                  : c.rank === "B" ? "bg-blue-100 text-blue-700 border-blue-200"
+                  : "bg-amber-100 text-amber-700 border-amber-200"
+                )}>{c.rank}</span>
+              </div>
+              <div className="px-3 py-2 border-r border-slate-100 flex flex-wrap gap-1">
+                {c.intermediateClasses.map((ic) => (
+                  <span key={ic} className="text-[8.5px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-mono border border-slate-200">
+                    {ic.replace("AccountHolder", "")}
+                  </span>
+                ))}
+              </div>
+              <div className="px-3 py-2 border-r border-slate-100 text-center">
+                <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded-full",
+                  c.derivativeExp === "ExpNone" ? "bg-red-50 text-red-600"
+                  : c.derivativeExp === "ExpLow" ? "bg-amber-50 text-amber-600"
+                  : c.derivativeExp === "ExpMedium" ? "bg-blue-50 text-blue-600"
+                  : "bg-emerald-50 text-emerald-600"
+                )}>
+                  {c.derivativeExp.replace("Exp", "")}
+                </span>
+              </div>
+              <div className="px-3 py-2 border-r border-slate-100 text-center">
+                <span className={cn("text-sm font-bold", c.violations > 0 ? "text-red-600" : "text-emerald-600")}>
+                  {c.violations}
+                </span>
+              </div>
+              <div className="px-3 py-2 border-r border-slate-100 flex justify-center">
+                <StatusIcon className={cn("w-4 h-4", sc.cls)} />
+              </div>
+              <div className="px-2 py-2 flex justify-center">
+                <ExternalLink className="w-3 h-3 text-slate-400" />
+              </div>
+            </div>
+          </Link>
+        );
+      })}
+      <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-between">
+        <span>{rows.length}件 — データソース: {source === "neo4j" ? "Neo4j GraphDB（実データ）" : "In-Memory"}</span>
+        <span className="font-mono">fsa:CorporateCustomer subClassOf fibo-fbc-pas-caa:CustomerAccountHolder</span>
+      </div>
+    </>
   );
 }
