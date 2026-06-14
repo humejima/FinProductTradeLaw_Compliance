@@ -143,6 +143,8 @@ import B1Violations from "@/pages/b1/violations";
 import B1Rules from "@/pages/b1/rules";
 import B1Customers from "@/pages/b1/customers";
 import B1CustomerNew from "@/pages/b1/customers/new";
+import B1Law from "@/pages/b1/law";
+import B1Ontology from "@/pages/b1/ontology";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -302,6 +304,8 @@ function Router() {
         <Route path="/b1/rules" component={B1Rules} />
         <Route path="/b1/customers" component={B1Customers} />
         <Route path="/b1/customers/new" component={B1CustomerNew} />
+        <Route path="/b1/law" component={B1Law} />
+        <Route path="/b1/ontology" component={B1Ontology} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />
