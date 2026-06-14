@@ -1,438 +1,262 @@
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
-  Building2, Package, ChevronRight, CheckCircle2, XCircle,
-  AlertTriangle, Clock, Shield, FileSearch, GitBranch,
+  Filter, Scale, Shield, DollarSign, CheckCircle2,
+  XCircle, AlertTriangle, ChevronRight, ZoomIn, ZoomOut,
 } from "lucide-react";
 
-const SEV = {
-  critical: { label: "クリティカル", bg: "bg-red-600",    border: "border-red-500",   text: "text-red-700",    light: "bg-red-50",    ring: "ring-red-400" },
-  high:     { label: "ハイ",         bg: "bg-orange-500", border: "border-orange-400", text: "text-orange-700", light: "bg-orange-50", ring: "ring-orange-400" },
-  medium:   { label: "ミディアム",   bg: "bg-yellow-400", border: "border-yellow-400", text: "text-yellow-700", light: "bg-yellow-50", ring: "ring-yellow-400" },
-  compliant:{ label: "適合",         bg: "bg-green-600",  border: "border-green-500",  text: "text-green-700",  light: "bg-green-50",  ring: "ring-green-400" },
-} as const;
-type SevKey = keyof typeof SEV;
-
-interface Step {
-  id: string;
-  question: string;
-  violationId: string;
-  violationLabel: string;
-  sev: SevKey;
-  article: string;
-}
-
-const STEPS: Step[] = [
-  { id: "V-13", question: "断定的判断の提供",                    violationId: "V-B1-13",     violationLabel: "即時エスカレーション",  sev: "critical", article: "金商法第38条第2号" },
-  { id: "V-15", question: "損失補填・特別利益の約束",            violationId: "V-B1-15",     violationLabel: "即時エスカレーション",  sev: "critical", article: "金商法第39条" },
-  { id: "V-11", question: "顧客拒否後の再勧誘",                  violationId: "V-B1-11",     violationLabel: "勧誘ブロック",          sev: "high",     article: "金商法第38条の2第2号" },
-  { id: "V-12", question: "不招請勧誘（OTC×意思未確認）",       violationId: "V-B1-12",     violationLabel: "勧誘ブロック",          sev: "high",     article: "金商法第38条の2第1号" },
-  { id: "V-08", question: "契約締結前書面の未交付",              violationId: "V-M1-08",     violationLabel: "書面交付義務",          sev: "high",     article: "金商法第37条の3" },
-  { id: "V-08B","question": "交付書面の有効期限切れ",            violationId: "V-B1-08B",    violationLabel: "書面再交付",            sev: "high",     article: "金商法第37条の3" },
-  { id: "V-16", question: "デリバ無経験 × OTC Grade4以上",      violationId: "V-B1-16",     violationLabel: "上席承認",              sev: "high",     article: "金商法第40条" },
-  { id: "V-02", question: "低資産 × 高リスク商品",               violationId: "V-M1-02",     violationLabel: "上席承認",              sev: "high",     article: "金商法第40条" },
-  { id: "V-05", question: "高齢 × 低資産 × 最高リスク",          violationId: "V-M1-05",     violationLabel: "即時エスカレーション",  sev: "critical", article: "金商法第40条+内閣府令117条" },
-  { id: "V-14", question: "通貨オプション × 非線形損益未説明",   violationId: "V-B1-14",     violationLabel: "シミュレーション提示義務", sev: "high",   article: "金商法第37条の3+第40条の2" },
-  { id: "OPT-01","question": "バリア付OTC × バリア条件未説明",  violationId: "V-B1-OPT-01", violationLabel: "バリア条件説明義務",    sev: "high",     article: "金商法第37条の3" },
-  { id: "OPT-03","question": "通貨オプション × 実需確認なし",   violationId: "V-B1-OPT-03", violationLabel: "目的確認義務",          sev: "high",     article: "金商法第40条" },
-];
-
-interface TraceResult { stepId: string; result: "PASS" | "TRIGGER" | "SKIP"; reason: string; }
-interface TraceRecord {
-  id: string; date: string; customer: string; customerType: string;
-  product: string; riskGrade: number;
-  triggered: string | null;
-  outcome: SevKey;
-  trace: TraceResult[];
-}
-
-const TRACE_RECORDS: TraceRecord[] = [
+const STAGES = [
   {
-    id: "REC-B1-2026-001", date: "2026-06-13", customer: "株式会社東洋貿易", customerType: "一般法人",
-    product: "USD/JPY 通貨オプション（コール）", riskGrade: 5,
-    triggered: "V-13", outcome: "critical",
-    trace: [
-      { stepId: "V-13",   result: "TRIGGER", reason: "担当者が「必ず円高になる」と断定的判断を提供（録音記録#REC-062）" },
-      { stepId: "V-15",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-11",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-12",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-08",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-08B",  result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-16",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-02",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-05",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "V-14",   result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "OPT-01", result: "SKIP",    reason: "V-13で判定終了" },
-      { stepId: "OPT-03", result: "SKIP",    reason: "V-13で判定終了" },
+    num: "1",
+    icon: Filter,
+    color: "bg-sky-600",
+    border: "border-sky-500",
+    light: "bg-sky-50 border-sky-200",
+    text: "text-sky-700",
+    label: "入力・フィルタ",
+    sub: "取引対象の確認",
+    items: [
+      { title: "法人顧客の確認", detail: "法人番号・登記情報 / 実質的支配者確認 / 反社チェック・与信確認" },
+      { title: "OTCデリバティブ取引の確認", detail: "店頭デリバティブ当性確認（金商法第２条第２０項）/ 取引の種類・構造の確認" },
+      {
+        title: "除外・停止条件（該当で即停止）", detail: "法人顧客でない場合 / 店頭デリバに該当しない場合 / 必要情報の未取得・虚偽申告がある場合 / 制裁対象・反社に該当する場合",
+        isStop: true,
+      },
     ],
   },
   {
-    id: "REC-B1-2026-002", date: "2026-06-12", customer: "東海物産株式会社", customerType: "一般法人",
-    product: "USD/JPY 通貨スワップ 3年", riskGrade: 4,
-    triggered: "V-16", outcome: "high",
-    trace: [
-      { stepId: "V-13",   result: "PASS",    reason: "断定的判断の提供なし（録音確認済）" },
-      { stepId: "V-15",   result: "PASS",    reason: "損失補填の約束なし" },
-      { stepId: "V-11",   result: "PASS",    reason: "初回勧誘（拒否記録なし）" },
-      { stepId: "V-12",   result: "PASS",    reason: "勧誘受託意思確認済（チェックシート6-1）" },
-      { stepId: "V-08",   result: "PASS",    reason: "契約締結前書面交付済（2026-05-28）" },
-      { stepId: "V-08B",  result: "PASS",    reason: "書面有効期限：2026-08-28（期限内）" },
-      { stepId: "V-16",   result: "TRIGGER", reason: "デリバティブ取引経験：なし（チェックシート2-2）× OTC Grade4（通貨スワップ）" },
-      { stepId: "V-02",   result: "SKIP",    reason: "V-16で判定終了" },
-      { stepId: "V-05",   result: "SKIP",    reason: "V-16で判定終了" },
-      { stepId: "V-14",   result: "SKIP",    reason: "V-16で判定終了" },
-      { stepId: "OPT-01", result: "SKIP",    reason: "V-16で判定終了" },
-      { stepId: "OPT-03", result: "SKIP",    reason: "V-16で判定終了" },
+    num: "2",
+    icon: Scale,
+    color: "bg-emerald-600",
+    border: "border-emerald-500",
+    light: "bg-emerald-50 border-emerald-200",
+    text: "text-emerald-700",
+    label: "Iルール：中間分類",
+    sub: "適合性評価の前提区分を決定",
+    items: [
+      { title: "ヘッジ目的の有無", detail: "事業上のリスクを回避する目的があるか / 具体的・合理的なヘッジ計画か（I-B1-08 → 不招請除外）" },
+      { title: "プロ投資家該当性", detail: "特定投資家に該当（第45条・政令31号等）（I-B1-09 → 主要V-Rule除外）" },
+      { title: "リスクグレード", detail: "自社財務状況・資本力 / 取引リスク・理解水準 / 内部管理体制の有無（Grade4/5 判別）" },
+      { title: "取引・商品経験", detail: "同種商品の取引経験 / 取引知識・理解水準 / 内部管理体制の有無（I-B1-07 → 勧誘受託意思）" },
+    ],
+    result: "4要件すべてを満たす → Iルール適格（次のVルール判定へ）| いずれかを満たさない → Iルール不適格（原則不適格）",
+  },
+  {
+    num: "3",
+    icon: Shield,
+    color: "bg-violet-600",
+    border: "border-violet-500",
+    light: "bg-violet-50 border-violet-200",
+    text: "text-violet-700",
+    label: "Vルール：共通適合性・禁止行為判定",
+    sub: "金商法第38条・第39条・第40条・第40条の2",
+    items: [
+      { title: "経験のミスマッチ（V-B1-16）",    detail: "取引の複雑性・リスクに比べ、経験・知識が不十分ではないか" },
+      { title: "ハイリスク・ローアセット（V-M1-02）", detail: "リスク量に比して資産規模・財務基盤が不十分ではないか" },
+      { title: "不招請勧誘の禁止（V-B1-12）",   detail: "顧客の求めに応じない勧誘（不招請勧誘）に該当するか" },
+      { title: "断定的判断の提供禁止（V-B1-13）", detail: "将来の価格・収益等に関する断定的判断の提供をしていないか", isCritical: true },
+      { title: "損失補填等の禁止（V-B1-15）",   detail: "損失補填・利益保証等の約束を行っていないか", isCritical: true },
+    ],
+    result: "すべて「該当しない」→ Vルール適格 | いずれかが「該当する」→ Vルール不適合（原則不適格）",
+  },
+  {
+    num: "4",
+    icon: DollarSign,
+    color: "bg-amber-600",
+    border: "border-amber-500",
+    light: "bg-amber-50 border-amber-200",
+    text: "text-amber-700",
+    label: "通貨オプション・ルーティング",
+    sub: "商品種別による追加判定",
+    items: [
+      {
+        title: "通貨オプション取引の場合",
+        detail: "追加の適合性基準で判定（為替リスク・オプション特有リスク等を確認）\nV-B1-14: 非線形損益説明 / V-B1-OPT-01: バリア条件説明 / V-B1-OPT-02: プレミアム説明 / V-B1-OPT-03: 実需確認",
+      },
+      {
+        title: "通貨オプション以外の場合",
+        detail: "標準の適合性基準で判定（上記IルールとVルールの結果を適用）",
+      },
     ],
   },
   {
-    id: "REC-B1-2026-003", date: "2026-06-11", customer: "関西精機株式会社", customerType: "一般法人",
-    product: "円金利キャップ 2年", riskGrade: 4,
-    triggered: "V-12", outcome: "high",
-    trace: [
-      { stepId: "V-13",   result: "PASS",    reason: "断定的判断なし" },
-      { stepId: "V-15",   result: "PASS",    reason: "損失補填約束なし" },
-      { stepId: "V-11",   result: "PASS",    reason: "拒否記録なし" },
-      { stepId: "V-12",   result: "TRIGGER", reason: "OTCデリバティブ商品 × 勧誘受託意思確認なし（6-1未チェック）× 法人ヘッジ除外非該当" },
-      { stepId: "V-08",   result: "SKIP",    reason: "V-12で判定終了" },
-      { stepId: "V-08B",  result: "SKIP",    reason: "V-12で判定終了" },
-      { stepId: "V-16",   result: "SKIP",    reason: "V-12で判定終了" },
-      { stepId: "V-02",   result: "SKIP",    reason: "V-12で判定終了" },
-      { stepId: "V-05",   result: "SKIP",    reason: "V-12で判定終了" },
-      { stepId: "V-14",   result: "SKIP",    reason: "V-12で判定終了" },
-      { stepId: "OPT-01", result: "SKIP",    reason: "V-12で判定終了" },
-      { stepId: "OPT-03", result: "SKIP",    reason: "V-12で判定終了" },
+    num: "5",
+    icon: CheckCircle2,
+    color: "bg-rose-700",
+    border: "border-rose-600",
+    light: "bg-rose-50 border-rose-200",
+    text: "text-rose-700",
+    label: "最終判定レイヤー",
+    sub: "適合性評価結果（V-B1-JUDGE-01/02）",
+    items: [
+      {
+        title: "✅ 適合（適格）",
+        detail: "顧客意思・目的・経験が取引の内容・リスクに照らして適合。→ 取引可 / 記録保存・モニタリング継続",
+        badge: "bg-green-100 text-green-700 border-green-300",
+      },
+      {
+        title: "⚠ 条件付き適合（要注意）",
+        detail: "一定の懸念はあるが、追加規制・制約・モニタリング強化を条件に取引可。→ 条件付きで取引可 / 取引上限の設定 / 定期的な見直し / 再評価サイクルの設定",
+        badge: "bg-amber-100 text-amber-700 border-amber-300",
+      },
+      {
+        title: "❌ 不適合（不適格）",
+        detail: "取引内容・リスクに照らして適合しないと判断。→ 取引不可 / 取引を行わない / 既存取引の縮小・解消を検討 / 必要に応じ本部・コンプラへエスカレーション",
+        badge: "bg-red-100 text-red-700 border-red-300",
+      },
     ],
-  },
-  {
-    id: "REC-B1-2026-004", date: "2026-06-10", customer: "中央貿易株式会社", customerType: "一般法人",
-    product: "ノックイン通貨オプション USD/JPY", riskGrade: 5,
-    triggered: "OPT-01", outcome: "high",
-    trace: [
-      { stepId: "V-13",   result: "PASS",    reason: "断定的判断なし" },
-      { stepId: "V-15",   result: "PASS",    reason: "損失補填約束なし" },
-      { stepId: "V-11",   result: "PASS",    reason: "拒否記録なし" },
-      { stepId: "V-12",   result: "PASS",    reason: "勧誘受託意思確認済" },
-      { stepId: "V-08",   result: "PASS",    reason: "契約締結前書面交付済（2026-06-05）" },
-      { stepId: "V-08B",  result: "PASS",    reason: "書面有効期限内" },
-      { stepId: "V-16",   result: "PASS",    reason: "通貨オプション経験3年（ExpMedium）" },
-      { stepId: "V-02",   result: "PASS",    reason: "資産：純資産12億円（高資産）" },
-      { stepId: "V-05",   result: "PASS",    reason: "法人顧客（高齢者ルール非適用）" },
-      { stepId: "V-14",   result: "PASS",    reason: "非線形損益説明・シミュレーション提示済（A-3-6）" },
-      { stepId: "OPT-01", result: "TRIGGER", reason: "BarrierOptionInstrument（ノックイン型）× バリア条件説明なし（A-3-5未完了）" },
-      { stepId: "OPT-03", result: "SKIP",    reason: "OPT-01で判定終了" },
-    ],
-  },
-  {
-    id: "REC-B1-2026-005", date: "2026-06-09", customer: "山田機工株式会社", customerType: "特定投資家",
-    product: "円金利スワップ 5年（固定受取）", riskGrade: 4,
-    triggered: null, outcome: "compliant",
-    trace: [
-      { stepId: "V-13",   result: "PASS", reason: "断定的判断なし（録音確認）" },
-      { stepId: "V-15",   result: "PASS", reason: "損失補填約束なし" },
-      { stepId: "V-11",   result: "PASS", reason: "初回勧誘" },
-      { stepId: "V-12",   result: "PASS", reason: "特定投資家該当（I-B1-09: ProfessionalInvestorExempt）→ 不招請勧誘適用除外" },
-      { stepId: "V-08",   result: "PASS", reason: "契約締結前書面交付済（2026-06-02）" },
-      { stepId: "V-08B",  result: "PASS", reason: "書面有効期限：2026-09-02（期限内）" },
-      { stepId: "V-16",   result: "PASS", reason: "金利スワップ経験7年（ExpHigh）× Grade4適合" },
-      { stepId: "V-02",   result: "PASS", reason: "資産：純資産50億円（AssetGe30M区分）× Grade4（HighRisk）適合" },
-      { stepId: "V-05",   result: "PASS", reason: "法人顧客（高齢者ルール非適用）" },
-      { stepId: "V-14",   result: "PASS", reason: "通貨オプション商品に非該当" },
-      { stepId: "OPT-01", result: "PASS", reason: "バリア付きオプションに非該当" },
-      { stepId: "OPT-03", result: "PASS", reason: "特定投資家除外（I-B1-09）" },
+    escalation: [
+      "担当部署",
+      "コンプライアンス部門",
+      "リスク管理委員会",
+      "経営層への報告（必要時）",
     ],
   },
 ];
 
-const RESULT_ICON = {
-  PASS:    <CheckCircle2 className="w-4 h-4 text-green-500" />,
-  TRIGGER: <XCircle      className="w-4 h-4 text-red-500" />,
-  SKIP:    <Clock        className="w-4 h-4 text-slate-300" />,
-};
-
-const RESULT_LABEL = {
-  PASS:    { text: "通過",    cls: "bg-green-100 text-green-700 border-green-200" },
-  TRIGGER: { text: "検知",    cls: "bg-red-100 text-red-700 border-red-200" },
-  SKIP:    { text: "スキップ", cls: "bg-slate-100 text-slate-400 border-slate-200" },
-};
-
-export default function B1DecisionFlowPage() {
-  const [selectedId, setSelectedId] = useState<string>(TRACE_RECORDS[0].id);
-  const selected = TRACE_RECORDS.find((r) => r.id === selectedId)!;
-
-  const getStepResult = (stepId: string) =>
-    selected.trace.find((t) => t.stepId === stepId);
+export default function B1DecisionFlow() {
+  const [zoom, setZoom] = useState(false);
+  const [activeStage, setActiveStage] = useState<string | null>(null);
 
   return (
     <div className="max-w-7xl mx-auto space-y-5">
-      {/* ── ヘッダー ── */}
+      {/* ヘッダー */}
       <div>
         <div className="flex items-center gap-2 mb-1">
-          <GitBranch className="w-5 h-5 text-violet-600" />
-          <h1 className="text-2xl font-bold tracking-tight">デシジョンフロー（B1: デリバ適合性原則）</h1>
-          <Badge variant="outline" className="font-mono text-xs text-slate-400">v2.0</Badge>
+          <Shield className="w-5 h-5 text-violet-600" />
+          <h1 className="text-lg font-bold text-slate-800">適合性評価システム アーキテクチャ（B1）</h1>
+          <span className="text-[10px] bg-violet-100 text-violet-700 font-semibold px-2 py-0.5 rounded-full border border-violet-200">FIEA準拠</span>
         </div>
-        <p className="text-sm text-muted-foreground">
-          金商法第40条・第38条の2・第39条に基づくデリバティブ取引適合性判断プロセスと証跡（法人顧客対応）
+        <p className="text-xs text-slate-500">
+          店頭デリバティブ取引に係る法人向け適合性評価プロセス全体像 — M1と独立したB1専用オペレーション
         </p>
       </div>
 
-      {/* ── メインレイアウト ── */}
-      <div className="grid grid-cols-[1fr_340px] gap-5 items-start">
+      {/* アーキテクチャ図（画像） */}
+      <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50">
+          <span className="text-[11px] font-semibold text-slate-600">フローチャート全体図（FIEA準拠）</span>
+          <button
+            onClick={() => setZoom(!zoom)}
+            className="flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-slate-700 border border-slate-200 px-2.5 py-1 rounded bg-white hover:bg-slate-50 transition-colors"
+          >
+            {zoom ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
+            {zoom ? "縮小" : "拡大"}
+          </button>
+        </div>
+        <div className={cn("overflow-auto transition-all", zoom ? "max-h-none" : "max-h-[420px]")}>
+          <img
+            src="/b1-decision-flow.jpg"
+            alt="店頭デリバティブ取引に係る適合性評価システム アーキテクチャ（FIEA準拠）"
+            className="w-full object-contain"
+          />
+        </div>
+      </div>
 
-        {/* ── 左：デシジョンフロー図 ── */}
-        <div className="space-y-0">
-
-          {/* 開始ノード */}
-          <div className="flex flex-col items-center">
-            <div className="bg-violet-700 text-white font-bold text-sm px-6 py-2.5 rounded-lg shadow-md flex items-center gap-2">
-              <Shield className="w-4 h-4" />
-              開始：法人顧客 × OTCデリバティブ商品の確認
-            </div>
-            <div className="w-px h-4 bg-slate-300" />
-          </div>
-
-          {/* 入力情報 */}
-          <div className="flex gap-3 justify-center mb-0">
-            <div className="bg-violet-50 border border-violet-200 rounded-lg px-4 py-2.5 text-xs text-violet-800 max-w-[190px]">
-              <div className="flex items-center gap-1.5 font-bold mb-1">
-                <Building2 className="w-3.5 h-3.5 text-violet-600" /> 法人顧客情報
-              </div>
-              <div className="text-violet-600 leading-relaxed">
-                資産・知識・デリバ経験・<br />ヘッジ目的・特定投資家該当・<br />勧誘受託意思
-              </div>
-            </div>
-            <div className="flex items-center">
-              <div className="w-px h-12 bg-transparent" />
-            </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-2.5 text-xs text-green-800 max-w-[190px]">
-              <div className="flex items-center gap-1.5 font-bold mb-1">
-                <Package className="w-3.5 h-3.5 text-green-600" /> OTC商品情報
-              </div>
-              <div className="text-green-600 leading-relaxed">
-                商品種別（スワップ/オプション）・<br />リスクグレード・名目元本・<br />オプション種別・バリア条件
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-center">
-            <div className="w-px h-4 bg-slate-300" />
-          </div>
-
-          {/* 前提確認 */}
-          <div className="flex flex-col items-center">
-            <div className="bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs px-5 py-2 rounded-lg flex items-center gap-2">
-              <FileSearch className="w-3.5 h-3.5 text-slate-500" />
-              前提確認：OTCデリバ勧誘か？　法人顧客か？
-            </div>
-            <div className="w-px h-3 bg-slate-300" />
-          </div>
-
-          {/* デシジョンステップ */}
-          {STEPS.map((step, idx) => {
-            const tr = getStepResult(step.id);
-            const isTriggered = tr?.result === "TRIGGER";
-            const isPassed    = tr?.result === "PASS";
-            const isSkipped   = tr?.result === "SKIP";
-            const s = SEV[step.sev];
-
+      {/* インタラクティブ 5ステップ */}
+      <div>
+        <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-3">
+          ▶ ステップ別詳細（クリックで展開）
+        </div>
+        <div className="space-y-2.5">
+          {STAGES.map((stage) => {
+            const Icon = stage.icon;
+            const open = activeStage === stage.num;
             return (
-              <div key={step.id} className="flex flex-col items-center">
-                <div className="flex items-center w-full max-w-3xl">
-                  {/* 左ラベル（いいえ） */}
-                  <div className="w-12 text-right shrink-0">
-                    {idx > 0 && (
-                      <span className="text-[10px] text-slate-400 font-medium">いいえ</span>
-                    )}
+              <div key={stage.num} className={cn("border rounded-lg overflow-hidden shadow-sm", stage.border)}>
+                <button
+                  className={cn("w-full text-left flex items-center gap-3 px-4 py-3 hover:opacity-90 transition-opacity", stage.color)}
+                  onClick={() => setActiveStage(open ? null : stage.num)}
+                >
+                  <span className="w-7 h-7 bg-white/20 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                    {stage.num}
+                  </span>
+                  <Icon className="w-4 h-4 text-white flex-shrink-0" />
+                  <div className="flex-1">
+                    <div className="text-white font-bold text-[13px]">{stage.label}</div>
+                    <div className="text-white/80 text-[10.5px]">{stage.sub}</div>
                   </div>
+                  <ChevronRight className={cn("w-4 h-4 text-white/70 transition-transform", open && "rotate-90")} />
+                </button>
 
-                  {/* 中央：ダイアモンド */}
-                  <div className="flex flex-col items-center flex-1">
-                    <div
-                      className={cn(
-                        "w-full max-w-[400px] rounded-lg border-2 px-4 py-3 transition-all cursor-default",
-                        isTriggered
-                          ? `${s.border} ${s.light} ring-2 ${s.ring} ring-offset-1`
-                          : isPassed
-                          ? "border-green-300 bg-green-50/60"
-                          : isSkipped
-                          ? "border-slate-200 bg-slate-50 opacity-50"
-                          : "border-slate-300 bg-white",
-                      )}
-                    >
-                      <div className="flex items-start gap-2">
-                        <AlertTriangle
-                          className={cn(
-                            "w-4 h-4 flex-shrink-0 mt-0.5",
-                            isTriggered ? s.text : isPassed ? "text-green-500" : "text-slate-300"
-                          )}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className={cn("text-[11px] font-bold", isTriggered ? s.text : "text-slate-500")}>
-                              {step.violationId}
-                            </span>
-                            <span
-                              className={cn(
-                                "text-xs font-semibold",
-                                isTriggered ? s.text : isPassed ? "text-slate-700" : "text-slate-400"
-                              )}
-                            >
-                              {step.question}
-                            </span>
-                          </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">{step.article}</div>
-                          {tr && (
-                            <div className={cn("text-[10px] mt-1 font-medium", s.text)}>
-                              {tr.reason}
-                            </div>
-                          )}
-                        </div>
-                        {tr && (
-                          <div className="flex-shrink-0">
-                            {RESULT_ICON[tr.result]}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 右：はい → 違反ボックス */}
-                  <div className="flex items-center w-[160px] ml-2 shrink-0">
-                    {isTriggered && (
-                      <div className="flex items-center gap-1.5">
-                        <div className="flex items-center gap-0.5 text-[10px] text-orange-500 font-semibold">
-                          <ChevronRight className="w-3.5 h-3.5" />
-                          はい
-                        </div>
+                {open && (
+                  <div className={cn("px-4 py-4 space-y-3 border-t", stage.light, stage.border)}>
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      {stage.items.map((item, i) => (
                         <div
+                          key={i}
                           className={cn(
-                            "rounded-md px-2.5 py-2 border text-center min-w-[100px]",
-                            s.light, s.border
+                            "bg-white border rounded-lg px-3 py-2.5 shadow-sm",
+                            (item as any).isStop ? "border-red-300 bg-red-50" : "border-slate-200",
+                            (item as any).isCritical ? "border-red-200 bg-red-50" : "",
+                            (item as any).badge ? `border ${(item as any).badge}` : ""
                           )}
                         >
-                          <div className={cn("text-[11px] font-bold", s.text)}>{step.violationLabel}</div>
-                          <div
-                            className={cn(
-                              "text-[10px] font-semibold mt-0.5 px-1.5 py-0.5 rounded text-white inline-block",
-                              s.bg
-                            )}
-                          >
-                            {s.label}
+                          <div className={cn(
+                            "text-[12px] font-bold mb-1",
+                            (item as any).isStop || (item as any).isCritical ? "text-red-700" : stage.text
+                          )}>
+                            {item.title}
+                            {(item as any).isStop && <span className="ml-1 text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded font-semibold">即停止</span>}
+                            {(item as any).isCritical && <span className="ml-1 text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded font-semibold">Critical</span>}
                           </div>
+                          <div className="text-[11px] text-slate-600 whitespace-pre-line leading-relaxed">{item.detail}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* 判定サマリー */}
+                    {(stage as any).result && (
+                      <div className="bg-white border border-slate-200 rounded px-3 py-2">
+                        <div className="text-[9.5px] font-semibold text-slate-500 uppercase tracking-wider mb-1">判定ロジック</div>
+                        {(stage as any).result.split(" | ").map((r: string, i: number) => (
+                          <div key={i} className={cn("text-[11.5px] font-medium flex items-start gap-1.5 mt-1", i === 0 ? "text-emerald-700" : "text-red-700")}>
+                            <span>{i === 0 ? "✅" : "❌"}</span>
+                            <span>{r}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* エスカレーションフロー（ステージ5のみ） */}
+                    {(stage as any).escalation && (
+                      <div className="bg-white border border-slate-200 rounded px-3 py-2.5">
+                        <div className="text-[9.5px] font-semibold text-slate-500 uppercase tracking-wider mb-2">エスカレーションフロー</div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {(stage as any).escalation.map((e: string, i: number) => (
+                            <div key={i} className="flex items-center gap-1.5">
+                              <span className="text-[11px] bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-full font-medium">{e}</span>
+                              {i < (stage as any).escalation.length - 1 && (
+                                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                              )}
+                            </div>
+                          ))}
                         </div>
                       </div>
                     )}
                   </div>
-                </div>
-
-                {/* 下向き矢印（最後のステップ以外） */}
-                {idx < STEPS.length - 1 && (
-                  <div className="w-px h-3 bg-slate-300" />
                 )}
               </div>
             );
           })}
-
-          {/* 終了ノード */}
-          <div className="flex flex-col items-center mt-1">
-            <div className="w-px h-3 bg-slate-300" />
-            <div
-              className={cn(
-                "px-6 py-2.5 rounded-lg font-bold text-sm shadow-md flex items-center gap-2",
-                selected.outcome === "compliant"
-                  ? "bg-green-600 text-white"
-                  : selected.outcome === "critical"
-                  ? "bg-red-600 text-white"
-                  : "bg-orange-500 text-white"
-              )}
-            >
-              <Shield className="w-4 h-4" />
-              {selected.outcome === "compliant"
-                ? "終了：適合 — 取引実行可"
-                : selected.outcome === "critical"
-                ? "終了：重大違反 — 即時エスカレーション"
-                : "終了：違反検知 — 是正措置必要"}
-            </div>
-          </div>
         </div>
+      </div>
 
-        {/* ── 右：証跡パネル ── */}
-        <div className="space-y-3 sticky top-0">
-
-          {/* レコード選択 */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-slate-700">証跡レコード</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1.5 p-3 pt-0">
-              {TRACE_RECORDS.map((rec) => {
-                const s = SEV[rec.outcome];
-                return (
-                  <button
-                    key={rec.id}
-                    onClick={() => setSelectedId(rec.id)}
-                    className={cn(
-                      "w-full text-left rounded-lg border-2 px-3 py-2.5 transition-all",
-                      selectedId === rec.id
-                        ? `${s.border} ${s.light}`
-                        : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-                    )}
-                  >
-                    <div className="flex items-center justify-between mb-0.5">
-                      <span className="font-mono text-[10px] text-slate-500">{rec.id}</span>
-                      <span className={cn(
-                        "text-[10px] font-bold px-1.5 py-0.5 rounded text-white",
-                        s.bg
-                      )}>
-                        {s.label}
-                      </span>
-                    </div>
-                    <div className="text-[12px] font-semibold text-slate-700 truncate">{rec.customer}</div>
-                    <div className="text-[11px] text-slate-400 truncate">{rec.product}</div>
-                    <div className="text-[10px] text-slate-300">{rec.date} — {rec.customerType}</div>
-                  </button>
-                );
-              })}
-            </CardContent>
-          </Card>
-
-          {/* 詳細証跡 */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-slate-700">ステップ証跡</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1 p-3 pt-0">
-              {selected.trace.map((t) => {
-                const step = STEPS.find((s) => s.id === t.stepId);
-                const rl = RESULT_LABEL[t.result];
-                return (
-                  <div
-                    key={t.stepId}
-                    className={cn(
-                      "rounded-md border px-2.5 py-2",
-                      t.result === "TRIGGER"
-                        ? "border-red-200 bg-red-50"
-                        : t.result === "PASS"
-                        ? "border-green-100 bg-green-50/40"
-                        : "border-slate-100 bg-slate-50/60 opacity-60"
-                    )}
-                  >
-                    <div className="flex items-center gap-2 mb-0.5">
-                      {RESULT_ICON[t.result]}
-                      <span className="text-[10px] font-bold text-slate-500">{step?.violationId ?? t.stepId}</span>
-                      <span className={cn("text-[9px] font-semibold border px-1 py-0.5 rounded", rl.cls)}>
-                        {rl.text}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-slate-600 leading-relaxed">{t.reason}</div>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
+      {/* 記録・保存・モニタリング */}
+      <div className="bg-slate-800 text-white rounded-lg px-5 py-4 shadow-sm">
+        <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-2">記録・保存・モニタリング（FIEA対応）</div>
+        <div className="grid sm:grid-cols-3 gap-3">
+          {[
+            { label: "評価プロセスの記録保存", detail: "5年間以上", icon: "📋" },
+            { label: "取引状況のモニタリング", detail: "取引後継続実施", icon: "📊" },
+            { label: "定期的な適合性の再評価", detail: "法令・規制・社内ルールの改定反映", icon: "🔄" },
+          ].map((m, i) => (
+            <div key={i} className="bg-white/10 rounded-lg px-3 py-2.5">
+              <div className="text-lg mb-1">{m.icon}</div>
+              <div className="text-[12px] font-semibold text-white">{m.label}</div>
+              <div className="text-[10.5px] text-slate-300">{m.detail}</div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
