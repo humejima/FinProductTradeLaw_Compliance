@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
-import { ArrowRight, Code2, Scale, Share2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Scale, ArrowRight, Code2, CheckCircle2, AlertTriangle, Share2,
+} from "lucide-react";
 
 interface Req {
   id: string;
@@ -18,8 +21,7 @@ interface Req {
 
 const M1_REQUIREMENTS: Req[] = [
   {
-    id: "Req-M1-01",
-    scope: "m1",
+    id: "Req-M1-01", scope: "m1",
     article: "第40条（適合性原則）",
     articleColor: "bg-blue-100 text-blue-700 border-blue-200",
     title: "基本的適合性確認（個人・法人共通）",
@@ -32,8 +34,7 @@ const M1_REQUIREMENTS: Req[] = [
     fibo: "fibo-fbc-pas-caa:CustomerAccountHolder / fsa:SuitabilityAssessment / fsa:HighRiskInstrument / fsa:UltraHighRiskInstrument",
   },
   {
-    id: "Req-M1-08",
-    scope: "m1",
+    id: "Req-M1-08", scope: "m1",
     article: "第37条の3（書面交付義務）",
     articleColor: "bg-amber-100 text-amber-700 border-amber-200",
     title: "契約締結前書面の交付義務（共通）",
@@ -46,8 +47,7 @@ const M1_REQUIREMENTS: Req[] = [
     fibo: "fibo-fbc-fi-fi:SolicitationRecord / fsa:DisclosureObligation / fsa:ContractDisclosureDocument",
   },
   {
-    id: "Req-M1-09",
-    scope: "m1",
+    id: "Req-M1-09", scope: "m1",
     article: "第40条の2（説明義務）",
     articleColor: "bg-violet-100 text-violet-700 border-violet-200",
     title: "顧客への十分な説明義務（共通）",
@@ -63,8 +63,7 @@ const M1_REQUIREMENTS: Req[] = [
 
 const B1_REQUIREMENTS: Req[] = [
   {
-    id: "Req-B1-01",
-    scope: "b1",
+    id: "Req-B1-01", scope: "b1",
     article: "第40条（適合性原則）",
     articleColor: "bg-blue-100 text-blue-700 border-blue-200",
     title: "法人顧客の適合性評価（Iルール中間分類）",
@@ -77,8 +76,7 @@ const B1_REQUIREMENTS: Req[] = [
     fibo: "fsa:CorporateDerivativeTransaction / fsa:CorporateSuitabilityProfile / fsa:HedgePurposeRecord / fsa:ProfessionalInvestorStatus",
   },
   {
-    id: "Req-B1-02",
-    scope: "b1",
+    id: "Req-B1-02", scope: "b1",
     article: "第40条（適合性原則）",
     articleColor: "bg-blue-100 text-blue-700 border-blue-200",
     title: "デリバ経験×リスクグレードの整合性確認",
@@ -91,8 +89,7 @@ const B1_REQUIREMENTS: Req[] = [
     fibo: "fsa:DerivativeExperienceRecord / fsa:OTCDerivativeProduct / fsa:RiskGrade / fsa:HedgePurposeVerification",
   },
   {
-    id: "Req-B1-03",
-    scope: "b1",
+    id: "Req-B1-03", scope: "b1",
     article: "第38条の2（不招請勧誘禁止・再勧誘禁止）",
     articleColor: "bg-orange-100 text-orange-700 border-orange-200",
     title: "勧誘受託意思確認と不招請勧誘・再勧誘管理",
@@ -105,8 +102,7 @@ const B1_REQUIREMENTS: Req[] = [
     fibo: "fsa:SolicitationConsentRecord / fsa:CorporateDerivativeTransaction / fsa:SolicitationRefusalRecord",
   },
   {
-    id: "Req-B1-04",
-    scope: "b1",
+    id: "Req-B1-04", scope: "b1",
     article: "第38条第2号（禁止行為：断定的判断提供）",
     articleColor: "bg-red-100 text-red-700 border-red-200",
     title: "断定的判断提供の禁止（Critical違反）",
@@ -119,8 +115,7 @@ const B1_REQUIREMENTS: Req[] = [
     fibo: "fsa:SolicitationRecord / fsa:DeterministicJudgmentProvision / fsa:ComplianceViolation",
   },
   {
-    id: "Req-B1-05",
-    scope: "b1",
+    id: "Req-B1-05", scope: "b1",
     article: "第39条（損失補填等の禁止）",
     articleColor: "bg-red-100 text-red-700 border-red-200",
     title: "損失補填・特別利益提供の禁止（Critical違反）",
@@ -133,8 +128,7 @@ const B1_REQUIREMENTS: Req[] = [
     fibo: "fsa:LossCompensationAgreement / fsa:SpecialProfitProvision / fsa:ComplianceViolation",
   },
   {
-    id: "Req-B1-06",
-    scope: "b1",
+    id: "Req-B1-06", scope: "b1",
     article: "第40条の2（説明義務）+ 第37条の3（書面交付）",
     articleColor: "bg-violet-100 text-violet-700 border-violet-200",
     title: "通貨オプション追加説明義務・書面管理",
@@ -147,8 +141,7 @@ const B1_REQUIREMENTS: Req[] = [
     fibo: "fsa:CurrencyOptionTransaction / fsa:CurrencyOptionExplanationRecord / fsa:NonLinearPayoffExplanation / fsa:BarrierConditionRecord / fsa:PremiumExplanationRecord",
   },
   {
-    id: "Req-B1-07",
-    scope: "b1",
+    id: "Req-B1-07", scope: "b1",
     article: "第45条（特定投資家適用除外）",
     articleColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
     title: "特定投資家の適用除外管理",
@@ -164,113 +157,144 @@ const B1_REQUIREMENTS: Req[] = [
 
 const ALL_REQUIREMENTS = [...M1_REQUIREMENTS, ...B1_REQUIREMENTS];
 
-type Tab = "all" | "b1" | "m1";
+function ruleStyle(ruleId: string): string {
+  if (ruleId.startsWith("V-M1") || ruleId.startsWith("V-B1") || ruleId.startsWith("V-")) return "bg-red-50 text-red-700 border-red-200";
+  if (ruleId.startsWith("I-")) return "bg-teal-50 text-teal-700 border-teal-200";
+  return "bg-slate-50 text-slate-600 border-slate-200";
+}
 
 function ReqCard({ req }: { req: Req }) {
-  const [open, setOpen] = useState(false);
+  const isMapped = req.iRuleIds.length + req.vRuleIds.length > 0;
+  const allRuleIds = [...req.iRuleIds, ...req.vRuleIds];
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-      <button
-        className={cn(
-          "w-full text-left px-5 py-4 hover:bg-slate-50 transition-colors",
-          req.scope === "m1" && "bg-blue-50/30 hover:bg-blue-50/60"
+    <Card className="border-border shadow-sm bg-white">
+      <CardHeader className={cn(
+        "pb-3 border-b border-slate-100",
+        req.scope === "m1" && "bg-blue-50/40",
+      )}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-mono text-[11px] font-bold text-slate-500">{req.id}</span>
+            <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold border", req.articleColor)}>
+              {req.article}
+            </span>
+            {req.scope === "m1" && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold border bg-blue-100 text-blue-700 border-blue-200">
+                <Share2 className="w-2.5 h-2.5" /> M1共通
+              </span>
+            )}
+            <CardTitle className="text-sm font-semibold text-slate-800">{req.title}</CardTitle>
+          </div>
+          {isMapped ? (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border flex-shrink-0 bg-green-100 text-green-700 border-green-200">
+              <CheckCircle2 className="w-3 h-3" /> マッピング済
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border flex-shrink-0 bg-slate-100 text-slate-500 border-slate-200">
+              <AlertTriangle className="w-3 h-3" /> 未マッピング
+            </span>
+          )}
+        </div>
+      </CardHeader>
+
+      <CardContent className="p-5 space-y-3">
+        <p className="text-[12px] text-slate-600 leading-relaxed">{req.description}</p>
+
+        {/* トリガー条件 → 対応ルール */}
+        <div className="flex items-start gap-3">
+          <div className="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
+              法令要件トリガー条件
+            </div>
+            <div className="font-mono text-[10.5px] text-slate-700 leading-relaxed whitespace-pre-wrap">
+              {req.condition}
+            </div>
+          </div>
+
+          <ArrowRight className="w-4 h-4 text-slate-300 flex-shrink-0 mt-4" />
+
+          {isMapped ? (
+            <div className="flex-1 bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="text-[10px] font-semibold text-blue-400 uppercase tracking-wide mb-1.5">
+                対応 I-Rules / V-Rules
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {allRuleIds.map((ruleId) => (
+                  <Link key={ruleId} href="/b1/rules">
+                    <span className={cn(
+                      "inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-bold border cursor-pointer hover:opacity-80 transition-opacity",
+                      ruleStyle(ruleId),
+                    )}>
+                      <Code2 className="w-3 h-3" />
+                      {ruleId}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-2 flex justify-end">
+                <Link href="/b1/rules">
+                  <span className="text-[10px] text-blue-500 hover:underline cursor-pointer flex items-center gap-0.5">
+                    ルール詳細 <ArrowRight className="w-2.5 h-2.5" />
+                  </span>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-3">
+              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
+                SWRLルール
+              </div>
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-[11px] text-slate-400">未割当</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* FIBOクラス参照 */}
+        {req.fibo && (
+          <div className="text-[10px] text-slate-400">
+            <span className="font-semibold">FIBOクラス参照：</span>
+            <span className="font-mono text-violet-600 ml-1">{req.fibo}</span>
+          </div>
         )}
-        onClick={() => setOpen(!open)}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 flex-wrap mb-1.5">
-              <span className="text-[10px] font-mono font-bold text-slate-400">{req.id}</span>
-              <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded border", req.articleColor)}>{req.article}</span>
-              {req.scope === "m1" && (
-                <span className="text-[9.5px] font-bold px-2 py-0.5 rounded border bg-blue-100 text-blue-700 border-blue-200 flex items-center gap-1">
-                  <Share2 className="w-2.5 h-2.5" /> M1共通
-                </span>
-              )}
-            </div>
-            <div className="text-[13px] font-bold text-slate-800 mb-1">{req.title}</div>
-            <div className="flex gap-1 flex-wrap">
-              {req.iRuleIds.map((r) => (
-                <span key={r} className="text-[9.5px] font-mono font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">{r}</span>
-              ))}
-              {req.vRuleIds.map((r) => (
-                <span key={r} className={cn(
-                  "text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded",
-                  r.startsWith("V-M1") ? "bg-blue-100 text-blue-700" : "bg-amber-100 text-amber-700"
-                )}>{r}</span>
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center gap-2 flex-shrink-0 text-right">
-            <div>
-              {req.iRuleIds.length > 0 && <div className="text-[10px] text-indigo-600 font-medium">I×{req.iRuleIds.length}</div>}
-              <div className="text-[10px] text-amber-600 font-medium">V×{req.vRuleIds.length}</div>
-            </div>
-            {open ? <Code2 className="w-4 h-4 text-violet-400" /> : <ArrowRight className="w-4 h-4 text-slate-300" />}
-          </div>
-        </div>
-      </button>
-      {open && (
-        <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 space-y-3">
-          <p className="text-[12.5px] text-slate-700 leading-relaxed">{req.description}</p>
-          <div className="bg-slate-900 text-green-300 rounded-lg px-4 py-3">
-            <div className="text-[9.5px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">SWRL条件式</div>
-            <code className="text-[11.5px] leading-relaxed whitespace-pre-wrap font-mono">{req.condition}</code>
-          </div>
-          <div>
-            <div className="text-[9.5px] font-semibold text-slate-500 uppercase tracking-wider mb-1">FIBOオントロジークラス</div>
-            <code className="text-[10.5px] text-violet-700 font-mono">{req.fibo}</code>
-          </div>
-          <div className="flex gap-2">
-            <Link href="/b1/swrl-workbench">
-              <span className="text-[11px] text-amber-600 hover:underline cursor-pointer flex items-center gap-1">
-                SWRLルール生成 <ArrowRight className="w-3 h-3" />
-              </span>
-            </Link>
-            <span className="text-slate-300">|</span>
-            <Link href="/b1/matrix">
-              <span className="text-[11px] text-violet-600 hover:underline cursor-pointer flex items-center gap-1">
-                マトリクス確認 <ArrowRight className="w-3 h-3" />
-              </span>
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
+      </CardContent>
+    </Card>
   );
 }
+
+type Tab = "all" | "b1" | "m1";
 
 export default function B1Requirements() {
   const [tab, setTab] = useState<Tab>("all");
 
   const displayed = tab === "all" ? ALL_REQUIREMENTS : ALL_REQUIREMENTS.filter((r) => r.scope === tab);
-
-  const allIRules  = [...new Set(ALL_REQUIREMENTS.flatMap((r) => r.iRuleIds))];
-  const allVRules  = [...new Set(ALL_REQUIREMENTS.flatMap((r) => r.vRuleIds))];
+  const mapped   = displayed.filter((r) => r.iRuleIds.length + r.vRuleIds.length > 0);
+  const unmapped = displayed.filter((r) => r.iRuleIds.length + r.vRuleIds.length === 0);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5">
+    <div className="space-y-5 max-w-5xl mx-auto">
+      {/* ヘッダー */}
       <div>
-        <div className="flex items-center gap-2 mb-1">
-          <Scale className="w-5 h-5 text-violet-600" />
-          <h1 className="text-lg font-bold text-slate-800">法令要件とSWRLルールマッピング（B1）</h1>
-        </div>
-        <p className="text-xs text-slate-500">
-          B1デリバ適合性原則 — 法令要件（Req-B1-01〜07）＋ M1共通要件（Req-M1）からI-Rules・V-Rulesへのマッピング
+        <h1 className="text-2xl font-bold tracking-tight mb-1 text-foreground flex items-center gap-2">
+          <Scale className="w-6 h-6 text-violet-600" /> 法令要件とSWRLルールマッピング（B1）
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          B1デリバ適合性原則 — 法令要件（Req-B1-01〜07）＋ M1共通要件（Req-M1）→ I-Rules / V-Rules 対応表
         </p>
       </div>
 
-      {/* KPI */}
-      <div className="grid grid-cols-4 gap-3">
+      {/* サマリ */}
+      <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "要件数（全）",   value: ALL_REQUIREMENTS.length,  color: "text-violet-700", bg: "bg-violet-50 border-violet-100" },
-          { label: "うち B1専用",    value: B1_REQUIREMENTS.length,   color: "text-amber-700",  bg: "bg-amber-50 border-amber-100"   },
-          { label: "うち M1共通",    value: M1_REQUIREMENTS.length,   color: "text-blue-700",   bg: "bg-blue-50 border-blue-100"     },
-          { label: "I/V-Rules 合計", value: allIRules.length + allVRules.length, color: "text-indigo-700", bg: "bg-indigo-50 border-indigo-100" },
-        ].map((k) => (
-          <div key={k.label} className={cn("border rounded-lg px-4 py-3 shadow-sm", k.bg)}>
-            <div className={cn("text-2xl font-bold", k.color)}>{k.value}</div>
-            <div className="text-[12px] font-medium text-slate-700 mt-0.5">{k.label}</div>
+          { label: "マッピング済",  count: mapped.length,   cls: "bg-green-50 border-green-200 text-green-700" },
+          { label: "B1専用要件",    count: B1_REQUIREMENTS.length, cls: "bg-amber-50 border-amber-200 text-amber-700" },
+          { label: "M1共通要件",    count: M1_REQUIREMENTS.length, cls: "bg-blue-50 border-blue-200 text-blue-700"   },
+        ].map((s) => (
+          <div key={s.label} className={cn("rounded-xl border p-4 flex items-center gap-3", s.cls)}>
+            <div className="text-3xl font-bold tabular-nums">{s.count}</div>
+            <div className="text-[12px] font-semibold">{s.label}</div>
           </div>
         ))}
       </div>
@@ -289,9 +313,9 @@ export default function B1Requirements() {
               "text-[11px] font-semibold px-3.5 py-1.5 rounded-lg border transition-colors",
               tab === t.key
                 ? t.key === "m1" ? "bg-blue-600 text-white border-blue-600"
-                  : t.key === "b1" ? "bg-amber-600 text-white border-amber-600"
-                  : "bg-violet-600 text-white border-violet-600"
-                : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                  : t.key === "b1" ? "bg-violet-600 text-white border-violet-600"
+                  : "bg-slate-700 text-white border-slate-700"
+                : "bg-white text-slate-600 border-slate-200 hover:border-slate-300",
             )}
           >
             {t.label}
@@ -300,24 +324,50 @@ export default function B1Requirements() {
       </div>
 
       {/* M1共通バナー */}
-      {tab === "all" && (
+      {(tab === "all" || tab === "m1") && (
         <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-lg text-[11.5px] text-blue-700">
           <Share2 className="w-3.5 h-3.5 flex-shrink-0" />
-          <span><span className="font-bold">M1共通</span>バッジの要件はM1モジュールで定義された法令要件がB1でも共通適用されます。B1専用ルールはM1共通要件をさらに法人OTCデリバ向けに拡張しています。</span>
+          <span>
+            {tab === "m1"
+              ? "以下はM1（個人向け適合性原則）で定義された法令要件のうち、B1（法人OTCデリバ）でも共通適用されるものです。B1では関連するV-Rulesが継承（INH）または修正（MOD）されています。"
+              : <><span className="font-bold">M1共通</span>バッジの要件はM1モジュールで定義された法令要件がB1でも共通適用されます。B1専用ルールはM1共通要件をさらに法人OTCデリバ向けに拡張しています。</>
+            }
+          </span>
         </div>
       )}
-      {tab === "m1" && (
-        <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-lg text-[11.5px] text-blue-700">
-          <Share2 className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>以下はM1（個人向け適合性原則）で定義された法令要件のうち、B1（法人OTCデリバ）でも共通適用されるものです。B1では関連するV-Rulesが継承（INH）または修正（MOD）されています。</span>
+
+      {/* 未マッピング警告 */}
+      {unmapped.length > 0 && (
+        <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-500">
+          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+          <span>{unmapped.length}件が未マッピングです。SWRLワークベンチでルール生成を行ってください。</span>
+          <Link href="/b1/swrl-workbench">
+            <span className="ml-auto text-violet-600 hover:underline cursor-pointer flex items-center gap-0.5 font-semibold">
+              ワークベンチへ <ArrowRight className="w-3 h-3" />
+            </span>
+          </Link>
         </div>
       )}
 
       {/* 要件カード */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {displayed.map((req) => (
           <ReqCard key={req.id} req={req} />
         ))}
+      </div>
+
+      {/* アクションリンク */}
+      <div className="flex justify-end gap-3">
+        <Link href="/b1/rules">
+          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white text-[12px] font-semibold hover:bg-violet-700 transition-colors cursor-pointer">
+            SWRLルール一覧へ <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
+        <Link href="/b1/matrix">
+          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700 text-white text-[12px] font-semibold hover:bg-slate-800 transition-colors cursor-pointer">
+            マトリクスへ <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
       </div>
     </div>
   );
