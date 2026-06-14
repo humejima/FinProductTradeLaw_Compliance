@@ -52,10 +52,20 @@ const M_META: Record<string, { label: string; href: string; article: string; act
   M8: { label: "M8",                href: "/m8",  article: "—",                 active: false },
 };
 
+const B_CATEGORIES = ["B1", "B2", "B3", "B4"];
+
+const B_META: Record<string, { label: string; href: string; article: string; active: boolean }> = {
+  B1: { label: "B1 デリバ適合性",  href: "/b1",  article: "金商法 第40条/38条の2", active: true  },
+  B2: { label: "B2",              href: "/b2",  article: "—",                    active: false },
+  B3: { label: "B3",              href: "/b3",  article: "—",                    active: false },
+  B4: { label: "B4",              href: "/b4",  article: "—",                    active: false },
+};
+
 function getActiveM(location: string): string {
   if (location === "/m2" || location.startsWith("/m2/")) return "M2";
   if (location === "/m3" || location.startsWith("/m3/")) return "M3";
   if (location === "/m4" || location.startsWith("/m4/")) return "M4";
+  if (location === "/b1" || location.startsWith("/b1/")) return "B1";
   return "M1";
 }
 
@@ -383,6 +393,59 @@ const M3_ADMIN_MENU: NavItem[] = [
   },
 ];
 
+const B1_MAIN_MENU: NavItem[] = [
+  {
+    id: "b1-dashboard",
+    name: "デリバ適合性ダッシュ",
+    sub: "B1モニター",
+    href: "/b1",
+    icon: TrendingUp,
+    children: [
+      { name: "KPI・モニター", href: "/b1" },
+    ],
+  },
+  {
+    id: "b1-response",
+    name: "対応・是正（B1）",
+    href: "/b1/violations",
+    icon: ClipboardList,
+    children: [
+      { name: "違反一覧",       href: "/b1/violations" },
+      { name: "デシジョンフロー", href: "/b1/decision-flow" },
+    ],
+  },
+  {
+    id: "b1-rules",
+    name: "SWRLルール（B1）",
+    href: "/b1/rules",
+    icon: BrainCircuit,
+    children: [
+      { name: "ルール一覧（V/I）", href: "/b1/rules" },
+    ],
+  },
+];
+
+const B1_ADMIN_MENU: NavItem[] = [
+  {
+    id: "b1-law",
+    name: "法令要件（B1）",
+    href: "/b1/law",
+    icon: FileText,
+    children: [
+      { name: "法令ダッシュ", href: "/b1/law" },
+    ],
+  },
+  {
+    id: "b1-ontology",
+    name: "オントロジー（B1）",
+    href: "/fibo",
+    icon: Layers,
+    children: [
+      { name: "FIBOビュー（M1共通）", href: "/fibo" },
+    ],
+  },
+];
+
 const MAIN_MENU: NavItem[] = [
   {
     id: "dashboard",
@@ -514,6 +577,11 @@ const PAGE_NAMES: Record<string, string> = {
   "/m2/decision-flow": "デシジョンフロー（M2）",
   "/m3/decision-flow": "デシジョンフロー（M3）",
   "/m4/decision-flow": "デシジョンフロー（M4）",
+  "/b1": "B1 デリバ適合性ダッシュボード",
+  "/b1/violations": "B1 違反一覧（V-B1-11〜V-B1-16 + V-B1-OPT）",
+  "/b1/decision-flow": "デシジョンフロー（B1: デリバ適合性）",
+  "/b1/rules": "B1 SWRLルール一覧",
+  "/b1/law": "法令ダッシュボード（B1）",
   "/violations/exceptions": "例外承認",
   "/violations/corrections": "是正措置",
   "/violations/cases": "案件管理",
@@ -633,6 +701,7 @@ function getMenus(activeM: string) {
   if (activeM === "M2") return { main: M2_MAIN_MENU, admin: M2_ADMIN_MENU };
   if (activeM === "M3") return { main: M3_MAIN_MENU, admin: M3_ADMIN_MENU };
   if (activeM === "M4") return { main: M4_MAIN_MENU, admin: M4_ADMIN_MENU };
+  if (activeM === "B1") return { main: B1_MAIN_MENU, admin: B1_ADMIN_MENU };
   return { main: MAIN_MENU, admin: ADMIN_MENU };
 }
 
@@ -650,7 +719,7 @@ export default function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const { data: dashboard } = useGetDashboard();
   const activeM = getActiveM(location);
-  const activeMeta = M_META[activeM];
+  const activeMeta = activeM.startsWith("B") ? B_META[activeM] : M_META[activeM];
 
   const [expandedSections, setExpandedSections] = useState<Set<string>>(() =>
     getInitialExpanded(location)
@@ -863,6 +932,54 @@ export default function Layout({ children }: LayoutProps) {
                   title="準備中"
                 >
                   {m}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* B Regulation Category */}
+        <div className="px-3 py-3 border-b border-slate-100">
+          <div className="flex items-center gap-1.5 mb-2">
+            <Layers className="w-3 h-3 text-violet-400" />
+            <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest">
+              B規則カテゴリ
+            </span>
+          </div>
+          <div
+            className="h-7 rounded-md mb-2 flex items-center justify-center text-xs font-semibold text-white shadow-sm"
+            style={{ background: "linear-gradient(to right, #7c3aed, #2563eb)" }}
+          >
+            B1〜B4 デリバ特則対応
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {B_CATEGORIES.map((b) => {
+              const meta = B_META[b];
+              const isActive = b === activeM;
+              const isClickable = meta.active;
+              if (isClickable) {
+                return (
+                  <Link key={b} href={meta.href}>
+                    <div
+                      className={cn(
+                        "h-7 rounded text-[11px] font-semibold flex items-center justify-center border cursor-pointer transition-all",
+                        isActive
+                          ? "bg-violet-600 text-white border-violet-600 shadow-sm"
+                          : "bg-violet-50 text-violet-600 border-violet-200 hover:bg-violet-100"
+                      )}
+                    >
+                      {b}
+                    </div>
+                  </Link>
+                );
+              }
+              return (
+                <div
+                  key={b}
+                  className="h-7 rounded text-[11px] font-semibold flex items-center justify-center border bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed"
+                  title="準備中"
+                >
+                  {b}
                 </div>
               );
             })}

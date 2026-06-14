@@ -137,6 +137,10 @@ import M4Exceptions from "@/pages/m4/exceptions";
 import M4Corrections from "@/pages/m4/corrections";
 import M4Cases from "@/pages/m4/cases";
 import M4DecisionFlow from "@/pages/m4/decision-flow";
+import B1Dashboard from "@/pages/b1";
+import B1DecisionFlow from "@/pages/b1/decision-flow";
+import B1Violations from "@/pages/b1/violations";
+import B1Rules from "@/pages/b1/rules";
 import ManualPage from "@/pages/manual";
 import DesignPage from "@/pages/design";
 import ScreenFlowPage from "@/pages/screen-flow";
@@ -288,6 +292,12 @@ function Router() {
         <Route path="/m4/corrections" component={M4Corrections} />
         <Route path="/m4/cases" component={M4Cases} />
         <Route path="/m4/decision-flow" component={M4DecisionFlow} />
+
+        {/* B1: デリバ適合性原則 */}
+        <Route path="/b1" component={B1Dashboard} />
+        <Route path="/b1/violations" component={B1Violations} />
+        <Route path="/b1/decision-flow" component={B1DecisionFlow} />
+        <Route path="/b1/rules" component={B1Rules} />
 
         {/* Manual */}
         <Route path="/manual" component={ManualPage} />
