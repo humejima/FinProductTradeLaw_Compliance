@@ -256,7 +256,7 @@ body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size
 @media print{.article-section{page-break-inside:avoid}.article-header{page-break-after:avoid}}
 </style></head><body>
 <div class="cover">
-  <div class="cover-badge">金融商品取引法 B1 デリバ適合性原則 v2.0</div>
+  <div class="cover-badge">金融商品取引法 B1 OTCデリバ適合性原則 v2.0</div>
   <div class="cover-title">SWRL変換 パイプライン構造図</div>
   <div class="cover-sub">条文 → 法令要件 → I-Rules / V-Rules → SWRLコード 全件出力</div>
   <div class="cover-meta">
