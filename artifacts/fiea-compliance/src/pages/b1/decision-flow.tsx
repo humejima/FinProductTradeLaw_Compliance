@@ -658,80 +658,13 @@ function CorporateAuthSummaryRow({ row }: { row: SummaryRow }) {
   );
 }
 
-function CorporateAuthSummary({ customer }: { customer: CustomerProfile }) {
-  const rows: SummaryRow[] = [
-    {
-      required: true,
-      name: "法人格確認済",
-      description: "登記簿謄本等により法人格を確認済か",
-      regValue: customer.name ? "顧客登録済" : undefined,
-      status: customer.name ? "registered" : "manual",
-    },
-    {
-      required: true,
-      name: "権限・代表権確認済",
-      description: "契約締結者の代表権・代理権等を確認済か",
-      status: "manual",
-    },
-    {
-      required: true,
-      name: "機関意思決定確認済",
-      description: "取締役会決議・稟議等の機関決定を確認済か",
-      status: "manual",
-    },
-    {
-      required: true,
-      name: "特定投資家該当性",
-      description: "特定投資家に該当するか。該当する場合、各種禁止行為規制の適用除外となる（金商法第45条）。",
-      regValue: customer.professionalInvestor ? "該当" : "非該当",
-      rules: customer.iRuleFired.has("I-B1-09") ? ["I-B1-09"] : undefined,
-      status: customer.professionalInvestor ? "ok" : "na",
-    },
-    {
-      required: false,
-      name: "取引ランク",
-      description: "社内リスク格付（A=優良・B=標準・C=要注意）",
-      regValue: customer.rank ?? undefined,
-      status: customer.rank === "A" ? "ok" : customer.rank === "C" ? "warning" : "na",
-    },
-    {
-      required: false,
-      name: "与信枠設定状況",
-      description: "与信枠が設定済か、申請要か等",
-      regValue: customer.creditLineApproved !== undefined
-        ? (customer.creditLineApproved ? "承認済み" : "未承認") : undefined,
-      status: customer.creditLineApproved === true ? "ok"
-        : customer.creditLineApproved === false ? "violation" : "manual",
-    },
-    {
-      required: true,
-      name: "勧誘同意",
-      description: "勧誘受諾の意思確認状況（確認済・確認待ち・拒否）",
-      regValue: customer.consentStatus
-        ? CONSENT_LABELS[customer.consentStatus] ?? customer.consentStatus : undefined,
-      rules: customer.iRuleFired.has("I-B1-07") ? ["I-B1-07"] : undefined,
-      status: customer.consentStatus === "confirmed" ? "ok"
-        : customer.consentStatus === "refused" ? "violation" : "warning",
-    },
-    {
-      required: false,
-      name: "従業員数",
-      description: "組織規模の参考指標（リスク管理体制評価に利用）",
-      regValue: customer.employees !== undefined
-        ? `${customer.employees.toLocaleString()}名` : undefined,
-      status: "na",
-    },
-  ];
-
+function CorporateAuthSummary() {
   return (
-    <div className="border-b border-sky-200">
-      <div className={cn("grid gap-0 bg-sky-50/80 border-b border-sky-200", COL)}>
-        <div className="px-1 py-1" />
-        <div className="px-2 py-1 text-[9px] font-bold text-sky-600 uppercase tracking-wide col-span-5">
-          法人属性・権限確認サマリー
-        </div>
+    <div className={cn("grid gap-0 bg-sky-50/80 border-b border-sky-200", COL)}>
+      <div className="px-1 py-1" />
+      <div className="px-2 py-1 text-[9px] font-bold text-sky-600 uppercase tracking-wide col-span-5">
+        法人属性・権限確認
       </div>
-      {rows.map((row) => <CorporateAuthSummaryRow key={row.name} row={row} />)}
     </div>
   );
 }
@@ -780,7 +713,7 @@ function SectionCard({
       </CardHeader>
       {open && (
         <CardContent className="p-0">
-          {isSuitability && <CorporateAuthSummary customer={customer} />}
+          {isSuitability && <CorporateAuthSummary />}
           <TableHeader />
           {section.items.map((item) => (
             <CheckItemRow key={item.id} item={item} customer={customer} />
