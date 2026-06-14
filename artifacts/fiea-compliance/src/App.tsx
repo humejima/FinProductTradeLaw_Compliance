@@ -144,6 +144,11 @@ import B1Rules from "@/pages/b1/rules";
 import B1Customers from "@/pages/b1/customers";
 import B1CustomerNew from "@/pages/b1/customers/new";
 import B1Law from "@/pages/b1/law";
+import B1Articles from "@/pages/b1/articles";
+import B1Requirements from "@/pages/b1/requirements";
+import B1SwrlWorkbench from "@/pages/b1/swrl-workbench";
+import B1Pipeline from "@/pages/b1/pipeline";
+import B1Matrix from "@/pages/b1/matrix";
 import B1Ontology from "@/pages/b1/ontology";
 import B1Alerts from "@/pages/b1/alerts";
 import B1AuditTrail from "@/pages/b1/audit-trail";
@@ -311,6 +316,11 @@ function Router() {
         <Route path="/b1/customers" component={B1Customers} />
         <Route path="/b1/customers/new" component={B1CustomerNew} />
         <Route path="/b1/law" component={B1Law} />
+        <Route path="/b1/articles" component={B1Articles} />
+        <Route path="/b1/requirements" component={B1Requirements} />
+        <Route path="/b1/swrl-workbench" component={B1SwrlWorkbench} />
+        <Route path="/b1/pipeline" component={B1Pipeline} />
+        <Route path="/b1/matrix" component={B1Matrix} />
         <Route path="/b1/ontology" component={B1Ontology} />
         <Route path="/b1/alerts" component={B1Alerts} />
         <Route path="/b1/audit-trail" component={B1AuditTrail} />
