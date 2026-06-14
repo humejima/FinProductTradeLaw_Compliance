@@ -487,41 +487,82 @@ function RuleBadge({ id }: { id: string }) {
   );
 }
 
+// テーブル列定義: 必/任 | チェック項目 | 確認内容 | 入力値 | 根拠ルール | 判定
+const COL = "grid-cols-[14px_160px_1fr_96px_108px_60px]";
+
+function TableHeader() {
+  return (
+    <div className={cn("grid gap-0 border-b border-slate-200 bg-slate-50", COL)}>
+      <div className="px-2 py-1" />
+      <div className="px-2 py-1 text-[9px] font-bold text-slate-400 uppercase tracking-wide">チェック項目</div>
+      <div className="px-2 py-1 text-[9px] font-bold text-slate-400 uppercase tracking-wide">確認内容</div>
+      <div className="px-2 py-1 text-[9px] font-bold text-slate-400 uppercase tracking-wide">入力値</div>
+      <div className="px-2 py-1 text-[9px] font-bold text-slate-400 uppercase tracking-wide">根拠ルール</div>
+      <div className="px-2 py-1 text-[9px] font-bold text-slate-400 uppercase tracking-wide text-center">判定</div>
+    </div>
+  );
+}
+
 function CheckItemRow({ item, customer }: { item: CheckItem; customer: CustomerProfile }) {
   const status = computeItemStatus(item, customer);
-  const regVal = status === "registered" ? item.registryValue?.(customer) : undefined;
+  const regVal = item.registryValue?.(customer);
+  const allVRules = item.autoRules ?? [];
+  const allIRules = item.iRules ?? [];
 
   return (
     <div className={cn(
-      "flex items-center gap-2 px-3 py-1.5 border-b border-slate-100 last:border-0 transition-colors",
-      status === "violation"  ? "bg-red-50/60"    :
-      status === "registered" ? "bg-violet-50/30" :
-      "hover:bg-slate-50/40"
+      "grid gap-0 border-b border-slate-100 last:border-0 transition-colors items-center",
+      COL,
+      status === "violation"  ? "bg-red-50/50"    :
+      status === "registered" ? "bg-violet-50/20" :
+      "hover:bg-slate-50/50"
     )}>
-      {item.required
-        ? <span className="text-red-400 text-[9px] font-bold flex-shrink-0">必</span>
-        : <span className="text-slate-200 text-[9px] flex-shrink-0">任</span>}
+      {/* 必/任 */}
+      <div className="px-1 py-1 flex items-center justify-center">
+        {item.required
+          ? <span className="text-[8.5px] text-red-400 font-bold leading-none">必</span>
+          : <span className="text-[8.5px] text-slate-200 leading-none">任</span>}
+      </div>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[12px] font-semibold text-slate-800 leading-tight">{item.name}</span>
-          {regVal && (
-            <span className="text-[10px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 rounded px-1.5 py-0">
-              {regVal}
-            </span>
-          )}
-          {item.currencyOptionOnly && (
-            <span className="text-[8.5px] bg-blue-50 text-blue-600 border border-blue-200 px-1 py-0 rounded font-semibold">通貨OP</span>
-          )}
-          {(item.autoRules ?? []).map((r) => <RuleBadge key={r} id={r} />)}
-          {(item.iRules ?? []).map((r) => <RuleBadge key={r} id={r} />)}
-        </div>
-        {item.description && (
-          <p className="text-[10px] text-slate-400 leading-tight mt-0.5 truncate">{item.description}</p>
+      {/* チェック項目 */}
+      <div className="px-2 py-1 flex items-center gap-1 min-w-0">
+        <span className="text-[11.5px] font-semibold text-slate-800 leading-tight truncate">{item.name}</span>
+        {item.currencyOptionOnly && (
+          <span className="flex-shrink-0 text-[8px] bg-blue-50 text-blue-600 border border-blue-200 px-1 rounded font-semibold">通貨OP</span>
         )}
       </div>
 
-      <StatusBadge status={status} />
+      {/* 確認内容 */}
+      <div className="px-2 py-1 min-w-0">
+        <p className="text-[10px] text-slate-500 leading-snug line-clamp-2">{item.description}</p>
+      </div>
+
+      {/* 入力値 */}
+      <div className="px-2 py-1 min-w-0">
+        {regVal ? (
+          <span className="text-[10px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 rounded px-1.5 py-0.5 inline-flex items-center gap-1">
+            <Database className="w-2.5 h-2.5 flex-shrink-0" />{regVal}
+          </span>
+        ) : status === "manual" ? (
+          <span className="text-[10px] text-slate-300 italic">手入力</span>
+        ) : (
+          <span className="text-[10px] text-slate-300">—</span>
+        )}
+      </div>
+
+      {/* 根拠ルール */}
+      <div className="px-2 py-1 flex flex-wrap gap-1 items-center">
+        {allVRules.map((r) => <RuleBadge key={r} id={r} />)}
+        {allIRules.map((r) => <RuleBadge key={r} id={r} />)}
+        {allVRules.length === 0 && allIRules.length === 0 && (
+          <span className="text-[9px] text-slate-200">—</span>
+        )}
+      </div>
+
+      {/* 判定 */}
+      <div className="px-1 py-1 flex items-center justify-center">
+        <StatusBadge status={status} />
+      </div>
     </div>
   );
 }
@@ -540,26 +581,35 @@ function SectionCard({
   const violations = section.items.filter(
     (it) => computeItemStatus(it, customer) === "violation"
   ).length;
+  const registered = section.items.filter(
+    (it) => computeItemStatus(it, customer) === "registered"
+  ).length;
 
   return (
     <Card className="overflow-hidden shadow-sm">
       <CardHeader className="p-0">
         <button
-          className={cn("w-full flex items-center gap-2 px-3 py-2 text-left hover:opacity-90 transition-opacity", section.bg)}
+          className={cn("w-full flex items-center gap-2 px-3 py-1.5 text-left hover:opacity-90 transition-opacity", section.bg)}
           onClick={() => setOpen(!open)}
         >
           {open ? <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />}
           <span className={cn("text-[12px] font-bold", section.color)}>{section.title}</span>
           <span className="text-[10px] text-slate-400">（{section.items.length} 項目）</span>
           {violations > 0 && (
-            <span className="text-[9.5px] font-bold text-red-600 bg-red-100 border border-red-200 px-1.5 py-0 rounded">
+            <span className="text-[9px] font-bold text-red-600 bg-red-100 border border-red-200 px-1.5 py-0 rounded">
               {violations} 件違反
+            </span>
+          )}
+          {registered > 0 && (
+            <span className="text-[9px] font-semibold text-violet-600 bg-violet-50 border border-violet-200 px-1.5 py-0 rounded flex items-center gap-0.5">
+              <Database className="w-2.5 h-2.5" />{registered} 件登録済
             </span>
           )}
         </button>
       </CardHeader>
       {open && (
         <CardContent className="p-0">
+          <TableHeader />
           {section.items.map((item) => (
             <CheckItemRow key={item.id} item={item} customer={customer} />
           ))}
