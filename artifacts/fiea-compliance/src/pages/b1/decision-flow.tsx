@@ -714,8 +714,8 @@ function SectionCard({
       </CardHeader>
       {open && (
         <CardContent className="p-0">
-          {isSuitability && <CorporateAuthSummary customer={customer} />}
           <TableHeader />
+          {isSuitability && <CorporateAuthSummary customer={customer} />}
           {section.items.map((item) => (
             <CheckItemRow key={item.id} item={item} customer={customer} />
           ))}
