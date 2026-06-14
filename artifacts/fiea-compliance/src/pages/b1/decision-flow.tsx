@@ -73,6 +73,9 @@ interface CustomerProfile {
   solicitationConsentDate?: string | null;
   hedgePurposeVerified?: boolean;
   hq?: string;
+  employees?: number;
+  rank?: "A" | "B" | "C";
+  latestProduct?: string;
 }
 
 function deriveCustomerProfile(c: CorporateCustomer): CustomerProfile {
@@ -130,6 +133,9 @@ function deriveCustomerProfile(c: CorporateCustomer): CustomerProfile {
     solicitationConsentDate: c.suitabilityProfile.solicitationConsentDate,
     hedgePurposeVerified: c.suitabilityProfile.hedgePurposeVerified,
     hq: c.hq,
+    employees: c.employees,
+    rank: c.rank,
+    latestProduct: c.latestProduct,
   };
 }
 
@@ -230,14 +236,47 @@ const SECTIONS: Section[] = [
         required: true,
         registryValue: (c) => c.derivativeExp ? DERIV_EXP_LABELS[c.derivativeExp] ?? c.derivativeExp : undefined,
       },
-      { id: "deriv-exp-products", name: "主な経験商品", description: "金利SW、為替予約、通貨OP等の経験商品", inputType: "text", required: false },
-      { id: "deriv-exp-years", name: "取引経験年数", description: "デリバ取引経験年数", inputType: "text", required: false },
+      { id: "deriv-exp-products", name: "主な経験商品", description: "金利SW、為替予約、通貨OP等の経験商品", inputType: "text", required: false,
+        registryValue: (c) => c.latestProduct },
+      { id: "deriv-exp-years", name: "取引経験年数", description: "デリバ取引経験年数", inputType: "text", required: false,
+        registryValue: (c) => {
+          const m: Record<string, string> = { ExpNone: "0年（未経験）", ExpLow: "1〜3年程度", ExpMedium: "4〜9年程度", ExpHigh: "10年以上" };
+          return c.derivativeExp ? m[c.derivativeExp] : undefined;
+        }},
       { id: "recent-transactions", name: "直近取引実績概要", description: "直近3年の件数、元本等の概要", inputType: "text", required: false },
-      { id: "market-knowledge", name: "相場知識評価", description: "金利・為替相場知識の評価（十分／一部／不足）", inputType: "text", required: true },
-      { id: "product-understanding", name: "商品特性理解度", description: "商品特性・損益構造・リスクの理解度", inputType: "text", required: true },
-      { id: "risk-mgmt-dept", name: "リスク管理部門有無", description: "財務・リスク管理部門等の有無", inputType: "boolean", required: false },
-      { id: "internal-rules", name: "社内規程整備有無", description: "デリバ取引に関する社内規程の有無", inputType: "boolean", required: false },
-      { id: "approval-process", name: "決裁プロセス整備有無", description: "決裁権限・承認フローの有無", inputType: "boolean", required: false },
+      { id: "market-knowledge", name: "相場知識評価", description: "金利・為替相場知識の評価（十分／一部／不足）", inputType: "text", required: true,
+        registryValue: (c) => {
+          const m: Record<string, string> = { ExpNone: "不足", ExpLow: "限定的", ExpMedium: "一部", ExpHigh: "十分" };
+          if (c.professionalInvestor) return "十分（特定投資家）";
+          return c.derivativeExp ? m[c.derivativeExp] : undefined;
+        }},
+      { id: "product-understanding", name: "商品特性理解度", description: "商品特性・損益構造・リスクの理解度", inputType: "text", required: true,
+        registryValue: (c) => {
+          if (c.professionalInvestor) return "高（特定投資家）";
+          const m: Record<string, string> = { ExpNone: "低", ExpLow: "一部", ExpMedium: "中程度", ExpHigh: "高" };
+          return c.derivativeExp ? m[c.derivativeExp] : undefined;
+        }},
+      { id: "risk-mgmt-dept", name: "リスク管理部門有無", description: "財務・リスク管理部門等の有無", inputType: "boolean", required: false,
+        registryValue: (c) => {
+          if (!c.rank) return undefined;
+          if (c.rank === "A" || c.professionalInvestor) return "あり（A格）";
+          if (c.rank === "B" && (c.employees ?? 0) >= 300) return "あり見込み";
+          return "要確認";
+        }},
+      { id: "internal-rules", name: "社内規程整備有無", description: "デリバ取引に関する社内規程の有無", inputType: "boolean", required: false,
+        registryValue: (c) => {
+          if (!c.rank) return undefined;
+          if (c.rank === "A") return "整備済（A格）";
+          if (c.rank === "B") return "一部整備（B格）";
+          return "要確認（C格）";
+        }},
+      { id: "approval-process", name: "決裁プロセス整備有無", description: "決裁権限・承認フローの有無", inputType: "boolean", required: false,
+        registryValue: (c) => {
+          if (!c.rank) return undefined;
+          if (c.rank === "A") return "整備済（A格）";
+          if (c.rank === "B") return "あり（B格）";
+          return "要確認（C格）";
+        }},
     ],
   },
   {
