@@ -759,41 +759,27 @@ export default function B1CorporateCustomerNew() {
           <div className="border border-slate-300 rounded-lg shadow-sm overflow-hidden">
             <SectionHeader icon={FileCheck} title="■ 6. 希望取引商品（商品適格性確認）" sub="チェックシート 項番1-5 / OTCデリバティブ4類型" color="bg-rose-700" />
             <div className="bg-white">
-              {/* 列ヘッダー */}
-              <div className="grid grid-cols-[1fr_80px_80px_100px] bg-slate-100 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
-                <div className="px-4 py-2">商品種別（OTCデリバティブ）</div>
-                <div className="px-3 py-2 text-center">リスクグレード</div>
-                <div className="px-3 py-2 text-center">複雑度</div>
-                <div className="px-3 py-2 text-center">取引希望</div>
-              </div>
+              <ColHeader />
               {OTC_PRODUCTS.map((prod) => {
                 const isGrade5 = prod.grade === "Grade5";
                 const fieldName = `${prod.key}Target` as keyof FormValues;
                 return (
-                  <div key={prod.key} className="grid grid-cols-[1fr_80px_80px_100px] border-b border-slate-100 last:border-b-0 min-h-[32px] items-center">
-                    <div className="px-3 py-1.5">
-                      <div className="text-[12px] font-medium text-slate-700">{prod.label}</div>
-                      <div className="text-[9px] text-slate-400 font-mono">{prod.note}</div>
+                  <div key={prod.key} className="grid grid-cols-[180px_1fr_1fr] border-b border-slate-200 last:border-b-0 min-h-[26px] items-center">
+                    <div className="bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 border-r border-slate-200 self-stretch flex items-center">
+                      {prod.label}
                     </div>
-                    <div className="px-3 py-2 flex items-center justify-center">
+                    <div className="px-2 py-0.5 text-[10px] text-slate-400 border-r border-slate-100 self-stretch flex items-center gap-2">
                       <span className={cn(
-                        "text-[10px] font-semibold px-2 py-0.5 rounded-full border",
-                        isGrade5
-                          ? "bg-red-50 text-red-600 border-red-200"
-                          : "bg-amber-50 text-amber-600 border-amber-200"
-                      )}>
-                        {prod.grade}
-                      </span>
-                    </div>
-                    <div className="px-3 py-2 flex items-center justify-center">
+                        "text-[9px] font-semibold px-1.5 py-0 rounded-full border flex-shrink-0",
+                        isGrade5 ? "bg-red-50 text-red-600 border-red-200" : "bg-amber-50 text-amber-600 border-amber-200"
+                      )}>{prod.grade}</span>
                       <span className={cn(
-                        "text-[10px] font-semibold px-2 py-0.5 rounded",
+                        "text-[9px] font-semibold px-1.5 py-0 rounded flex-shrink-0",
                         isGrade5 ? "bg-red-50 text-red-700" : "bg-blue-50 text-blue-700"
-                      )}>
-                        {isGrade5 ? "Complex" : "Moderate"}
-                      </span>
+                      )}>{isGrade5 ? "Complex" : "Moderate"}</span>
+                      <span className="font-mono text-[9px] truncate">{prod.note}</span>
                     </div>
-                    <div className="px-3 py-2 flex items-center justify-center">
+                    <div className="px-2 py-0.5 flex items-center gap-2">
                       <FormField
                         control={form.control}
                         name={fieldName as any}
@@ -803,11 +789,12 @@ export default function B1CorporateCustomerNew() {
                               type="checkbox"
                               checked={field.value as boolean}
                               onChange={field.onChange}
-                              className="w-4 h-4 rounded border-slate-300 accent-violet-600"
+                              className="w-3.5 h-3.5 rounded border-slate-300 accent-violet-600"
                             />
                           </FormControl></FormItem>
                         )}
                       />
+                      <span className="text-[11px] text-slate-600">取引希望</span>
                     </div>
                   </div>
                 );
