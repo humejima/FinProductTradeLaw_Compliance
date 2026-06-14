@@ -606,6 +606,74 @@ function CheckItemRow({ item, customer }: { item: CheckItem; customer: CustomerP
   );
 }
 
+// ── 法人属性・権限確認サマリー（適合性判定セクション内埋め込み）─────────────────
+
+function CorporateAuthSummary({ customer }: { customer: CustomerProfile }) {
+  const chips: { label: string; value: string; ok: boolean | null }[] = [
+    {
+      label: "法人登録",
+      value: customer.name ? "確認済" : "未登録",
+      ok: !!customer.name,
+    },
+    {
+      label: "特定投資家",
+      value: customer.professionalInvestor ? "該当" : "非該当",
+      ok: customer.professionalInvestor ? true : null,
+    },
+    {
+      label: "取引ランク",
+      value: customer.rank ?? "—",
+      ok: customer.rank === "A" ? true : customer.rank === "B" ? null : false,
+    },
+    {
+      label: "与信枠",
+      value: customer.creditLineApproved === undefined ? "—"
+        : customer.creditLineApproved ? "承認済" : "未承認",
+      ok: customer.creditLineApproved === undefined ? null : customer.creditLineApproved,
+    },
+    {
+      label: "ヘッジ目的",
+      value: customer.hedgePurpose ? "あり" : "なし",
+      ok: customer.hedgePurpose ? true : null,
+    },
+    {
+      label: "勧誘同意",
+      value: customer.consentStatus
+        ? CONSENT_LABELS[customer.consentStatus] ?? customer.consentStatus
+        : "—",
+      ok: customer.consentStatus === "confirmed" ? true
+        : customer.consentStatus === "refused" ? false : null,
+    },
+    {
+      label: "従業員数",
+      value: customer.employees !== undefined ? `${customer.employees.toLocaleString()}名` : "—",
+      ok: null,
+    },
+  ];
+
+  return (
+    <div className="px-3 py-2 bg-sky-50/70 border-b border-sky-200 flex flex-wrap gap-1.5 items-center">
+      <span className="text-[9px] font-bold text-sky-600 uppercase tracking-wide mr-1 flex-shrink-0">
+        法人属性・権限
+      </span>
+      {chips.map((chip) => (
+        <span
+          key={chip.label}
+          className={cn(
+            "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border font-medium",
+            chip.ok === true  && "bg-green-50  text-green-700  border-green-300",
+            chip.ok === false && "bg-red-50    text-red-700    border-red-300",
+            chip.ok === null  && "bg-slate-50  text-slate-600  border-slate-300",
+          )}
+        >
+          <span className="text-[9px] text-slate-400">{chip.label}</span>
+          <span>{chip.value}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function SectionCard({
   section,
   customer,
@@ -650,6 +718,7 @@ function SectionCard({
       </CardHeader>
       {open && (
         <CardContent className="p-0">
+          {isSuitability && <CorporateAuthSummary customer={customer} />}
           <TableHeader />
           {section.items.map((item) => (
             <CheckItemRow key={item.id} item={item} customer={customer} />
