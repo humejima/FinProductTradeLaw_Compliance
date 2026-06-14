@@ -1287,6 +1287,37 @@ const DECISION_FLOWS = [
     imgSrc: "/flow-conflict.jpeg",
     imgAlt: "利益相反管理SWRLモデルフロー図",
   },
+  {
+    id: "b1-derivative",
+    title: "B1「デリバ適合性原則」SWRLモデル",
+    subtitle: "B1専用フロー（M1と独立）",
+    tag: "第40条/38条の2/39条",
+    tagColor: "bg-violet-100 text-violet-700 border-violet-200",
+    summary: "店頭デリバティブ取引に係る法人向け適合性評価プロセス全体像。入力・フィルタ（法人確認・OTCデリバ確認）→ Iルール中間分類（ヘッジ目的・プロ投資家・リスクグレード・取引経験）→ Vルール共通適合性・禁止行為判定 → 通貨オプション追加ルーティング → 最終判定（適合／条件付き適合／不適合）の5ステージで評価する。",
+    points: [
+      "法人顧客・OTCデリバに該当しない場合は即停止（評価を行わない）",
+      "Iルール4要件（ヘッジ目的・プロ投資家・リスクグレード・取引経験）をすべて満たすことが適格の前提",
+      "断定的判断（V-B1-13）・損失補填約束（V-B1-15）はCritical違反で即時エスカレーション対象",
+      "通貨オプション取引は追加のバリア条件・プレミアム・実需確認（V-B1-OPT）が必要",
+      "評価プロセスの記録を5年間保存し、定期的な再評価サイクルを実施する",
+    ],
+    violations: [
+      { id: "V-B1-11",    label: "再勧誘禁止違反",           color: "bg-orange-500" },
+      { id: "V-B1-12",    label: "不招請勧誘",               color: "bg-orange-500" },
+      { id: "V-B1-13",    label: "断定的判断提供（即エスカレ）", color: "bg-red-700" },
+      { id: "V-B1-14",    label: "通貨OPT非線形損益未説明",  color: "bg-orange-500" },
+      { id: "V-B1-15",    label: "損失補填約束（即エスカレ）", color: "bg-red-700" },
+      { id: "V-B1-16",    label: "デリバ無経験×高リスクOTC", color: "bg-orange-500" },
+      { id: "V-B1-OPT-01", label: "バリア条件説明不足",      color: "bg-orange-400" },
+      { id: "V-B1-OPT-02", label: "プレミアム説明不足",      color: "bg-orange-400" },
+      { id: "V-B1-OPT-03", label: "実需なし通貨オプション",  color: "bg-red-500" },
+      { id: "V-B1-JUDGE-01", label: "適合",                  color: "bg-green-600" },
+      { id: "V-B1-JUDGE-02", label: "条件付き適合",          color: "bg-amber-500" },
+      { id: "V-B1-JUDGE-03", label: "不適合（取引不可）",    color: "bg-red-600" },
+    ],
+    imgSrc: "/b1-decision-flow.jpg",
+    imgAlt: "B1デリバ適合性原則SWRLモデルフロー図",
+  },
 ];
 
 function DecisionFlowTab() {
