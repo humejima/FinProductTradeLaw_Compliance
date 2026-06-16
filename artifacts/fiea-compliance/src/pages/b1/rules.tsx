@@ -624,7 +624,7 @@ export default function B1Rules() {
                 <th className="px-3 py-2 whitespace-nowrap">重要度</th>
                 <th className="px-3 py-2">法的根拠</th>
                 <th className="px-3 py-2 whitespace-nowrap">区分</th>
-                <th className="px-3 py-2 text-center whitespace-nowrap">発火数</th>
+                <th className="px-3 py-2 text-center whitespace-nowrap">検知数</th>
                 <th className="px-3 py-2 whitespace-nowrap">アクション</th>
               </tr>
             </thead>
