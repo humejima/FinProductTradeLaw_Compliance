@@ -140,6 +140,7 @@ import M4DecisionFlow from "@/pages/m4/decision-flow";
 import B1Dashboard from "@/pages/b1";
 import B1DecisionFlow from "@/pages/b1/decision-flow";
 import B1DecisionFlowOP from "@/pages/b1/decision-flow-op";
+import B1DecisionFlowOverview from "@/pages/b1/decision-flow-overview";
 import B1Violations from "@/pages/b1/violations";
 import B1Rules from "@/pages/b1/rules";
 import B1Customers from "@/pages/b1/customers";
@@ -317,6 +318,7 @@ function Router() {
         {/* B1: デリバ適合性原則 */}
         <Route path="/b1" component={B1Dashboard} />
         <Route path="/b1/violations" component={B1Violations} />
+        <Route path="/b1/decision-flow-overview" component={B1DecisionFlowOverview} />
         <Route path="/b1/decision-flow" component={B1DecisionFlow} />
         <Route path="/b1/decision-flow-op" component={B1DecisionFlowOP} />
         <Route path="/b1/rules" component={B1Rules} />
