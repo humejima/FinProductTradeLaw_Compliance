@@ -147,9 +147,9 @@ interface CheckItem {
   id: string;
   name: string;
   description: string;
-  autoRules?: string[];              // V-Ruleが発火 → violation
-  iRules?: string[];                 // I-Ruleが発火 → 分類適用済
-  violationIfFired?: boolean;        // true=発火でNG、false=発火でOK（I-Rule用）
+  autoRules?: string[];              // V-Ruleが検知 → violation
+  iRules?: string[];                 // I-Ruleが検知 → 分類適用済
+  violationIfFired?: boolean;        // true=検知でNG、false=検知でOK（I-Rule用）
   inputType: "auto" | "boolean" | "text";
   required: boolean;
   currencyOptionOnly?: boolean;
@@ -174,7 +174,7 @@ const SECTIONS: Section[] = [
       {
         id: "knowledge-eval",
         name: "知識評価",
-        description: "顧客知識が商品難易度に見合うか。V-M1-09 / V-B1-14 発火で不適合判定。",
+        description: "顧客知識が商品難易度に見合うか。V-M1-09 / V-B1-14 検知で不適合判定。",
         autoRules: ["V-M1-09", "V-B1-14"],
         inputType: "auto",
         required: true,
@@ -182,7 +182,7 @@ const SECTIONS: Section[] = [
       {
         id: "exp-eval",
         name: "経験評価",
-        description: "顧客経験が商品難易度に見合うか。V-B1-16 / V-M1-01 発火で不適合判定。",
+        description: "顧客経験が商品難易度に見合うか。V-B1-16 / V-M1-01 検知で不適合判定。",
         autoRules: ["V-B1-16", "V-M1-01"],
         inputType: "auto",
         required: true,
@@ -190,7 +190,7 @@ const SECTIONS: Section[] = [
       {
         id: "asset-eval",
         name: "財産状況評価",
-        description: "財産状況・損失耐性の評価。V-M1-02 発火で不適合判定。",
+        description: "財産状況・損失耐性の評価。V-M1-02 検知で不適合判定。",
         autoRules: ["V-M1-02"],
         inputType: "auto",
         required: true,
@@ -198,7 +198,7 @@ const SECTIONS: Section[] = [
       {
         id: "purpose-eval",
         name: "目的評価",
-        description: "契約締結目的の適切性の評価。I-B1-08（ヘッジ目的）発火で目的適切と判定。",
+        description: "契約締結目的の適切性の評価。I-B1-08（ヘッジ目的）検知で目的適切と判定。",
         iRules: ["I-B1-08"],
         violationIfFired: false,
         inputType: "auto",
@@ -207,7 +207,7 @@ const SECTIONS: Section[] = [
       {
         id: "product-suitability",
         name: "商品適合性評価",
-        description: "顧客属性と商品リスク・難易度の整合性評価。全V-Rule非発火で適合。",
+        description: "顧客属性と商品リスク・難易度の整合性評価。全V-Rule非検知で適合。",
         autoRules: ["V-B1-11", "V-B1-12", "V-B1-13", "V-B1-14", "V-B1-15", "V-B1-16"],
         inputType: "auto",
         required: true,
@@ -247,7 +247,7 @@ const SECTIONS: Section[] = [
       {
         id: "asset-check",
         name: "財産状況評価（高リスク×低資産チェック）",
-        description: "低資産顧客（純資産300万円未満）への高リスク商品勧誘がないか確認。V-M1-02 が発火した場合は財産状況不適合。",
+        description: "低資産顧客（純資産300万円未満）への高リスク商品勧誘がないか確認。V-M1-02 が検知した場合は財産状況不適合。",
         autoRules: ["V-M1-02"],
         iRules: ["I-M1-02"],
         inputType: "auto",
@@ -277,7 +277,7 @@ const SECTIONS: Section[] = [
       {
         id: "deriv-exp",
         name: "デリバ取引経験有無",
-        description: "デリバティブ取引経験の有無。未経験 × 店頭デリバ × Grade4以上は V-B1-16 発火。",
+        description: "デリバティブ取引経験の有無。未経験 × 店頭デリバ × Grade4以上は V-B1-16 検知。",
         autoRules: ["V-B1-16", "V-M1-01"],
         iRules: ["I-B1-07", "I-M1-03"],
         inputType: "auto",
@@ -335,7 +335,7 @@ const SECTIONS: Section[] = [
       {
         id: "doc-delivered",
         name: "交付書面交付済",
-        description: "契約締結前交付書面（第37条の3書面）を交付済か。未交付の場合 V-M1-08 発火。",
+        description: "契約締結前交付書面（第37条の3書面）を交付済か。未交付の場合 V-M1-08 検知。",
         autoRules: ["V-M1-08"],
         inputType: "auto",
         required: true,
@@ -344,7 +344,7 @@ const SECTIONS: Section[] = [
       {
         id: "doc-expiry",
         name: "交付書面有効期限確認済",
-        description: "有効期限管理を確認済か。有効期限切れの場合 V-B1-08B 発火（B1拡張）。",
+        description: "有効期限管理を確認済か。有効期限切れの場合 V-B1-08B 検知（B1拡張）。",
         autoRules: ["V-B1-08B"],
         inputType: "auto",
         required: true,
@@ -355,7 +355,7 @@ const SECTIONS: Section[] = [
       {
         id: "simulation-explained",
         name: "シミュレーション説明実施（非線形損益）",
-        description: "数値例・シナリオで非線形損益の説明を実施したか。未実施の場合 V-B1-14 発火（通貨オプション）。",
+        description: "数値例・シナリオで非線形損益の説明を実施したか。未実施の場合 V-B1-14 検知（通貨オプション）。",
         autoRules: ["V-B1-14"],
         inputType: "auto",
         required: false,
@@ -364,7 +364,7 @@ const SECTIONS: Section[] = [
       {
         id: "barrier-explained",
         name: "バリア条件説明実施",
-        description: "バリア付通貨オプションのノックイン/ノックアウト条件を説明したか。未説明の場合 V-B1-OPT-01 発火。",
+        description: "バリア付通貨オプションのノックイン/ノックアウト条件を説明したか。未説明の場合 V-B1-OPT-01 検知。",
         autoRules: ["V-B1-OPT-01"],
         inputType: "auto",
         required: false,
@@ -373,7 +373,7 @@ const SECTIONS: Section[] = [
       {
         id: "premium-explained",
         name: "プレミアム説明実施",
-        description: "オプション料（プレミアム）の説明を実施したか。未説明の場合 V-B1-OPT-02 発火。",
+        description: "オプション料（プレミアム）の説明を実施したか。未説明の場合 V-B1-OPT-02 検知。",
         autoRules: ["V-B1-OPT-02"],
         inputType: "auto",
         required: false,
@@ -382,7 +382,7 @@ const SECTIONS: Section[] = [
       {
         id: "comprehension",
         name: "顧客理解確認済",
-        description: "顧客が理解したことを確認済か。低知識顧客×複雑商品×未確認の場合 V-M1-09 発火。",
+        description: "顧客が理解したことを確認済か。低知識顧客×複雑商品×未確認の場合 V-M1-09 検知。",
         autoRules: ["V-M1-09"],
         inputType: "auto",
         required: true,
@@ -398,7 +398,7 @@ const SECTIONS: Section[] = [
       {
         id: "solicitation-consent",
         name: "勧誘受託意思確認済",
-        description: "OTCデリバへの勧誘受託意思を確認済か。未確認かつ法人ヘッジ/特定投資家除外非該当の場合 I-B1-07 発火。",
+        description: "OTCデリバへの勧誘受託意思を確認済か。未確認かつ法人ヘッジ/特定投資家除外非該当の場合 I-B1-07 検知。",
         iRules: ["I-B1-07"],
         violationIfFired: true,
         inputType: "auto",
@@ -408,7 +408,7 @@ const SECTIONS: Section[] = [
       {
         id: "re-solicitation",
         name: "再勧誘禁止違反有無",
-        description: "顧客が拒絶した後に再度勧誘していないか。拒絶後再勧誘の場合 V-B1-11 発火（金商法第38条の2第2号）。",
+        description: "顧客が拒絶した後に再度勧誘していないか。拒絶後再勧誘の場合 V-B1-11 検知（金商法第38条の2第2号）。",
         autoRules: ["V-B1-11"],
         inputType: "auto",
         required: true,
@@ -416,7 +416,7 @@ const SECTIONS: Section[] = [
       {
         id: "unsolicited",
         name: "不招請勧誘非該当確認",
-        description: "顧客の求めによらない勧誘（不招請勧誘）に該当しないか。ヘッジ目的・特定投資家でない場合は V-B1-12 発火（金商法第38条の2第1号）。",
+        description: "顧客の求めによらない勧誘（不招請勧誘）に該当しないか。ヘッジ目的・特定投資家でない場合は V-B1-12 検知（金商法第38条の2第1号）。",
         autoRules: ["V-B1-12"],
         inputType: "auto",
         required: true,
@@ -424,7 +424,7 @@ const SECTIONS: Section[] = [
       {
         id: "assertive-judgment",
         name: "断定的判断提供有無",
-        description: "将来の利益について断定的判断を提供していないか。提供した場合 V-B1-13 発火（Critical・即時エスカレーション）。",
+        description: "将来の利益について断定的判断を提供していないか。提供した場合 V-B1-13 検知（Critical・即時エスカレーション）。",
         autoRules: ["V-B1-13"],
         inputType: "auto",
         required: true,
@@ -439,7 +439,7 @@ const SECTIONS: Section[] = [
       {
         id: "loss-compensation",
         name: "損失補填・特別利益提供禁止",
-        description: "損失補填または特別利益提供の約束をしていないか。約束した場合 V-B1-15 発火（Critical・即時エスカレーション）。",
+        description: "損失補填または特別利益提供の約束をしていないか。約束した場合 V-B1-15 検知（Critical・即時エスカレーション）。",
         autoRules: ["V-B1-15"],
         inputType: "auto",
         required: true,
@@ -447,7 +447,7 @@ const SECTIONS: Section[] = [
       {
         id: "actual-hedge-need",
         name: "実需確認（通貨オプション）",
-        description: "通貨オプション勧誘時に実需（ヘッジ対象の外貨取引等）が存在するか。実需なし×特定投資家非該当の場合 V-B1-OPT-03 発火。",
+        description: "通貨オプション勧誘時に実需（ヘッジ対象の外貨取引等）が存在するか。実需なし×特定投資家非該当の場合 V-B1-OPT-03 検知。",
         autoRules: ["V-B1-OPT-03"],
         inputType: "auto",
         required: false,
@@ -867,7 +867,7 @@ export default function B1CheckSheet() {
               <div className="font-medium text-slate-700">{customer.productType}</div>
             </div>
             <div>
-              <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">V-Rule 発火</div>
+              <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">V-Rule 検知</div>
               <div className={cn("font-bold", totalFiredVRules > 0 ? "text-red-600" : "text-emerald-600")}>
                 {totalFiredVRules} 件
               </div>
@@ -894,7 +894,7 @@ export default function B1CheckSheet() {
           <div className="text-[10px] text-slate-500 leading-snug">{judgment.desc}</div>
         </div>
         <div className="border rounded-lg px-4 py-3 space-y-1 bg-white">
-          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">発火 V-Rules</div>
+          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">検知 V-Rules</div>
           <div className={cn("text-2xl font-bold", totalFiredVRules > 0 ? "text-red-600" : "text-emerald-600")}>{totalFiredVRules}</div>
           <div className="flex flex-wrap gap-1 mt-1">
             {[...customer.firedRules].map((r) => <RuleBadge key={r} id={r} />)}
@@ -945,15 +945,15 @@ export default function B1CheckSheet() {
         ))}
       </div>
 
-      {/* 発火ルール詳細 */}
+      {/* 検知ルール詳細 */}
       {totalFiredVRules > 0 && (
         <Card className="border-red-200 bg-red-50/40 shadow-sm">
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Brain className="w-4 h-4 text-red-500" />
-              <span className="text-sm font-bold text-red-700">SWRLエンジン 発火ルール詳細</span>
+              <span className="text-sm font-bold text-red-700">SWRLエンジン 検知ルール詳細</span>
               <Badge variant="outline" className="text-[10px] bg-red-50 text-red-600 border-red-200 ml-auto">
-                {totalFiredVRules} V-Rule 発火
+                {totalFiredVRules} V-Rule 検知
               </Badge>
             </div>
             {[...customer.firedRules].map((ruleId) => {

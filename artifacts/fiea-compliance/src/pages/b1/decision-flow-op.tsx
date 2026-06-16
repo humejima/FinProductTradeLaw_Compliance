@@ -96,16 +96,16 @@ const SECTIONS_OP: OPSection[] = [
     items: [
       { id: "op-prior-request", name: "OP事前要請有無", description: "顧客から事前勧誘要請があったか。", required: true },
       { id: "op-no-unsolicited", name: "OP不招請勧誘非該当確認",
-        description: "不招請勧誘に該当しないか。V-B1-12 発火で違反。",
+        description: "不招請勧誘に該当しないか。V-B1-12 検知で違反。",
         required: true, vRules: ["V-B1-12"],
         autoStatus: (p) => p.firedV.has("V-B1-12") ? "violation" : "ok" },
       { id: "op-hedge-purpose", name: "法人ヘッジ目的確認",
-        description: "法人の為替ヘッジ目的に該当するか。I-B1-08 発火で除外適用。",
+        description: "法人の為替ヘッジ目的に該当するか。I-B1-08 検知で除外適用。",
         required: true, iRules: ["I-B1-08"],
         registryValue: (p) => p.isHedgePurpose ? "ヘッジ目的あり" : "ヘッジ目的なし",
         autoStatus: (p) => p.firedI.has("I-B1-08") ? "ok" : "na" },
       { id: "op-professional", name: "特定投資家該当性_OP",
-        description: "通貨OPに関する特定投資家該当性。I-B1-09 発火で適用除外。",
+        description: "通貨OPに関する特定投資家該当性。I-B1-09 検知で適用除外。",
         required: true, iRules: ["I-B1-09"],
         registryValue: (p) => p.isProfessional ? "該当" : "非該当",
         autoStatus: (p) => p.isProfessional ? "ok" : "na" },
@@ -115,7 +115,7 @@ const SECTIONS_OP: OPSection[] = [
         registryValue: (p) => CONSENT_LABELS[p.consentStatus] ?? p.consentStatus,
         autoStatus: (p) => p.consentStatus === "confirmed" ? "ok" : p.consentStatus === "refused" ? "violation" : "warning" },
       { id: "op-no-resumption", name: "OP再勧誘禁止違反有無",
-        description: "拒絶後に再勧誘していないか。V-B1-11 発火で違反。",
+        description: "拒絶後に再勧誘していないか。V-B1-11 検知で違反。",
         required: true, vRules: ["V-B1-11"],
         autoStatus: (p) => p.firedV.has("V-B1-11") ? "violation" : "ok" },
     ],
@@ -165,12 +165,12 @@ const SECTIONS_OP: OPSection[] = [
     color: "text-slate-700", bg: "bg-slate-50",
     items: [
       { id: "op-violation-check", name: "OP勧誘規制抵触有無",
-        description: "不招請勧誘、再勧誘等の違反有無。V-B1-11/12/13 いずれか発火で抵触。",
+        description: "不招請勧誘、再勧誘等の違反有無。V-B1-11/12/13 いずれか検知で抵触。",
         required: true, vRules: ["V-B1-11", "V-B1-12", "V-B1-13"],
         autoStatus: (p) => (p.firedV.has("V-B1-11") || p.firedV.has("V-B1-12") || p.firedV.has("V-B1-13")) ? "violation" : "ok" },
       { id: "op-disclosure-eval", name: "OP説明義務履行評価", description: "通貨OP説明義務履行状況の評価。", required: true },
       { id: "op-real-demand-eval", name: "OP実需整合性評価",
-        description: "実需ヘッジ等との整合性評価。I-B1-08 発火で整合確認済。",
+        description: "実需ヘッジ等との整合性評価。I-B1-08 検知で整合確認済。",
         required: true, iRules: ["I-B1-08"],
         autoStatus: (p) => p.firedI.has("I-B1-08") ? "ok" : "manual" },
       { id: "op-overall-judgment", name: "OP追加総合判定", description: "通貨OPについての追加適合性判定。", required: true },
@@ -429,7 +429,7 @@ export default function B1DecisionFlowOP() {
                 <div className="font-medium text-slate-700">通貨オプション</div>
               </div>
               <div>
-                <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">V-Rule 発火</div>
+                <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">V-Rule 検知</div>
                 <div className={cn("font-bold", totalFiredV > 0 ? "text-red-600" : "text-emerald-600")}>{totalFiredV} 件</div>
               </div>
               <div>
@@ -462,7 +462,7 @@ export default function B1DecisionFlowOP() {
             </div>
           </div>
           <div className="border rounded-lg px-4 py-3 space-y-1 bg-white">
-            <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">発火 V-Rules</div>
+            <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">検知 V-Rules</div>
             <div className={cn("text-2xl font-bold", totalFiredV > 0 ? "text-red-600" : "text-emerald-600")}>{totalFiredV}</div>
             <div className="flex flex-wrap gap-1 mt-1">
               {[...profile.firedV].map((r) => <RuleBadge key={r} id={r} />)}
