@@ -406,6 +406,17 @@ const B1_MAIN_MENU: NavItem[] = [
     ],
   },
   {
+    id: "b1-ingest",
+    name: "データ取込（B1）",
+    href: "/b1/ingest",
+    icon: Database,
+    children: [
+      { name: "取込一覧",   href: "/b1/ingest" },
+      { name: "取込設定",   href: "/b1/ingest/settings" },
+      { name: "データ変換", href: "/b1/ingest/transform" },
+    ],
+  },
+  {
     id: "b1-response",
     name: "対応・是正（B1）",
     href: "/b1/violations",
@@ -597,6 +608,9 @@ const PAGE_NAMES: Record<string, string> = {
   "/m3/decision-flow": "デシジョンフロー（M3）",
   "/m4/decision-flow": "デシジョンフロー（M4）",
   "/b1": "B1 OTCデリバ適合性ダッシュボード",
+  "/b1/ingest":           "OTCデリバ取引データ取込（B1）",
+  "/b1/ingest/settings":  "取込設定（B1）",
+  "/b1/ingest/transform": "データ変換（B1）",
   "/b1/violations": "B1 違反一覧（V-B1-11〜V-B1-16 + V-B1-OPT）",
   "/b1/decision-flow-overview": "デシジョンフロー（B1: OTCデリバ適合性）",
   "/b1/decision-flow": "適合性チェックシート（B1: OTCデリバ適合性）",
