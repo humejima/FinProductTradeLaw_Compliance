@@ -935,18 +935,9 @@ export default function B1CheckSheet() {
 
       {/* チェックシート本体 */}
       <div className="space-y-3">
-        {SECTIONS.map((section, i) => (
-          <SectionCard
-            key={section.id}
-            section={section}
-            customer={customer}
-            defaultOpen={i < 2 || section.items.some((it) => computeItemStatus(it, customer) === "violation")}
-          />
-        ))}
-      </div>
 
-      {/* 検知ルール詳細 */}
-      {totalFiredVRules > 0 && (
+        {/* 検知ルール詳細 — 適合性判定セクションの直上 */}
+        {totalFiredVRules > 0 && (
         <Card className="border-red-200 bg-red-50/40 shadow-sm">
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center gap-2">
@@ -995,7 +986,17 @@ export default function B1CheckSheet() {
             })}
           </CardContent>
         </Card>
-      )}
+        )}
+
+        {SECTIONS.map((section, i) => (
+          <SectionCard
+            key={section.id}
+            section={section}
+            customer={customer}
+            defaultOpen={i < 2 || section.items.some((it) => computeItemStatus(it, customer) === "violation")}
+          />
+        ))}
+      </div>
 
       <p className="text-[10px] text-slate-400 text-right">
         FIEA準拠 — チェックシート記録は5年間保存義務。SWRL評価結果は推論エンジンによる自動判定。
