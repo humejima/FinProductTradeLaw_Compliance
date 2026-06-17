@@ -591,33 +591,8 @@ export default function B1SwrlWorkbench() {
         ))}
       </div>
 
-      <div className="grid grid-cols-[260px_1fr] gap-4 items-start">
-
-        {/* ── ルール選択リスト ── */}
-        <Card className="sticky top-4">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-semibold text-slate-600 uppercase tracking-wide">ルール一覧</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="divide-y divide-slate-50">
-              {RULES.map((r) => (
-                <button key={r.id} onClick={() => { setActiveId(r.id); setActiveTab("code"); }}
-                  className={cn("w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors",
-                    activeId === r.id && "bg-violet-50 border-r-2 border-violet-500")}>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", r.typeCls)}>{r.type}</span>
-                    <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", r.severityCls)}>{r.severity}</span>
-                  </div>
-                  <div className="text-[11.5px] font-bold text-slate-700 font-mono">{r.id}</div>
-                  <div className="text-[10px] text-slate-400 truncate">{r.article}</div>
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* ── 詳細パネル ── */}
-        <div className="space-y-4 min-w-0">
+      {/* ── 詳細パネル ── */}
+      <div className="space-y-4">
 
           {/* ヘッダー */}
           <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -1051,7 +1026,6 @@ export default function B1SwrlWorkbench() {
             </TabsContent>
           </Tabs>
         </div>
-      </div>
 
       {/* Pellet モーダル */}
       {pelletOpen && (
