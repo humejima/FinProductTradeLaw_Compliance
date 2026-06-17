@@ -419,6 +419,7 @@ const PRED_JP: Record<string, PFn> = {
   refusalRecorded:                ([rr, v]) => `拒否記録 ${rr} に拒否が記録されている（${VAL_JP[v] ?? v}）`,
   solicitationAfterRefusal:       ([t, v]) => `取引 ${t} が顧客拒否後の再勧誘に該当する（${VAL_JP[v] ?? v}）`,
   isTriggeredBy:                  ([vio, t]) => `違反 ${vio} のトリガーが取引 ${t} である`,
+  hasSolicitationConsentRecord:   ([t, r]) => `取引 ${t} に勧誘受託意思確認書 ${r} が紐付く`,
   hasSolicitationRecord:          ([t, sr]) => `取引 ${t} に勧誘記録 ${sr} が紐付く`,
   containsDeterministicJudgment:  ([sr, v]) => `勧誘記録 ${sr} に断定的判断の提供が含まれる（${VAL_JP[v] ?? v}）`,
   requiresImmediateEscalation:    ([vio, v]) => `違反 ${vio} について即時エスカレーションが必要（${VAL_JP[v] ?? v}）`,
