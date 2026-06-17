@@ -138,6 +138,9 @@ import M4Corrections from "@/pages/m4/corrections";
 import M4Cases from "@/pages/m4/cases";
 import M4DecisionFlow from "@/pages/m4/decision-flow";
 import B1Dashboard from "@/pages/b1";
+import B1IngestIndex from "@/pages/b1/ingest";
+import B1IngestSettings from "@/pages/b1/ingest/settings";
+import B1IngestTransform from "@/pages/b1/ingest/transform";
 import B1DecisionFlow from "@/pages/b1/decision-flow";
 import B1DecisionFlowOP from "@/pages/b1/decision-flow-op";
 import B1DecisionFlowOverview from "@/pages/b1/decision-flow-overview";
@@ -317,6 +320,9 @@ function Router() {
 
         {/* B1: デリバ適合性原則 */}
         <Route path="/b1" component={B1Dashboard} />
+        <Route path="/b1/ingest" component={B1IngestIndex} />
+        <Route path="/b1/ingest/settings" component={B1IngestSettings} />
+        <Route path="/b1/ingest/transform" component={B1IngestTransform} />
         <Route path="/b1/violations" component={B1Violations} />
         <Route path="/b1/decision-flow-overview" component={B1DecisionFlowOverview} />
         <Route path="/b1/decision-flow" component={B1DecisionFlow} />
