@@ -99,7 +99,7 @@ export default function ArticleRelatedRequirements() {
       </div>
 
       {/* Usage hint */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+      <div className="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-800">
         <Info className="w-4 h-4 mt-0.5 flex-shrink-0 text-blue-500" />
         <span>
           <span className="font-bold">要件ID</span>（例：<span className="font-mono font-bold">Req-M1-01</span>）をクリックすると、
