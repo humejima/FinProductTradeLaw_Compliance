@@ -162,11 +162,11 @@ function SitemapTab() {
                   {g.new && (
                     <span className="text-[8px] font-bold px-1 py-0.5 rounded" style={{ backgroundColor: g.color + "20", color: g.color }}>NEW</span>
                   )}
-                  <span className="text-[9px] text-slate-400 ml-auto">{g.items.length}画面</span>
+                  <span className="text-[9px] font-bold text-slate-500 ml-auto">{g.items.length}画面</span>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {g.items.map(item => (
-                    <span key={item} className="text-[9px] px-1.5 py-0.5 rounded"
+                    <span key={item} className="text-[9px] font-bold px-1.5 py-0.5 rounded"
                       style={{ backgroundColor: g.color + "15", color: g.color }}>
                       {item}
                     </span>
@@ -182,7 +182,7 @@ function SitemapTab() {
           <div className="text-[10px] font-bold text-slate-400 mb-1.5">計画中</div>
           <div className="flex flex-wrap gap-1.5">
             {PLAN_MODULES.map(m => (
-              <span key={m.id} className="px-2 py-1 rounded border border-slate-200 text-[10px] text-slate-400 bg-slate-50">
+              <span key={m.id} className="px-2 py-1 rounded border border-slate-200 text-[10px] font-bold text-slate-500 bg-slate-50">
                 {m.id} {m.label}
               </span>
             ))}
