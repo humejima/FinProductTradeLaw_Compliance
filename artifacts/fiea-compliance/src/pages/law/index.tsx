@@ -2,7 +2,7 @@ import { useListArticles, useListRequirements, useListSwrlRules } from "@workspa
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
-import { BookOpen, Scale, Code2, ArrowRight, CheckCircle2 } from "lucide-react";
+import { BookOpen, Scale, Code2, ArrowRight, CheckCircle2, FileSearch, GitMerge, MapPin, Wand2, Link2 } from "lucide-react";
 
 export default function LawDashboard() {
   const { data: articles } = useListArticles();
@@ -119,6 +119,38 @@ export default function LawDashboard() {
                   <ArrowRight className="w-4 h-4 text-slate-300 flex-shrink-0" />
                 )}
               </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Quick Actions */}
+      <Card className="bg-white border-border shadow-sm">
+        <CardHeader className="pb-3 border-b border-border/50">
+          <CardTitle className="text-base">クイックアクション</CardTitle>
+        </CardHeader>
+        <CardContent className="p-4">
+          <div className="grid grid-cols-5 gap-3">
+            {[
+              { num: "①", icon: FileSearch,  label: "条文取込",              sub: "法令PDFからテキスト抽出",        href: "/articles",             color: "border-amber-200 hover:border-amber-400 hover:bg-amber-50",  iconColor: "text-amber-600 bg-amber-100" },
+              { num: "②", icon: Scale,       label: "要件抽出",              sub: "規制要件の形式化",              href: "/requirements",         color: "border-blue-200 hover:border-blue-400 hover:bg-blue-50",    iconColor: "text-blue-600 bg-blue-100" },
+              { num: "③", icon: MapPin,      label: "FIBO分類",              sub: "オントロジークラスへのマッピング", href: "/articles/requirements", color: "border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50", iconColor: "text-indigo-600 bg-indigo-100" },
+              { num: "④", icon: Wand2,       label: "SWRLルール生成",         sub: "推論ルールへの変換",            href: "/swrl-rules/workbench", color: "border-violet-200 hover:border-violet-400 hover:bg-violet-50", iconColor: "text-violet-600 bg-violet-100" },
+              { num: "⑤", icon: Link2,       label: "法令要件×SWRLマッピング", sub: "要件とルールの対応付け",         href: "/swrl-rules/matrix",    color: "border-teal-200 hover:border-teal-400 hover:bg-teal-50",    iconColor: "text-teal-600 bg-teal-100" },
+            ].map((a) => (
+              <Link key={a.href} href={a.href}>
+                <div className={`flex flex-col items-center gap-2 border-2 rounded-xl p-4 cursor-pointer transition-all text-center ${a.color}`}>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-slate-400">{a.num}</span>
+                    <div className={`p-2 rounded-lg ${a.iconColor}`}>
+                      <a.icon className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <p className="text-xs font-bold text-slate-800 leading-tight">{a.label}</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight">{a.sub}</p>
+                  <ArrowRight className="w-3 h-3 text-slate-300 mt-1" />
+                </div>
+              </Link>
             ))}
           </div>
         </CardContent>
