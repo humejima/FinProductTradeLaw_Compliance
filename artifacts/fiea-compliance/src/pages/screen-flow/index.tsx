@@ -13,88 +13,92 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 // ── Chapter 1 ──────────────────────────────────────────────────────────────
-const CAT_COLORS: Record<string, string> = {
-  A: "#3b82f6",
-  B: "#8b5cf6",
-  C: "#0891b2",
-  D: "#16a34a",
-  E: "#d97706",
-  F: "#dc2626",
-  G: "#6b7280",
+
+const MODULE_SCREEN_GROUPS: Record<string, { group: string; color: string; new?: boolean; items: string[] }[]> = {
+  M1: [
+    { group: "取引処理ダッシュ",   color: "#10b981", items: ["KPI・モニター", "取引フロー監視"] },
+    { group: "データ取込",          color: "#0ea5e9", items: ["取込一覧", "取込設定", "データ変換", "新規登録", "勧誘記録詳細"] },
+    { group: "推論実行",            color: "#8b5cf6", items: ["推論コンソール", "推論管理", "検知一覧", "XAI推論パス", "パス可視化"] },
+    { group: "対応・是正",          color: "#ef4444", items: ["是正一覧", "アラート管理", "証跡管理", "デシジョンフロー", "例外承認", "是正措置", "案件管理"] },
+    { group: "法令→SWRL生成",      color: "#f59e0b", items: ["法令ダッシュ", "条文取込", "条文詳細", "要件マッピング", "要件詳細", "SWRLルール生成", "ルール一覧", "ルール詳細", "パイプライン", "マトリクス"] },
+    { group: "オントロジー",        color: "#6366f1", items: ["FIBOビュー", "マップ一覧", "オント管理", "プロダクトリスク", "OWL差分", "バックアップ", "GraphDB"] },
+    { group: "監査・影響",          color: "#14b8a6", items: ["監査ログ", "監査FIEA", "影響範囲分析"] },
+    { group: "業務オペレーション",  color: "#64748b", items: ["顧客管理", "顧客登録", "顧客詳細", "事前審査", "業務オペ", "商品登録", "商品詳細"] },
+  ],
+  M2: [
+    { group: "ダッシュ",            color: "#10b981", items: ["M2 KPI・モニター"] },
+    { group: "説明記録",            color: "#0ea5e9", items: ["説明記録一覧"] },
+    { group: "推論実行",            color: "#8b5cf6", items: ["推論コンソール", "推論管理", "検知一覧", "XAI推論パス", "パス可視化"] },
+    { group: "対応・是正",          color: "#ef4444", items: ["是正一覧", "アラート", "証跡管理", "デシジョンフロー", "例外承認", "是正措置", "案件管理"] },
+    { group: "法令→SWRL生成",      color: "#f59e0b", items: ["法令ダッシュ", "条文取込", "要件マッピング", "ルール", "パイプライン", "マトリクス"] },
+    { group: "オントロジー",        color: "#6366f1", items: ["FIBOビュー", "マップ", "オント管理", "GraphDB"] },
+  ],
+  M3: [
+    { group: "ダッシュ",            color: "#10b981", items: ["M3 KPI・モニター"] },
+    { group: "広告管理",            color: "#0ea5e9", items: ["広告一覧"] },
+    { group: "推論実行",            color: "#8b5cf6", items: ["推論コンソール", "推論管理", "検知一覧", "XAI推論パス", "パス可視化"] },
+    { group: "対応・是正",          color: "#ef4444", items: ["是正一覧", "アラート", "証跡管理", "デシジョンフロー", "例外承認", "是正措置", "案件管理"] },
+    { group: "法令→SWRL生成",      color: "#f59e0b", items: ["法令ダッシュ", "条文取込", "要件マッピング", "ルール", "パイプライン", "マトリクス"] },
+    { group: "オントロジー",        color: "#6366f1", items: ["FIBOビュー", "マップ", "オント管理", "GraphDB"] },
+  ],
+  M4: [
+    { group: "ダッシュ",            color: "#10b981", items: ["M4 KPI・モニター"] },
+    { group: "取引管理",            color: "#0ea5e9", items: ["取引一覧"] },
+    { group: "推論実行",            color: "#8b5cf6", items: ["推論コンソール", "推論管理", "検知一覧", "XAI推論パス", "パス可視化"] },
+    { group: "対応・是正",          color: "#ef4444", items: ["是正一覧", "アラート", "証跡管理", "デシジョンフロー", "例外承認", "是正措置", "案件管理"] },
+    { group: "法令→SWRL生成",      color: "#f59e0b", items: ["法令ダッシュ", "条文取込", "要件マッピング", "ルール", "パイプライン", "マトリクス"] },
+    { group: "オントロジー",        color: "#6366f1", items: ["FIBOビュー", "マップ", "オント管理", "GraphDB"] },
+  ],
+  B1: [
+    { group: "デリバ適合性ダッシュ", color: "#10b981", items: ["KPI・モニター"] },
+    { group: "データ取込（B1）",    color: "#0ea5e9", new: true, items: ["OTCデリバ取引一覧", "取込設定", "データ変換"] },
+    { group: "対応・是正（B1）",    color: "#ef4444", items: ["是正一覧", "アラート", "証跡管理", "デシジョンフロー概要", "適合性チェック", "通貨OP適合性", "例外承認", "是正措置", "案件管理"] },
+    { group: "業務オペ（B1）",      color: "#64748b", items: ["法人顧客一覧", "法人顧客登録", "法人顧客詳細"] },
+    { group: "法令→SWRL生成（B1）", color: "#f59e0b", items: ["法令ダッシュ", "条文取込", "要件マッピング", "SWRLルール生成★", "ルール一覧", "パイプライン", "マトリクス"] },
+    { group: "オントロジー（B1）",  color: "#6366f1", items: ["FIBOビュー", "マップ", "オント管理", "GraphDB", "OWL差分"] },
+  ],
 };
 
+const IMPL_MODULES = [
+  { id: "M1", label: "適合性原則",      color: "#3b82f6", screens: 39 },
+  { id: "M2", label: "説明義務",        color: "#8b5cf6", screens: 25 },
+  { id: "M3", label: "広告規制",        color: "#0891b2", screens: 25 },
+  { id: "M4", label: "利益相反管理",    color: "#16a34a", screens: 25 },
+  { id: "B1", label: "OTCデリバ適合性", color: "#9333ea", screens: 27 },
+];
+
+const PLAN_MODULES = [
+  { id: "M5", label: "インサイダー取引" },
+  { id: "M6", label: "相場操縦規制" },
+  { id: "M7", label: "開示規制" },
+  { id: "M8", label: "OTCデリバ報告" },
+  { id: "B2", label: "先物デリバ特則" },
+  { id: "B3", label: "有価証券オプ特則" },
+  { id: "B4", label: "外国為替デリバ" },
+];
+
+const FLOW_GROUPS = [
+  { label: "ダッシュ",    color: "#10b981" },
+  { label: "データ取込",  color: "#0ea5e9" },
+  { label: "推論実行",    color: "#8b5cf6" },
+  { label: "対応・是正",  color: "#ef4444" },
+  { label: "法令→SWRL",  color: "#f59e0b" },
+  { label: "オントロジー",color: "#6366f1" },
+];
+
 function SitemapTab() {
-  const cats = [
-    { id: "A", label: "ダッシュボード", screens: [{ s: "S02", name: "統合ダッシュボード", sub: "8パイプライン監視" }] },
-    {
-      id: "B",
-      label: "知識基盤",
-      screens: [
-        { s: "S03", name: "規制処理ランチャー", sub: "M1〜M8起動" },
-        { s: "S04", name: "SWRLルール詳細", sub: "I/V-Rules" },
-        { s: "S05", name: "FIBOビューア", sub: "URI/クラス図" },
-      ],
-      l3: [
-        { s: "S06", name: "SWRLエディタ", sub: "ルール編集" },
-        { s: "S07", name: "GraphDB可視化", sub: "Neo4j連携" },
-      ],
-    },
-    {
-      id: "C",
-      label: "判定・運用",
-      screens: [
-        { s: "S08", name: "判定実行コンソール", sub: "単発/一括" },
-        { s: "S09", name: "アラート管理", sub: "違反一覧" },
-        { s: "S10", name: "推論パス可視化", sub: "XAI/Why?" },
-      ],
-    },
-    {
-      id: "D",
-      label: "顧客・取引",
-      screens: [
-        { s: "S11", name: "顧客KYCプロファイル", sub: "バンド変数" },
-        { s: "S12", name: "業務データ登録", sub: "勧誘/説明/注文" },
-        { s: "S13", name: "広告・開示書類管理", sub: "M3/M7文書" },
-      ],
-    },
-    {
-      id: "E",
-      label: "レポート・監査",
-      screens: [
-        { s: "S14", name: "報告書・SAR作成", sub: "SESC/監督局" },
-        { s: "S15", name: "監査ログ", sub: "推論経路保存" },
-        { s: "S16", name: "利用統計分析", sub: "KPI集計" },
-      ],
-    },
-    {
-      id: "F",
-      label: "管理",
-      screens: [
-        { s: "S17", name: "承認ワークフロー", sub: "M3/M4/M7" },
-        { s: "S18", name: "期限・SLA管理", sub: "M7/M8" },
-        { s: "S19", name: "通知センター", sub: "T+1 取引所通知ほか" },
-      ],
-    },
-    {
-      id: "G",
-      label: "設定",
-      screens: [
-        { s: "S20", name: "条文・ヘルプ", sub: "条文参照" },
-        { s: "S21", name: "個人設定・テーマ", sub: "表示/言語" },
-        { s: "S22", name: "システム設定", sub: "監査保持期間" },
-      ],
-    },
-  ];
+  const [activeModule, setActiveModule] = useState<string>("M1");
+  const totalScreens = IMPL_MODULES.reduce((s, m) => s + m.screens, 0) + 3;
 
   return (
-    <div className="space-y-6">
-      {/* Header metrics */}
+    <div className="space-y-5">
+      {/* KPI */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "総画面数", value: "20", sub: "S01〜S22" },
-          { label: "カテゴリ数", value: "7", sub: "A〜G" },
-          { label: "階層数", value: "3", sub: "L0 / L1 / L2-L3" },
-        ].map((m) => (
+          { label: "実装済画面数", value: String(totalScreens), sub: "M1/M2/M3/M4/B1 + 共通3画面" },
+          { label: "実装済モジュール", value: String(IMPL_MODULES.length), sub: "M1〜M4 / B1" },
+          { label: "計画中モジュール", value: String(PLAN_MODULES.length), sub: "M5〜M8 / B2〜B4" },
+        ].map(m => (
           <div key={m.label} className="bg-white rounded-xl border border-slate-200 p-4 text-center">
             <div className="text-2xl font-bold text-blue-700">{m.value}</div>
             <div className="text-xs font-semibold text-slate-600 mt-0.5">{m.label}</div>
@@ -103,95 +107,85 @@ function SitemapTab() {
         ))}
       </div>
 
-      {/* L0 */}
-      <div className="flex justify-center">
-        <div className="bg-slate-800 text-white rounded-lg px-6 py-2 text-sm font-bold shadow text-center">
-          L0 — S01 ログイン
-        </div>
-      </div>
-      <div className="flex justify-center">
-        <div className="w-0.5 h-6 bg-slate-300" />
-      </div>
-
-      {/* L1: categories */}
-      <div>
-        <div className="text-center text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-3">L1 — 7 カテゴリ</div>
-        <div className="grid grid-cols-7 gap-2">
-          {cats.map((cat) => (
-            <div
-              key={cat.id}
-              className="rounded-lg border-2 p-2 text-center"
-              style={{ borderColor: CAT_COLORS[cat.id] + "60", backgroundColor: CAT_COLORS[cat.id] + "0d" }}
-            >
-              <div
-                className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[11px] font-bold mx-auto mb-1"
-                style={{ backgroundColor: CAT_COLORS[cat.id] }}
-              >
-                {cat.id}
-              </div>
-              <div className="text-[10px] font-semibold text-slate-700 leading-tight">{cat.label}</div>
+      {/* Common flow pattern */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="text-xs font-bold text-slate-700 mb-3">各モジュール共通画面パターン</div>
+        <div className="flex flex-wrap items-center gap-2">
+          {FLOW_GROUPS.map((g, i) => (
+            <div key={g.label} className="flex items-center gap-2">
+              <span className="px-3 py-1.5 rounded-full text-[11px] font-bold text-white" style={{ backgroundColor: g.color }}>
+                {g.label}
+              </span>
+              {i < FLOW_GROUPS.length - 1 && <span className="text-slate-300 font-bold">→</span>}
             </div>
           ))}
         </div>
+        <p className="text-[10px] text-slate-400 mt-2">
+          ※ B1は「データ取込」「法令→SWRL」に B1固有画面を追加（OTCデリバ取引・SWRLワークベンチ・法人顧客・適合性チェックシート）
+        </p>
       </div>
 
-      {/* L2 screens by category */}
-      <div>
-        <div className="text-center text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-3">L2 — 主要画面</div>
-        <div className="grid grid-cols-7 gap-2">
-          {cats.map((cat) => (
-            <div key={cat.id} className="space-y-1.5">
-              {cat.screens.map((sc) => (
-                <div
-                  key={sc.s}
-                  className="rounded-md border p-1.5 text-center"
-                  style={{ borderColor: CAT_COLORS[cat.id] + "40", backgroundColor: CAT_COLORS[cat.id] + "08" }}
-                >
-                  <div className="text-[9px] font-mono font-bold" style={{ color: CAT_COLORS[cat.id] }}>
-                    {sc.s}
-                  </div>
-                  <div className="text-[9px] font-semibold text-slate-700 leading-tight mt-0.5">{sc.name}</div>
-                  <div className="text-[8px] text-slate-400 leading-tight">{sc.sub}</div>
+      {/* Module selector */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div className="text-xs font-bold text-slate-700">実装済モジュール — 画面グループ詳細</div>
+        <div className="flex flex-wrap gap-2">
+          {IMPL_MODULES.map(m => (
+            <button
+              key={m.id}
+              onClick={() => setActiveModule(m.id)}
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 text-[11px] font-bold transition-all",
+                activeModule === m.id ? "text-white" : "bg-white"
+              )}
+              style={{
+                backgroundColor: activeModule === m.id ? m.color : undefined,
+                color: activeModule === m.id ? "white" : m.color,
+                borderColor: m.color + (activeModule === m.id ? "ff" : "50"),
+              }}
+            >
+              {m.id}
+              <span className={cn("text-[9px]", activeModule === m.id ? "opacity-80" : "opacity-60")}>
+                {m.screens}画面
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Screen groups for selected module */}
+        {MODULE_SCREEN_GROUPS[activeModule] && (
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            {MODULE_SCREEN_GROUPS[activeModule].map(g => (
+              <div key={g.group} className="rounded-lg border p-2.5"
+                style={{ borderColor: g.color + "30", backgroundColor: g.color + "07" }}>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <span className="text-[10px] font-bold" style={{ color: g.color }}>{g.group}</span>
+                  {g.new && (
+                    <span className="text-[8px] font-bold px-1 py-0.5 rounded" style={{ backgroundColor: g.color + "20", color: g.color }}>NEW</span>
+                  )}
+                  <span className="text-[9px] text-slate-400 ml-auto">{g.items.length}画面</span>
                 </div>
-              ))}
-              {/* L3 under B */}
-              {cat.l3 && (
-                <div className="mt-1 space-y-1">
-                  <div className="text-[8px] text-center text-slate-400">↓ L3</div>
-                  {cat.l3.map((sc) => (
-                    <div
-                      key={sc.s}
-                      className="rounded border border-dashed p-1.5 text-center"
-                      style={{ borderColor: CAT_COLORS[cat.id] + "60" }}
-                    >
-                      <div className="text-[9px] font-mono font-bold" style={{ color: CAT_COLORS[cat.id] }}>
-                        {sc.s}
-                      </div>
-                      <div className="text-[9px] text-slate-600 leading-tight">{sc.name}</div>
-                    </div>
+                <div className="flex flex-wrap gap-1">
+                  {g.items.map(item => (
+                    <span key={item} className="text-[9px] px-1.5 py-0.5 rounded"
+                      style={{ backgroundColor: g.color + "15", color: g.color }}>
+                      {item}
+                    </span>
                   ))}
                 </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+              </div>
+            ))}
+          </div>
+        )}
 
-      {/* Layout logic */}
-      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-        <div className="text-xs font-bold text-slate-700 mb-3">配置ロジック</div>
-        <div className="grid grid-cols-2 gap-4 text-xs text-slate-600">
-          <div>
-            <span className="font-semibold text-slate-700">上段 (A·C·E·G)：</span>ダッシュボード・判定運用・レポート監査・設定
-          </div>
-          <div>
-            <span className="font-semibold text-slate-700">下段 (B·D·F)：</span>知識基盤・顧客取引・管理 ＋ B配下にL3（S06/S07）
-          </div>
-          <div>
-            <span className="font-semibold text-slate-700">S02 統合ダッシュ：</span>8規制パイプライン監視ハブ
-          </div>
-          <div>
-            <span className="font-semibold text-slate-700">S03 ランチャー：</span>M1〜M8 処理起動の中核
+        {/* Planned modules */}
+        <div className="pt-2 border-t border-slate-100">
+          <div className="text-[10px] font-bold text-slate-400 mb-1.5">計画中</div>
+          <div className="flex flex-wrap gap-1.5">
+            {PLAN_MODULES.map(m => (
+              <span key={m.id} className="px-2 py-1 rounded border border-slate-200 text-[10px] text-slate-400 bg-slate-50">
+                {m.id} {m.label}
+              </span>
+            ))}
           </div>
         </div>
       </div>
@@ -1456,10 +1450,10 @@ export default function ScreenFlowPage() {
         </div>
         <div className="flex gap-2 flex-shrink-0">
           <span className="text-[10px] px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded font-mono">
-            20 screens
+            144 screens
           </span>
           <span className="text-[10px] px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded font-mono">
-            8 modules
+            5 実装／7 計画
           </span>
           <span className="text-[10px] px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-mono">
             141 ルール
