@@ -7,7 +7,7 @@ import {
   BookOpen, TrendingUp, Database, BrainCircuit, ClipboardList,
   FileText, Layers, ScanSearch, Briefcase, ChevronRight, Shield,
   Network, GitBranch, AlertTriangle, CheckCircle2, Info,
-  Star, Terminal, ArrowRight, ChevronDown, ExternalLink,
+  Star, Terminal, ArrowRight, ChevronDown, ExternalLink, RefreshCw,
 } from "lucide-react";
 
 // ── BR 要件スライド ────────────────────────────────────────────────────────
@@ -887,6 +887,9 @@ function InternalSidebarGroup({
 // ── ドキュメントコンテンツパネル ──────────────────────────────────────────
 
 function DocContent({ href }: { href: string }) {
+  const [showPreview, setShowPreview] = useState(true);
+  const [iframeKey, setIframeKey] = useState(0);
+
   const doc = DOC_PAGES[href];
   if (!doc) {
     return (
@@ -914,17 +917,63 @@ function DocContent({ href }: { href: string }) {
             </div>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{doc.summary}</p>
           </div>
-          <Link href={doc.href}>
-            <div className={cn(
-              "flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition-all hover:opacity-80 whitespace-nowrap",
-              accent.text, accent.border, "bg-white/70"
-            )}>
-              <ExternalLink className="w-3 h-3" />
-              画面を開く
-            </div>
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowPreview(v => !v)}
+              className={cn(
+                "flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all",
+                showPreview
+                  ? "bg-white/70 " + accent.text + " " + accent.border
+                  : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
+              )}
+            >
+              <Terminal className="w-3 h-3" />
+              {showPreview ? "プレビュー非表示" : "画面プレビュー表示"}
+            </button>
+            <Link href={doc.href}>
+              <div className={cn(
+                "flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition-all hover:opacity-80 whitespace-nowrap",
+                accent.text, accent.border, "bg-white/70"
+              )}>
+                <ExternalLink className="w-3 h-3" />
+                画面を開く
+              </div>
+            </Link>
+          </div>
         </div>
       </div>
+
+      {/* Inline screen preview */}
+      {showPreview && (
+        <div className="rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="flex items-center justify-between px-3 py-2 bg-slate-800 text-slate-300">
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+              </div>
+              <span className="text-[11px] font-mono text-slate-400">{doc.href}</span>
+            </div>
+            <button
+              onClick={() => setIframeKey(k => k + 1)}
+              className="text-[10px] text-slate-500 hover:text-slate-300 flex items-center gap-1 transition-colors"
+              title="リロード"
+            >
+              <RefreshCw className="w-3 h-3" /> リロード
+            </button>
+          </div>
+          <div className="relative bg-white" style={{ height: "520px" }}>
+            <iframe
+              key={`${href}-${iframeKey}`}
+              src={doc.href}
+              className="w-full h-full border-0"
+              title={doc.title}
+              style={{ transform: "scale(0.82)", transformOrigin: "top left", width: "122%", height: "122%" }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Steps */}
       {doc.steps.length > 0 && (
