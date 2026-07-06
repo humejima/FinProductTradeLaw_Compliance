@@ -2,7 +2,7 @@ import { useListArticles, useListRequirements } from "@workspace/api-client-reac
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, BookOpen, Scale, CheckCircle2, AlertTriangle, Code2, ArrowRight } from "lucide-react";
+import { ArrowLeft, BookOpen, Scale, CheckCircle2, AlertTriangle, Code2, ArrowRight, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const REQ_DETAIL: Record<string, { condition: string; fibo: string }> = {
@@ -96,6 +96,15 @@ export default function ArticleRelatedRequirements() {
             <div className="text-xs font-semibold text-slate-600 mt-1">{s.label}</div>
           </div>
         ))}
+      </div>
+
+      {/* Usage hint */}
+      <div className="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+        <Info className="w-4 h-4 mt-0.5 flex-shrink-0 text-blue-500" />
+        <span>
+          <span className="font-bold">要件ID</span>（例：<span className="font-mono font-bold">Req-M1-01</span>）をクリックすると、
+          その要件の <span className="font-bold">FIBO明細</span>（FIBOクラス参照・SWRLルール詳細）にジャンプします。
+        </span>
       </div>
 
       {/* Per-article sections */}
