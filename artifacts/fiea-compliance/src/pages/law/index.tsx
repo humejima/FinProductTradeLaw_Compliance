@@ -44,7 +44,7 @@ export default function LawDashboard() {
 
   const pipelineSteps = [
     { step: "1", name: "条文取込", desc: "法令PDFからテキスト抽出", href: "/articles", done: true },
-    { step: "2", name: "FIBO分類", desc: "オントロジークラスへのマッピング", href: "/requirements", done: true },
+    { step: "2", name: "FIBO分類", desc: "オントロジークラスへのマッピング", href: "/articles/requirements", done: true },
     { step: "3", name: "要件抽出", desc: "規制要件の形式化", href: "/requirements", done: true },
     { step: "4", name: "SWRL生成", desc: "推論ルールへの変換", href: "/swrl-rules", done: true },
     { step: "5", name: "推論検証", desc: "テストケース実行", href: "/inference", done: false },
