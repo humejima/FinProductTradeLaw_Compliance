@@ -2,7 +2,7 @@ import { useListArticles, useListRequirements, useListSwrlRules } from "@workspa
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
-import { BookOpen, Scale, Code2, ArrowRight, CheckCircle2, FileSearch, GitMerge, MapPin, Wand2, Link2 } from "lucide-react";
+import { BookOpen, Scale, Code2, ArrowRight, FileSearch, MapPin, Wand2, Link2 } from "lucide-react";
 
 export default function LawDashboard() {
   const { data: articles } = useListArticles();
@@ -40,14 +40,6 @@ export default function LawDashboard() {
       linkLabel: "SWRL変換",
       color: "bg-purple-50 text-purple-600 border-purple-100",
     },
-  ];
-
-  const pipelineSteps = [
-    { step: "1", name: "条文取込", desc: "法令PDFからテキスト抽出", href: "/articles", done: true },
-    { step: "2", name: "FIBO分類", desc: "オントロジークラスへのマッピング", href: "/articles/requirements", done: true },
-    { step: "3", name: "要件抽出", desc: "規制要件の形式化", href: "/requirements", done: true },
-    { step: "4", name: "SWRL生成", desc: "推論ルールへの変換", href: "/swrl-rules", done: true },
-    { step: "5", name: "推論検証", desc: "テストケース実行", href: "/inference", done: false },
   ];
 
   return (
@@ -90,39 +82,6 @@ export default function LawDashboard() {
           </Link>
         ))}
       </div>
-
-      {/* Pipeline */}
-      <Card className="bg-white border-border shadow-sm">
-        <CardHeader className="pb-3 border-b border-border/50">
-          <CardTitle className="text-base">法令 → SWRL 変換パイプライン（5ステージ）</CardTitle>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="flex items-center gap-2 flex-wrap">
-            {pipelineSteps.map((s, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <Link href={s.href}>
-                  <div
-                    className={`flex flex-col items-center border rounded-lg p-4 w-32 cursor-pointer transition-colors
-                      ${s.done ? "bg-white border-blue-200 hover:border-blue-400" : "bg-slate-50 border-slate-200 opacity-60"}`}
-                  >
-                    <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center mb-2
-                        ${s.done ? "bg-blue-100 text-blue-700" : "bg-slate-200 text-slate-400"}`}
-                    >
-                      {s.done ? <CheckCircle2 className="w-4 h-4" /> : <span className="text-sm font-bold">{s.step}</span>}
-                    </div>
-                    <p className="text-xs font-medium text-center text-slate-700">{s.name}</p>
-                    <p className="text-[10px] text-muted-foreground text-center mt-1">{s.desc}</p>
-                  </div>
-                </Link>
-                {i < pipelineSteps.length - 1 && (
-                  <ArrowRight className="w-4 h-4 text-slate-300 flex-shrink-0" />
-                )}
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Quick Actions */}
       <Card className="bg-white border-border shadow-sm">
