@@ -541,6 +541,7 @@ const ADMIN_MENU: NavItem[] = [
     children: [
       { name: "法令ダッシュ", href: "/law", page: "P8", star: true },
       { name: "条文取込", href: "/articles", page: "P9" },
+      { name: "FIBO分類（条文×要件）", href: "/articles/requirements", page: "P10", star: true },
       { name: "SWRLルール生成", href: "/swrl-rules/workbench", page: "BR-03B", star: true },
       { name: "法令要件とSWRLルールマッピング", href: "/requirements", page: "P11", star: true },
       { name: "SWRLルール（I/V）一覧", href: "/swrl-rules", page: "P14", star: true },

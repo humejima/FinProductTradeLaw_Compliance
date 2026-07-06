@@ -34,6 +34,7 @@ import Alerts from "@/pages/alerts";
 import LawDashboard from "@/pages/law";
 import Articles from "@/pages/articles";
 import ArticleDetail from "@/pages/articles/[id]";
+import ArticleRelatedRequirements from "@/pages/articles/requirements";
 import Requirements from "@/pages/requirements";
 import RequirementDetail from "@/pages/requirements/[id]";
 import SwrlRules from "@/pages/swrl-rules";
@@ -214,6 +215,7 @@ function Router() {
         {/* L1-E Law → SWRL */}
         <Route path="/law" component={LawDashboard} />
         <Route path="/articles" component={Articles} />
+        <Route path="/articles/requirements" component={ArticleRelatedRequirements} />
         <Route path="/articles/:id" component={ArticleDetail} />
         <Route path="/requirements" component={Requirements} />
         <Route path="/requirements/:id" component={RequirementDetail} />
