@@ -132,8 +132,8 @@ const M2_ADMIN_MENU: NavItem[] = [
     children: [
       { name: "法令ダッシュ",                   href: "/m2/law",              star: true },
       { name: "条文取込",                       href: "/m2/articles" },
-      { name: "法令要件とSWRLルールマッピング", href: "/m2/requirements",     star: true },
       { name: "SWRLルール生成",                 href: "/m2/swrl-workbench",   star: true },
+      { name: "法令要件とSWRLルールマッピング", href: "/m2/requirements",     star: true },
       { name: "SWRLルール（I/V）一覧",          href: "/m2/rules",            star: true },
       { name: "パイプライン構造図",             href: "/m2/pipeline" },
       { name: "要件×ルール マトリクス",         href: "/m2/matrix" },
@@ -240,8 +240,8 @@ const M4_ADMIN_MENU: NavItem[] = [
     children: [
       { name: "法令ダッシュ",                   href: "/m4/law",            star: true },
       { name: "条文取込",                       href: "/m4/articles" },
-      { name: "法令要件とSWRLルールマッピング", href: "/m4/requirements",   star: true },
       { name: "SWRLルール生成",                 href: "/swrl-rules/workbench", star: true },
+      { name: "法令要件とSWRLルールマッピング", href: "/m4/requirements",   star: true },
       { name: "SWRLルール（I/V）一覧",          href: "/m4/rules",          star: true },
       { name: "パイプライン構造図",             href: "/m4/pipeline" },
       { name: "要件×ルール マトリクス",         href: "/m4/matrix" },
@@ -348,8 +348,8 @@ const M3_ADMIN_MENU: NavItem[] = [
     children: [
       { name: "法令ダッシュ",                   href: "/m3/law",               star: true },
       { name: "条文取込",                       href: "/m3/articles" },
-      { name: "法令要件とSWRLルールマッピング", href: "/m3/requirements",      star: true },
       { name: "SWRLルール生成",                 href: "/swrl-rules/workbench", star: true },
+      { name: "法令要件とSWRLルールマッピング", href: "/m3/requirements",      star: true },
       { name: "SWRLルール（I/V）一覧",          href: "/m3/rules",             star: true },
       { name: "パイプライン構造図",             href: "/m3/pipeline" },
       { name: "要件×ルール マトリクス",         href: "/m3/matrix" },
@@ -454,8 +454,8 @@ const B1_ADMIN_MENU: NavItem[] = [
     children: [
       { name: "法令ダッシュ",                   href: "/b1/law",              star: true },
       { name: "条文取込",                       href: "/b1/articles" },
-      { name: "法令要件とSWRLルールマッピング", href: "/b1/requirements",     star: true },
       { name: "SWRLルール生成",                 href: "/b1/swrl-workbench",   star: true },
+      { name: "法令要件とSWRLルールマッピング", href: "/b1/requirements",     star: true },
       { name: "SWRLルール（I/V）一覧",          href: "/b1/rules",            star: true },
       { name: "パイプライン構造図",             href: "/b1/pipeline" },
       { name: "要件×ルール マトリクス",         href: "/b1/matrix" },
@@ -541,8 +541,8 @@ const ADMIN_MENU: NavItem[] = [
     children: [
       { name: "法令ダッシュ", href: "/law", page: "P8", star: true },
       { name: "条文取込", href: "/articles", page: "P9" },
-      { name: "法令要件とSWRLルールマッピング", href: "/requirements", page: "P11", star: true },
       { name: "SWRLルール生成", href: "/swrl-rules/workbench", page: "BR-03B", star: true },
+      { name: "法令要件とSWRLルールマッピング", href: "/requirements", page: "P11", star: true },
       { name: "SWRLルール（I/V）一覧", href: "/swrl-rules", page: "P14", star: true },
       { name: "パイプライン構造図", href: "/swrl-rules/pipeline", page: "P15" },
       { name: "要件×ルール マトリクス", href: "/swrl-rules/matrix", page: "P15B" },
