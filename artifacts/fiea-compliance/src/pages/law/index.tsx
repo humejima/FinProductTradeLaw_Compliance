@@ -86,7 +86,7 @@ export default function LawDashboard() {
       {/* Quick Actions */}
       <Card className="bg-white border-border shadow-sm">
         <CardHeader className="pb-3 border-b border-border/50">
-          <CardTitle className="text-base">クイックアクション</CardTitle>
+          <CardTitle className="text-base">法令処理・SWRL生成パイプライン</CardTitle>
         </CardHeader>
         <CardContent className="p-4">
           <div className="grid grid-cols-5 gap-3">
