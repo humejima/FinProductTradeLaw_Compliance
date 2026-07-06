@@ -77,7 +77,7 @@ export default function ArticleRelatedRequirements() {
         </Link>
         <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
           <Scale className="w-7 h-7 text-blue-600" />
-          条文配下 Related Requirements
+          FIBO分類（条文×要件）
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           法令条文ごとの要件一覧 — 法令要件 × FIBO分類 × SWRLマッピング対応表
