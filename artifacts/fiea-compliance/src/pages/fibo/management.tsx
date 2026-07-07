@@ -42,29 +42,40 @@ import {
 import { cn } from "@/lib/utils";
 
 // ── FIBO class hierarchy (subClassOf) ─────────────────────────────────────────
-// クラス一覧（fc-01〜fc-14）と完全対応。Neo4j SUB_CLASS_OF ＋ 概念的上位関係のみ。
-// 仮想クラス（HighRiskInstrument 等）はクラス一覧に存在しないため除外。
+// API クラス ＋ 推論エンジン内部仮想クラスを含む完全版。
 const FIBO_HIERARCHY: Array<{ child: string; parent: string }> = [
   // ── 人物系 ──────────────────────────────────────────────────
-  { child: "Person",                       parent: "Party"                  }, // fc-02 → fc-01
-  { child: "CustomerAccountHolder",        parent: "Person"                 }, // fc-03 → fc-02
-  { child: "ElderlyCustomerAccountHolder", parent: "CustomerAccountHolder"  }, // fc-09 → fc-03 (Neo4j SUB_CLASS_OF)
-  // ── 金融商品系 ──────────────────────────────────────────────
-  { child: "Security",                     parent: "FinancialInstrument"    }, // fc-06 → fc-05 (Neo4j)
-  { child: "DerivativeInstrument",         parent: "FinancialInstrument"    }, // fc-07 → fc-05 (Neo4j)
-  { child: "CryptoAssetInstrument",        parent: "FinancialInstrument"    }, // fc-14 → fc-05 (Neo4j)
-  { child: "SolicitationRecord",           parent: "FinancialInstrument"    }, // fc-11 → fc-05 (Neo4j; via Offering)
+  { child: "Person",                        parent: "Party"                   },
+  { child: "CustomerAccountHolder",         parent: "Person"                  },
+  { child: "ElderlyCustomerAccountHolder",  parent: "CustomerAccountHolder"   },
+  // ── 金融商品系（API） ────────────────────────────────────────
+  { child: "Security",                      parent: "FinancialInstrument"     },
+  { child: "DerivativeInstrument",          parent: "FinancialInstrument"     },
+  { child: "CryptoAssetInstrument",         parent: "FinancialInstrument"     },
+  { child: "SolicitationRecord",            parent: "FinancialInstrument"     },
+  // ── 金融商品系（FSA拡張・仮想） ─────────────────────────────
+  { child: "HighRiskInstrument",            parent: "FinancialInstrument"     }, // 仮想
+  { child: "UltraHighRiskInstrument",       parent: "HighRiskInstrument"      }, // 仮想
+  { child: "ComplexFinancialInstrument",    parent: "FinancialInstrument"     }, // 仮想
   // ── リスク分類系 ────────────────────────────────────────────
-  { child: "ProductRiskGrade",             parent: "AssetClass"             }, // fc-13 → fc-08 (概念的)
-  // ── 違反・アラート系（SolicitationRecordと連動） ────────────
-  { child: "SuitabilityViolation",         parent: "SolicitationRecord"     }, // fc-10 → fc-11 (推論結果)
-  { child: "ComplianceAlert",              parent: "SuitabilityViolation"   }, // fc-12 → fc-10 (Critical違反時)
+  { child: "ProductRiskGrade",              parent: "AssetClass"              },
+  // ── 違反・アラート系 ────────────────────────────────────────
+  { child: "SuitabilityViolation",          parent: "SolicitationRecord"      },
+  { child: "ComplianceAlert",               parent: "SuitabilityViolation"    },
 ];
+
+// 推論エンジン内部クラス（API カタログ未登録、fibo/index.tsx と同定義）
+const VIRTUAL_CLASS: Record<string, { jp: string; usageType: string }> = {
+  HighRiskInstrument:        { jp: "高リスク商品",       usageType: "FSA拡張" },
+  UltraHighRiskInstrument:   { jp: "最高リスク商品(G5)", usageType: "FSA拡張" },
+  ComplexFinancialInstrument:{ jp: "複雑性高商品",       usageType: "FSA拡張" },
+};
 
 const NODE_COLOR: Record<string, string> = {
   "FIBO直接使用": "#3b82f6",
   "FSA拡張":      "#8b5cf6",
   "FSA独自定義":  "#f59e0b",
+  "仮想クラス":   "#94a3b8",
 };
 
 // ── Inline ForceGraph component ───────────────────────────────────────────────
@@ -88,17 +99,19 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
     return () => ro.disconnect();
   }, []);
 
-  // Strengthen repulsion so nodes spread out and edges become visible
+  // Strengthen repulsion and fit all nodes after cooldown
   useEffect(() => {
     if (!fgRef.current) return;
     const timer = setTimeout(() => {
       const fg = fgRef.current;
       if (!fg) return;
       const charge = fg.d3Force("charge");
-      if (charge) charge.strength(-280).distanceMax(400);
+      if (charge) charge.strength(-320).distanceMax(500);
       const link = fg.d3Force("link");
-      if (link) link.distance(90);
+      if (link) link.distance(100);
       fg.d3ReheatSimulation();
+      // 全ノードが収まるようシミュレーション後に自動フィット
+      setTimeout(() => fg.zoomToFit(600, 50), 2000);
     }, 100);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -107,44 +120,62 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
   const graphData = useMemo(() => {
     const classMap = new Map(classes.map((c) => [c.localName, c]));
 
-    const nodes: { id: string; name: string; jp: string; usageType: string; module: string; def: string; color: string; val: number }[] = [];
+    const nodes: { id: string; name: string; jp: string; usageType: string; module: string; def: string; color: string; val: number; virtual?: boolean }[] = [];
     const seenNodes = new Set<string>();
 
-    // APIクラス一覧（14件）のみをノード化。クラス一覧にないIDはスキップ。
+    // API クラスを登録
     const addNode = (localName: string) => {
       if (seenNodes.has(localName)) return;
       const cls = classMap.get(localName);
-      if (!cls) return; // クラス一覧にないIDは追加しない
-      seenNodes.add(localName);
-      const usageType = cls.usageType;
-      nodes.push({
-        id: localName,
-        name: localName,
-        jp: cls.japaneseLabel,
-        usageType,
-        module: cls.fiboModule,
-        def: cls.m1Usage ?? cls.definition ?? "",
-        color: NODE_COLOR[usageType] ?? "#94a3b8",
-        val: 4,
-      });
+      if (cls) {
+        // API カタログに存在するクラス
+        seenNodes.add(localName);
+        const usageType = cls.usageType;
+        nodes.push({
+          id: localName,
+          name: localName,
+          jp: cls.japaneseLabel,
+          usageType,
+          module: cls.fiboModule,
+          def: cls.m1Usage ?? cls.definition ?? "",
+          color: NODE_COLOR[usageType] ?? "#94a3b8",
+          val: 4,
+        });
+      } else if (VIRTUAL_CLASS[localName]) {
+        // 推論エンジン内部仮想クラス（API 未登録）
+        seenNodes.add(localName);
+        const virt = VIRTUAL_CLASS[localName];
+        nodes.push({
+          id: localName,
+          name: localName,
+          jp: virt.jp,
+          usageType: virt.usageType,
+          module: "推論エンジン内部クラス",
+          def: "推論エンジン内部でのみ使用する仮想クラス（APIカタログ未登録）",
+          color: NODE_COLOR["仮想クラス"],
+          val: 3,
+          virtual: true,
+        });
+      }
     };
 
-    // まず全APIクラスを登録（孤立ノードも含む）
+    // まず全 API クラスを登録（孤立ノードも含む）
     classes.forEach((c) => addNode(c.localName));
-    // 階層エッジのノードも確認（すでにaddNode内でガード済み）
+    // 階層エッジのノードも登録（仮想クラス含む）
     FIBO_HIERARCHY.forEach(({ child, parent }) => {
       addNode(child);
       addNode(parent);
     });
 
-    // Boost size for nodes with children
+    // 子ノードが多いほど大きく表示
     const childCount: Record<string, number> = {};
     FIBO_HIERARCHY.forEach(({ parent }) => { childCount[parent] = (childCount[parent] ?? 0) + 1; });
     nodes.forEach((n) => { if (childCount[n.id]) n.val = 4 + childCount[n.id] * 1.5; });
 
-    // 両端ノードがAPIクラス一覧に存在するエッジのみ
+    // 両端ノードが登録済みのエッジのみ描画
+    const knownNodes = new Set(nodes.map((n) => n.id));
     const links = FIBO_HIERARCHY
-      .filter(({ child, parent }) => classMap.has(child) && classMap.has(parent))
+      .filter(({ child, parent }) => knownNodes.has(child) && knownNodes.has(parent))
       .map(({ child, parent }) => ({ source: child, target: parent, label: "subClassOf" }));
 
     return { nodes, links };
@@ -157,11 +188,19 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
     // Circle
     ctx.beginPath();
     ctx.arc(node.x, node.y, r, 0, 2 * Math.PI);
-    ctx.fillStyle = node.color;
+    ctx.fillStyle = node.virtual ? `${node.color}99` : node.color; // 仮想クラスは半透明
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
+    if (node.virtual) {
+      // 仮想クラスは点線ボーダー
+      ctx.setLineDash([3 / Math.max(globalScale, 0.5), 2 / Math.max(globalScale, 0.5)]);
+      ctx.strokeStyle = "#64748b";
+    } else {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#ffffff";
+    }
     ctx.lineWidth = 2 / Math.max(globalScale, 0.5);
     ctx.stroke();
+    ctx.setLineDash([]);
 
     // Label below circle
     const fontSize = Math.max(8, Math.min(12, 10 / Math.sqrt(Math.max(globalScale, 0.5))));
@@ -188,15 +227,19 @@ function FiboGraph({ classes }: { classes: FiboClass[] }) {
       {/* Legend + controls */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-slate-100 bg-slate-50">
         <div className="flex items-center gap-4">
-          {Object.entries(NODE_COLOR).map(([type, color]) => (
-            <div key={type} className="flex items-center gap-1.5">
+          {[
+            { label: "FIBO直接使用", color: "#3b82f6" },
+            { label: "FSA拡張",      color: "#8b5cf6" },
+            { label: "FSA独自定義",  color: "#f59e0b" },
+          ].map(({ label, color }) => (
+            <div key={label} className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
-              <span className="text-[10px] text-slate-500">{type}</span>
+              <span className="text-[10px] text-slate-500">{label}</span>
             </div>
           ))}
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-slate-300 opacity-60" />
-            <span className="text-[10px] text-slate-400">推論内部クラス</span>
+            <div className="w-2.5 h-2.5 rounded-full bg-slate-400 opacity-60 border border-dashed border-slate-400" />
+            <span className="text-[10px] text-slate-400">FSA拡張（仮想・推論内部）</span>
           </div>
           <span className="text-[10px] text-slate-300">│</span>
           <span className="text-[10px] text-slate-400">矢印: subClassOf（子 → 親）</span>
