@@ -103,7 +103,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="bg-slate-700 text-white text-[12.5px] font-semibold px-4 py-2 tracking-wide">
+    <div className="bg-slate-700 text-white text-[12.5px] font-semibold px-4 py-1.5 tracking-wide">
       {title}
     </div>
   );
@@ -111,12 +111,12 @@ function SectionHeader({ title }: { title: string }) {
 
 function FormRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[220px_1fr] border-b border-slate-200 last:border-b-0 min-h-[44px]">
-      <div className="bg-slate-50 px-4 py-2.5 text-[12.5px] font-medium text-slate-600 flex items-center border-r border-slate-200 gap-1">
+    <div className="grid grid-cols-[220px_1fr] border-b border-slate-200 last:border-b-0 min-h-[34px]">
+      <div className="bg-slate-50 px-4 py-1.5 text-[12.5px] font-medium text-slate-600 flex items-center border-r border-slate-200 gap-1">
         {label}
         {required && <span className="text-red-500 text-[10px] ml-0.5">※</span>}
       </div>
-      <div className="px-4 py-2 flex items-center">{children}</div>
+      <div className="px-4 py-1 flex items-center">{children}</div>
     </div>
   );
 }
@@ -125,12 +125,12 @@ function ExpRow({ label, productId, apiCat, field }: {
   label: string; productId: string; apiCat: string; field: any;
 }) {
   return (
-    <div className="grid grid-cols-[32px_160px_200px_1fr] border-b border-slate-100 last:border-b-0 min-h-[40px] items-center">
+    <div className="grid grid-cols-[32px_160px_200px_1fr] border-b border-slate-100 last:border-b-0 min-h-[32px] items-center">
       <div className="flex items-center justify-center border-r border-slate-100 h-full bg-slate-50/60">
         <span className="text-[9px] font-mono text-slate-400">{productId}</span>
       </div>
-      <div className="px-3 py-2 text-[12px] font-medium text-slate-700 border-r border-slate-100">{label}</div>
-      <div className="px-3 py-2 border-r border-slate-100 flex items-center">
+      <div className="px-3 py-1 text-[12px] font-medium text-slate-700 border-r border-slate-100">{label}</div>
+      <div className="px-3 py-1 border-r border-slate-100 flex items-center">
         <span className={cn("text-[9px] font-semibold px-2 py-0.5 rounded", CAT_COLOR[apiCat])}>
           {CAT_JP[apiCat]}
         </span>
@@ -246,7 +246,7 @@ export default function CustomerNew() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
+    <div className="max-w-4xl mx-auto space-y-3">
       <div className="flex items-center justify-between">
         <Link href="/customers" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1">
           <ArrowLeft className="w-3.5 h-3.5" /> 顧客マスターに戻る
@@ -254,7 +254,7 @@ export default function CustomerNew() {
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
 
           <div className="border border-slate-300 rounded shadow-sm overflow-hidden">
             {/* タイトルバー */}
