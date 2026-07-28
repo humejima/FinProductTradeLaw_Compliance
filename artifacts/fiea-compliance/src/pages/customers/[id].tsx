@@ -152,12 +152,12 @@ const CLASS_JP: Record<string, InferredClassInfo> = {
 
 function FormRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="grid grid-cols-[180px_1fr] border-b border-slate-200 last:border-b-0 min-h-[36px]">
-      <div className="bg-slate-50 px-4 py-2.5 text-[12.5px] font-medium text-slate-600 flex items-center border-r border-slate-200">
+    <div className="grid grid-cols-[180px_1fr] border-b border-slate-200 last:border-b-0 min-h-[28px]">
+      <div className="bg-slate-50 px-4 py-1 text-[12.5px] font-medium text-slate-600 flex items-center border-r border-slate-200">
         {label}
       </div>
       <div className={cn(
-        "px-4 py-2.5 text-[13px] text-slate-800 flex items-center",
+        "px-4 py-1 text-[13px] text-slate-800 flex items-center",
         mono && "font-mono font-semibold tracking-wider text-blue-700"
       )}>
         {value || "—"}
@@ -168,7 +168,7 @@ function FormRow({ label, value, mono = false }: { label: string; value: string;
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="bg-slate-700 text-white text-[12.5px] font-semibold px-4 py-2 tracking-wide">
+    <div className="bg-slate-700 text-white text-[12.5px] font-semibold px-4 py-1 tracking-wide">
       {title}
     </div>
   );
@@ -195,7 +195,7 @@ export default function CustomerDetail() {
   const solicitationNodes = graphData?.nodes.filter((n) => n.type === "SolicitationRecord") ?? [];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5">
+    <div className="max-w-5xl mx-auto space-y-3">
       {/* 戻るリンク */}
       <div className="flex items-center justify-between">
         <Link href="/customers" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1">
@@ -211,7 +211,7 @@ export default function CustomerDetail() {
       {/* ═══ メインフォーム ═══ */}
       <div className="border border-slate-300 rounded shadow-sm overflow-hidden">
         {/* タイトルバー */}
-        <div className="bg-white border-b border-slate-300 px-6 py-3 flex items-center justify-between">
+        <div className="bg-white border-b border-slate-300 px-6 py-2 flex items-center justify-between">
           <h1 className="text-base font-bold text-slate-800 tracking-wide">顧客情報登録</h1>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="font-mono text-[11px] bg-blue-50 text-blue-700 border-blue-200">
@@ -263,17 +263,17 @@ export default function CustomerDetail() {
               const expLabel = band ? (EXP_JP[band] ?? band) : "投資経験なし";
               const isNone = !band || band === "ExpNone";
               return (
-                <div key={product.id} className="grid grid-cols-[32px_160px_200px_1fr] border-b border-slate-100 last:border-b-0 min-h-[40px] items-center">
+                <div key={product.id} className="grid grid-cols-[32px_160px_200px_1fr] border-b border-slate-100 last:border-b-0 min-h-[28px] items-center">
                   <div className="flex items-center justify-center border-r border-slate-100 h-full bg-slate-50/60">
                     <span className="text-[9px] font-mono text-slate-400">{product.id}</span>
                   </div>
-                  <div className="px-3 py-2 text-[12px] font-medium text-slate-700 border-r border-slate-100">{product.label}</div>
-                  <div className="px-3 py-2 border-r border-slate-100 flex items-center">
+                  <div className="px-3 py-0.5 text-[12px] font-medium text-slate-700 border-r border-slate-100">{product.label}</div>
+                  <div className="px-3 py-0.5 border-r border-slate-100 flex items-center">
                     <span className={cn("text-[9px] font-semibold px-2 py-0.5 rounded", CAT_COLOR[product.apiCat])}>
                       {CAT_JP[product.apiCat]}
                     </span>
                   </div>
-                  <div className="px-3 py-2 flex items-center">
+                  <div className="px-3 py-0.5 flex items-center">
                     <span className={cn(
                       "text-[12px]",
                       isNone ? "text-slate-400" : "text-slate-800 font-medium"
@@ -314,13 +314,13 @@ export default function CustomerDetail() {
             {customer.intermediateClasses.map((cls) => {
               const info = CLASS_JP[cls];
               return (
-                <div key={cls} className="grid grid-cols-[180px_1fr_auto] min-h-[52px]">
-                  <div className="bg-slate-50 px-4 py-3 flex items-center border-r border-slate-200">
+                <div key={cls} className="grid grid-cols-[180px_1fr_auto] min-h-[40px]">
+                  <div className="bg-slate-50 px-4 py-1.5 flex items-center border-r border-slate-200">
                     <div className="text-[10px] font-mono font-semibold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-0.5">
                       {info?.rule ?? "I-Rule"}
                     </div>
                   </div>
-                  <div className="px-4 py-3">
+                  <div className="px-4 py-1.5">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded border", info?.color ?? "bg-slate-100 text-slate-700 border-slate-200")}>
                         {info?.jp ?? cls}
@@ -331,7 +331,7 @@ export default function CustomerDetail() {
                       {info?.desc ?? "オントロジー推論により自動分類されたクラス"}
                     </p>
                   </div>
-                  <div className="px-4 py-3 flex items-center">
+                  <div className="px-4 py-1.5 flex items-center">
                     <Link href={`/swrl-rules/${info?.rule?.toLowerCase().replace(/-/g, "-") ?? ""}`}>
                       <div className="text-[10px] text-primary hover:underline flex items-center gap-0.5 cursor-pointer whitespace-nowrap">
                         ルール詳細 <ChevronRight className="w-3 h-3" />
@@ -374,18 +374,18 @@ export default function CustomerDetail() {
               {solicitationNodes.map((sol) => {
                 const status = sol.properties?.status as string;
                 return (
-                  <div key={sol.id} className="grid grid-cols-[180px_1fr_auto] min-h-[44px]">
-                    <div className="bg-slate-50 px-4 py-2.5 flex items-center border-r border-slate-200">
+                  <div key={sol.id} className="grid grid-cols-[180px_1fr_auto] min-h-[32px]">
+                    <div className="bg-slate-50 px-4 py-1 flex items-center border-r border-slate-200">
                       <span className="text-[11px] text-slate-500">
                         {new Date((sol.properties?.solicitationDate as string) || Date.now()).toLocaleDateString("ja-JP")}
                       </span>
                     </div>
-                    <div className="px-4 py-2.5 flex items-center">
+                    <div className="px-4 py-1 flex items-center">
                       <Link href={`/solicitations/${sol.id}`} className="text-[12.5px] font-mono text-blue-600 hover:underline">
                         {(sol.properties?.solicitationId as string) || sol.id}
                       </Link>
                     </div>
-                    <div className="px-4 py-2.5 flex items-center">
+                    <div className="px-4 py-1 flex items-center">
                       <Badge className={cn(
                         "text-[10px] border",
                         status === "Compliant"
